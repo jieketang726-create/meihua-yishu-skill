@@ -114,9 +114,12 @@ function analyze(chart,topic,relations,images,question='') {
   if (topic==='general' && question && !/这件事|这事|如何|怎么样|咋样/.test(question)) clarifier=null;
   if ((topic==='weather' && /今天|明天|今晚|后天|小时|本周|周[一二三四五六日]|早上|下午|晚上|\d+点/.test(question)) ||
       (topic==='transaction' && /首轮|第一轮|补货也算|付款成功|下单成功/.test(question)) ||
-      (topic==='recognition' && /最终|第一轮|笔试|初试|复试/.test(question)) ||
+      (topic==='recognition' && /最终|第一轮|笔试|初试|复试|录取|录用/.test(question)) ||
       (topic==='planning' && /已经提交|已提交|只等|已交|准备阶段/.test(question))) clarifier=null;
-  if ((topic==='travel' && /按时到达|按时抵达|能否出发|准点|已经出发/.test(question)) ||
+  if (topic==='transaction' && /订座|预订|选座|等座|车票|抢票|演唱会|退票/.test(question)) {
+    clarifier=/候补|退票|只算|首轮|第一轮/.test(question)?null:'只算开票时买到，还是后来补到也算？';
+  }
+  if ((topic==='travel' && /按时到达|按时抵达|能否出发|准点|已经出发|赶上|误车|赶得上/.test(question)) ||
       (topic==='meeting' && /已约好|已经确认|定好时间/.test(question)) ||
       (topic==='lost' && /最后一次|最后看到/.test(question)) ||
       (topic==='marriage' && /已定|谈过婚期/.test(question))) clarifier=null;

@@ -1,7 +1,17 @@
 'use strict';
 // Answers depend on the event being asked about. These are comparison axes,
 // not new divination schools, predictions or exhaustive lists of occupations.
+const scenes=['general','seat','slot','transaction','reply','application','work','lost','system','travel'];
+const windows={
+  opening:'只判开局。后段才出现的机会不能提前算进来。',
+  during:'所问时段内出现一次就算，分清一开始与后来。',
+  continuous:'要求从头到尾维持，中途恢复不能抹去先前的中断。',
+  deadline:'到指定截止点为止，不能把末段自动放进时限。',
+  final:'以后段实际结果为准，中途进展不能当作已成。',
+  unspecified:'按原问判断，期限没有说明就不自设。'
+};
 const goals={
+  seat:'看能否实际坐下，区分上车即有座、途中坐到和全程有座。',
   result:'围绕用户指定的结果，分别看眼下阻力、过程变化和最终条件。不要用中间进展替代结果。',
   deadline:'把用户给定的截止点与最终成事分开。后段缓和不能自动算在截止前。',
   reply:'只判断有没有明确回音。收到回复、得到同意和实际履行是三个不同结果。',
@@ -12,23 +22,53 @@ const goals={
   cause:'从已知现象提出可区分的解释。卦象只能提示可能的阻力，不能证明事实因果或他人动机。',
   unclear:'先问清观察对象和想要判断的变化。保留原卦，不预设结果。'
 };
-function goalFor(question,topic,requested) {
+function isSeat(q) {
+  if (/买.{0,6}(?:票|座)|抢票|选座|订座|购票|预订|预约|订票|票务|列车票|车票|座位票|硬座票|二等座|剧院|演出|体育馆|餐厅|图书馆|教室|自习室/.test(q)) return false;
+  return /(?:地铁|轻轨|公交|巴士|车上|上车|通勤|动车|火车|公车|列车|大巴).{0,18}(?:座|坐下|坐到|位子|位置|有位|位坐)|(?:有没有座|抢到座|能有座|全程有座)/.test(q);
+}
+function windowFor(q,goal,requested) {
+  if (requested) return requested;
+  if (/全程|从头到尾|一路有座|保持稳定|一直.{0,6}(?:坐|有座|稳定|正常|可用)|持续.{0,6}(?:用|稳定|运行)/.test(q)) return 'continuous';
+  if (/中途|途中|半路|路上能|坐一段|后来也算|补货也算|哪怕.{0,5}一站/.test(q)) return 'during';
+  if (/上车.{0,4}(?:就|即|马上|立刻|直接)|刚上车|第一时间|首轮|第一轮|开售即|一开始/.test(q)) return 'opening';
+  if (goal==='seat') return 'unspecified';
+  if (goal==='deadline'|| /今晚|本周|今天|明早|明晚|明天|后天|月底|之?前[能可吗]|截止|小时内|点前|周[一二三四五六日天]前/.test(q)) return 'deadline';
+  if (/最终|最后|到头来|到下车|能否办成/.test(q)) return 'final';
+  return 'unspecified';
+}
+function sceneFor(q,goal,topic,requested) {
+  if (requested) return requested;
+  if (goal==='seat') return 'seat';
+  if (goal==='reply') return 'reply';
+  if (goal==='slot') return 'slot';
+  if (goal==='recovery') return 'system';
+  if (['transaction','travel','lost'].includes(topic)) return topic;
+  if (/申请|审核|审批|批复|批得?下|递交|通过初审/.test(q) || topic==='recognition') return 'application';
+  if (/设备|服务端|系统|程序|渲染|掉线|机器|服务器|推流|联机|网络|账号|软件/.test(q)) return 'system';
+  if (/项目|工作|交付|上线|验收|团队|发货|签收/.test(q)) return 'work';
+  return 'general';
+}
+function goalFor(question,topic,requested,scene) {
   if (topic==='sensitive' || topic==='weather') return null;
   const q=String(question||'').trim();
   if (Object.hasOwn(goals,requested)) return requested;
+  if (scene==='seat' || (topic==='general' && isSeat(q))) return 'seat';
+  if (['slot','reply'].includes(scene)) return scene;
   if (/^(咋样|如何|怎么样|这事|这个|他呢|能成吗|行不行|帮我看看)[？?。]*$/.test(q)) return 'unclear';
-  if (/还是|二选一|哪个更|哪种更|选哪|哪边更/.test(q)) return 'choice';
+  if (/还是(?!不|没|会|想|能|得|要)|二选一|哪个更|哪种更|选哪|哪边更/.test(q)) return 'choice';
   if (/为什么|原因|卡在哪里|哪儿出了问题/.test(q)) return 'cause';
-  if (/回复|回信|回我|回音|回消息|回电话|收到通知|会通知|答复/.test(q)) return 'reply';
-  if (/候补|递补|转正|名额|排队|排上|中签|入围|补位|白名单|候选池/.test(q)) return 'slot';
+  if (/回复|回信|回我|回音|回消息|回电话|收到.{0,8}通知|会通知|答复|面试通知|有消息|回覆/.test(q)) return 'reply';
+  if (/候补|递补|转正|名额|排上|中签|入围|补位|白名单|候选池/.test(q)) return 'slot';
   if (/恢复|解封|重连|修好|修复|复原|救回|复播|稳定运行/.test(q)) return 'recovery';
-  if (/能否按时|来得及|赶得上|截止|之前|周[一二三四五六日天]前|点前|号前|今晚内|今天内|多久|几点|哪天|如期|准时/.test(q)) return 'deadline';
+  if (/按时|准点|来得及|赶得上|截止|之前|周[一二三四五六日天]前|点前|号前|今晚内|今天内|多久|几点|哪天|如期|准时/.test(q)) return 'deadline';
   if (/趋势|走势|走向|接下来怎样|发展如何/.test(q)) return 'trend';
   return 'result';
 }
-function contextFor(chart,method,question,requested,relations) {
-  const goal=goalFor(question,method.topic,requested);
+function contextFor(chart,method,question,requested,relations,options={}) {
+  const goal=goalFor(question,method.topic,requested,options.scene);
   if (goal===null) return null;
+  const scene=sceneFor(question,goal,method.topic,options.scene);
+  const window=windowFor(question,goal,options.window);
   const end=relations.find(r=>r.role==='changed' && r.position!==chart.tiPosition);
   const mid=relations.filter(r=>r.role==='mutual').map(r=>r.relationToOriginalBody);
   const supportive=['比和','生体','体克'];
@@ -38,8 +78,18 @@ function contextFor(chart,method,question,requested,relations) {
   const changes = contrasting ? (lifted?'开局受制或耗力，后段出现缓和。':'开局有利条件到后段转弱。') :
     mid.some(m=>supportive.includes(m)!==lifted) ? '中途有相反线索，不能把过程当结局。' :
     '阶段方向接近，注意未动的一侧不能重复算作助力。';
-  return {goal,focus:goals[goal],changes,
-    deadlineRelevant:goal==='deadline' || /之前|前[吗能可]|本周|今天|今晚|明天|截止|小时内|首轮/.test(question),
+  return {goal,scene,window,windowFocus:windows[window],focus:goals[goal],changes,
+    deadlineRelevant:['deadline','opening','continuous'].includes(window)||goal==='deadline' || /之前|前[吗能可]|本周|今天|今晚|明天|截止|小时内|首轮/.test(question),
     principle:'先用真实条件确定所问的结果。只在答案会改变时补问一次。可用常识理解场景，不得伪造原书案例、机制或现实事实。'};
 }
-module.exports={contextFor};
+function validateOptions(topic,intent,options={}) {
+  if (intent!==undefined && !Object.hasOwn(goals,intent)) throw new Error('未知目标，请用 --help 查看 --intent。');
+  if (options.scene!==undefined && !scenes.includes(options.scene)) throw new Error('未知场景，请用 --help 查看 --scene。');
+  if (options.window!==undefined && !Object.hasOwn(windows,options.window)) throw new Error('未知时段，请用 --help 查看 --window。');
+  if (options.observation!==undefined && !['seen','heard','thought','mixed','none'].includes(options.observation)) {
+    throw new Error('外应只标注已经确认的信息类型。');
+  }
+  if (topic!=='sensitive' && ((options.scene==='seat' || intent==='seat') &&
+      (topic!=='general' || (options.scene && options.scene!=='seat')))) throw new Error('现场找座请用 general 与 seat。');
+}
+module.exports={contextFor,isSeat,goals,scenes,windows,validateOptions};

@@ -46,7 +46,10 @@ def cast(method, args, at=None):
     total = a+b+branch
     upper, lower, moving = a%8 or 8, b%8 or 8, total%6 or 6
     chart = find_row("charts.csv", ["上卦数","下卦数","动爻"], [upper,lower,moving], ",")
-    return {"version":"meijian-sancai-hour-v1","input":data,"character":info,"method":method,
+    polarity = "九" if chart["自下爻序"][moving-1] == "阳" else "六"
+    line = ("初" + polarity if moving == 1 else "上" + polarity if moving == 6
+            else polarity + "一二三四五六"[moving-1])
+    return {"skillVersion":"2.0.0","movingName":line,"version":"meijian-sancai-hour-v1","input":data,"character":info,"method":method,
             "clock":{"beijing":now.isoformat(timespec="minutes")[:16],"utcOffset":"+08:00",
                      "branch":"子丑寅卯辰巳午未申酉戌亥"[branch-1],"hourBranch":branch},
             "sums":[a,b,total],"chart":chart}

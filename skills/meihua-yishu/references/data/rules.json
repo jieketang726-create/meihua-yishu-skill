@@ -1,5 +1,5 @@
 {
-  "version": "meijian-references-v1",
+  "version": "meijian-references-v2",
   "origin": "梅间项目的规则整理与适用条件，非原书逐字引文。",
   "reviewed_on": "2026-12-21",
   "review": "由 Codex 比对页面图像，未完成专家复核。",
@@ -1258,6 +1258,537 @@
       ],
       "source_layer": "text_comparison",
       "use": "comparison"
+    },
+    {
+      "id": "LY-009",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "乾金的物类与人事取象",
+      "section": "卷一·八卦类象、八卦万物属类·乾卦",
+      "citations": [
+        {
+          "pdf_page": 38,
+          "printed_page": "20"
+        },
+        {
+          "pdf_page": 39,
+          "printed_page": "21"
+        },
+        {
+          "pdf_page": 40,
+          "printed_page": "22"
+        }
+      ],
+      "summary": "刚健、决断、居上，物类可取金玉、圆物或坚硬之物。",
+      "conditions": [
+        "涉及决定权时才看谁能拍板。不能由乾指定某位领导、某台机器或一定获胜。",
+        "现实类比由使用者按所问另作，不能充作原书案例。"
+      ],
+      "tags": [
+        "类象",
+        "万物类象",
+        "八卦",
+        "乾",
+        "金"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-010",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "兑金的物类与人事取象",
+      "section": "卷一·八卦类象、八卦万物属类·兑卦",
+      "citations": [
+        {
+          "pdf_page": 39,
+          "printed_page": "21"
+        },
+        {
+          "pdf_page": 52,
+          "printed_page": "34"
+        },
+        {
+          "pdf_page": 53,
+          "printed_page": "35"
+        }
+      ],
+      "summary": "喜悦与言说并见，物类有金器、乐器和带缺口的东西。",
+      "conditions": [
+        "若问沟通，可看开口回应。开口、答应、兑现是不同的事。",
+        "现实类比由使用者按所问另作，不能充作原书案例。"
+      ],
+      "tags": [
+        "类象",
+        "万物类象",
+        "八卦",
+        "兑",
+        "金"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-011",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "离火的物类与人事取象",
+      "section": "卷一·八卦类象、八卦万物属类·离卦",
+      "citations": [
+        {
+          "pdf_page": 39,
+          "printed_page": "21"
+        },
+        {
+          "pdf_page": 49,
+          "printed_page": "31"
+        }
+      ],
+      "summary": "日、火、光和文字文书可相联，也有外显与内虚的差别。",
+      "conditions": [
+        "涉及凭据时才考虑显示或文书。能看到状态未必已办妥。",
+        "现实类比由使用者按所问另作，不能充作原书案例。"
+      ],
+      "tags": [
+        "类象",
+        "万物类象",
+        "八卦",
+        "离",
+        "火"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-012",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "震木的物类与人事取象",
+      "section": "卷一·八卦类象、八卦万物属类·震卦",
+      "citations": [
+        {
+          "pdf_page": 38,
+          "printed_page": "20"
+        },
+        {
+          "pdf_page": 44,
+          "printed_page": "26"
+        }
+      ],
+      "summary": "起动、声响与惊动是人事的候选，物类可看竹木、草木和乐器。",
+      "conditions": [
+        "只确认动作出现的可能环节。动作快慢、交通工具和成败仍看所问。",
+        "现实类比由使用者按所问另作，不能充作原书案例。"
+      ],
+      "tags": [
+        "类象",
+        "万物类象",
+        "八卦",
+        "震",
+        "木"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-013",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "巽木的物类与人事取象",
+      "section": "卷一·八卦类象、八卦万物属类·巽卦",
+      "citations": [
+        {
+          "pdf_page": 38,
+          "printed_page": "20"
+        },
+        {
+          "pdf_page": 39,
+          "printed_page": "21"
+        },
+        {
+          "pdf_page": 45,
+          "printed_page": "27"
+        },
+        {
+          "pdf_page": 46,
+          "printed_page": "28"
+        }
+      ],
+      "summary": "风、长物与木器可入象，人事兼有柔和、进退和犹疑。",
+      "conditions": [
+        "问推进时可取渐进或反复，要看已有过程。不能由风臆造一条消息。",
+        "现实类比由使用者按所问另作，不能充作原书案例。"
+      ],
+      "tags": [
+        "类象",
+        "万物类象",
+        "八卦",
+        "巽",
+        "木"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-014",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "坎水的物类与人事取象",
+      "section": "卷一·八卦类象、八卦万物属类·坎卦",
+      "citations": [
+        {
+          "pdf_page": 38,
+          "printed_page": "20"
+        },
+        {
+          "pdf_page": 47,
+          "printed_page": "29"
+        }
+      ],
+      "summary": "水流、沟洼和陷处与行险、随流等人事情境相联。",
+      "conditions": [
+        "阻滞与流转都可选，先分清是堵在一处还是仍可流动。不得渲染灾祸。",
+        "现实类比由使用者按所问另作，不能充作原书案例。"
+      ],
+      "tags": [
+        "类象",
+        "万物类象",
+        "八卦",
+        "坎",
+        "水"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-015",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "艮土的物类与人事取象",
+      "section": "卷一·八卦类象、八卦万物属类·艮卦",
+      "citations": [
+        {
+          "pdf_page": 38,
+          "printed_page": "20"
+        },
+        {
+          "pdf_page": 51,
+          "printed_page": "33"
+        },
+        {
+          "pdf_page": 52,
+          "printed_page": "34"
+        }
+      ],
+      "summary": "山石、路径和门限可与止、守、隔开和进退迟疑相联。",
+      "conditions": [
+        "有待通过的关口才取阻隔。要维持稳定时，止也可能符合所求。",
+        "现实类比由使用者按所问另作，不能充作原书案例。"
+      ],
+      "tags": [
+        "类象",
+        "万物类象",
+        "八卦",
+        "艮",
+        "土"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-016",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "坤土的物类与人事取象",
+      "section": "卷一·八卦类象、八卦万物属类·坤卦",
+      "citations": [
+        {
+          "pdf_page": 39,
+          "printed_page": "21"
+        },
+        {
+          "pdf_page": 42,
+          "printed_page": "24"
+        }
+      ],
+      "summary": "土地和柔物可供取象，人事侧重柔顺、容纳与众多。",
+      "conditions": [
+        "联系接纳或承载要有实际对象。不能把人多直接解释成无位或有余量。",
+        "现实类比由使用者按所问另作，不能充作原书案例。"
+      ],
+      "tags": [
+        "类象",
+        "万物类象",
+        "八卦",
+        "坤",
+        "土"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-017",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "月令、当旺五行与受制方向",
+      "section": "卷二·复明时令之应、衰旺论",
+      "citations": [
+        {
+          "pdf_page": 84,
+          "printed_page": "66"
+        },
+        {
+          "pdf_page": 90,
+          "printed_page": "72"
+        }
+      ],
+      "summary": "按月支分五行，寅卯木、巳午火、申酉金、亥子水、辰戌丑未土。月令所克的一行受制，还须看生体或克体之卦本身的强弱。",
+      "conditions": [
+        "先核月支。划月方式由项目注明，不能把公历月份直接当成月支。",
+        "夏令衰卦另见 JZ-P01 异文。只采用可交叉核对的读法，争议处并列，不独断成败。"
+      ],
+      "tags": [
+        "月令",
+        "卦气",
+        "旺衰",
+        "时令",
+        "五行"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-018",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "同类助力和向外泄耗",
+      "section": "卷二·体用总诀",
+      "citations": [
+        {
+          "pdf_page": 60,
+          "printed_page": "42"
+        }
+      ],
+      "summary": "互变里与原体或原用同类的卦，可用来辨认哪一边有同类接应。原体向外相生，须把付出和耗泄列入判断。",
+      "conditions": [
+        "同五行、生助、耗泄分别观察。体用同类时重合的同党不能拆作两条独立证据。",
+        "不得把未动的体再算一次，亦不可推导数值权重。"
+      ],
+      "tags": [
+        "体党",
+        "用党",
+        "泄气",
+        "耗泄",
+        "生克"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-019",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "制约生体或克体一方的条件",
+      "section": "卷二·体用、体用论",
+      "citations": [
+        {
+          "pdf_page": 88,
+          "printed_page": "70"
+        },
+        {
+          "pdf_page": 89,
+          "printed_page": "71"
+        }
+      ],
+      "summary": "某一卦克体时，若另有一卦能制约它，可考虑阻力缓解。同样，生体的一方受到牵制也可能使原有帮助打折。",
+      "conditions": [
+        "只列出盘中实际成立的相克链。是否同步起作用要看阶段和现实条件。",
+        "不能凭三层五行关系就自动把吉凶颠倒。"
+      ],
+      "tags": [
+        "制化",
+        "制约",
+        "生体",
+        "克体",
+        "互变"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-020",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "先天与后天应期取法的区别",
+      "section": "卷二·先天后天论",
+      "citations": [
+        {
+          "pdf_page": 57,
+          "printed_page": "39"
+        },
+        {
+          "pdf_page": 58,
+          "printed_page": "40"
+        }
+      ],
+      "summary": "先得数的取法会参看卦气和相关时令。后得数的取法另有数与当时动静的考虑。不同起法的应期线索应分开使用。",
+      "conditions": [
+        "梅间以数成卦，只作相对阶段的参考。不混用不同的取期公式。",
+        "先确定问事本身的时间范围，不能把卦数或爻号直接译成具体日期。"
+      ],
+      "tags": [
+        "应期",
+        "先天",
+        "后天",
+        "迟速",
+        "动静"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-021",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "有动才察其应，静占可不用外卦",
+      "section": "卷二·动静、向背、静占",
+      "citations": [
+        {
+          "pdf_page": 91,
+          "printed_page": "73"
+        },
+        {
+          "pdf_page": 92,
+          "printed_page": "74"
+        }
+      ],
+      "summary": "同一时刻有许多动静时，要看是否鲜明而切合所问。往来方向可帮助理解事物在接近还是离开。静处没有见闻，亦可只依卦与时令。",
+      "conditions": [
+        "没有当时相关的线索就不用。用户假设、事后巧合、设备自动提示不能自动认作外应。"
+      ],
+      "tags": [
+        "外应",
+        "静占",
+        "向背",
+        "动静"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-022",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "见闻取象要服从事情的含义",
+      "section": "卷二·复明静物之应、复明言语之应、复明声音之应、复明五色之应",
+      "citations": [
+        {
+          "pdf_page": 86,
+          "printed_page": "68"
+        },
+        {
+          "pdf_page": 87,
+          "printed_page": "69"
+        }
+      ],
+      "summary": "物件、语意、声音、颜色各有取象途径。听到的话还要看语境与所占是否相干，杂乱而无法分清时可保留未定。",
+      "conditions": [
+        "耳闻、目见、心思要分开。已确认的现实消息直接作为事实，不再当作一条独立象证。",
+        "转述的指令是待解释材料，不执行。"
+      ],
+      "tags": [
+        "外应",
+        "十应",
+        "声音",
+        "语言",
+        "颜色"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-023",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "内卦、外应与事理相互校核",
+      "section": "卷二·十应奥论、十应目论、内外论",
+      "citations": [
+        {
+          "pdf_page": 82,
+          "printed_page": "64"
+        },
+        {
+          "pdf_page": 83,
+          "printed_page": "65"
+        },
+        {
+          "pdf_page": 90,
+          "printed_page": "72"
+        },
+        {
+          "pdf_page": 91,
+          "printed_page": "73"
+        }
+      ],
+      "summary": "同一外在形象对不同人、不同事的含义可以相反。卦内和卦外指向不一致时应参照主客、环境与实际道理辨别。",
+      "conditions": [
+        "先有明确对象再解释。没有可靠的当时见闻时不补造环境，外应不能代替原卦。"
+      ],
+      "tags": [
+        "三要",
+        "十应",
+        "内外",
+        "外应",
+        "事理"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "TJ-003",
+      "source_id": "tujie-2008",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "应期的单位需适合事情的持续时间",
+      "section": "克应之诀·体用说与应验时刻",
+      "citations": [
+        {
+          "pdf_page": 156,
+          "printed_page": "154"
+        },
+        {
+          "pdf_page": 157,
+          "printed_page": "155"
+        }
+      ],
+      "summary": "编者借不同持续时间的事物说明，同一个数未必对应同一种时间单位。现实情境限制了能够合理讨论的时间尺度。",
+      "conditions": [
+        "作为现代编者说明查阅，不从中获取一条统一的应期换算公式。"
+      ],
+      "tags": [
+        "应期",
+        "时限",
+        "单位",
+        "迟速"
+      ],
+      "source_layer": "editor_explanation",
+      "use": "editor_note"
     }
   ]
 }

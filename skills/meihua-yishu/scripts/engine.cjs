@@ -1,5 +1,6 @@
 // 梅间的独立排卦实现。爻数组自下而上，卦序按文王六十四卦。
 'use strict';
+const SKILL_VERSION = '2.0.0';
 const VERSION = 'meijian-sancai-hour-v1';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -39,6 +40,11 @@ function relation(ti, yong) {
   if (generates[ti] === yong) return '体生用';
   return controls[ti] === yong ? '体克用' : '用克体';
 }
+function lineName(index, yang) {
+  if (!Number.isInteger(index) || index<0 || index>5 || ![0,1].includes(yang)) throw new Error('爻位或阴阳无效。');
+  const fn = yang ? '九' : '六';
+  return index===0 ? '初'+fn : index===5 ? '上'+fn : fn+'一二三四五六'[index];
+}
 function structure(upper, lower, movingLine) {
   if (![upper, lower].every(n => Number.isInteger(n) && n >= 1 && n <= 8) || !Number.isInteger(movingLine) || movingLine < 1 || movingLine > 6) throw new Error('卦数或动爻不在有效范围内。');
   const base = hexagram(upper, lower);
@@ -53,7 +59,9 @@ function structure(upper, lower, movingLine) {
   const tiPosition = movingLine <= 3 ? 'upper' : 'lower';
   const ti = trigrams[(tiPosition === 'upper' ? upper : lower) - 1];
   const yong = trigrams[(tiPosition === 'upper' ? lower : upper) - 1];
-  return { version: VERSION, base, mutual, changed, opposite, reversed, mutualSource, movingLine, tiPosition, ti, yong, relation: relation(ti.element, yong.element) };
+  return { version: VERSION, base, mutual, changed, opposite, reversed, mutualSource, movingLine,
+    movingName:lineName(movingLine-1,base.lines[movingLine-1]), tiPosition, ti, yong,
+    relation: relation(ti.element, yong.element) };
 }
 
 const branches = '子丑寅卯辰巳午未申酉戌亥';
@@ -113,4 +121,4 @@ function byCharacter(glyph, at) {
   return { ...cast(first,second,total,glyph,'character',
     `“${glyph}”${note}，${a} ${first} 画，${b} ${second} 画，共 ${total} 画。`, at), character:spec };
 }
-module.exports = { VERSION, trigrams, structure, clockAt, byNumbers, byCharacter, glyphInfo, remainder, relation };
+module.exports = { VERSION, SKILL_VERSION, lineName, trigrams, structure, clockAt, byNumbers, byCharacter, glyphInfo, remainder, relation };

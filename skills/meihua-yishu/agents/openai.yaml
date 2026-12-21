@@ -2,5 +2,5 @@ interface:
   display_name: "梅间 · 梅花易数"
   icon_small: "./assets/plum.svg"
   brand_color: "#163D38"
-  short_description: "报三个数或一个汉字，自动加时辰排五卦，结合具体问题直断并沿用原卦追问"
+  short_description: "三数或一字加时排五卦，按实际处境取象直断，支持沿用原盘追问和自愿复盘"
   default_prompt: "用 $meihua-yishu 起卦。我报一个梅字，问这周提交的申请能不能在周五前批下来。请排五卦，按卦直说。"

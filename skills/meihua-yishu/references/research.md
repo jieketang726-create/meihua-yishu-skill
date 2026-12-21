@@ -7,23 +7,25 @@
 | 文件 | 可查内容 |
 |---|---|
 | [sources.json](data/sources.json) | 18 份书目记录，含分册。`reading` 有部分启用规则，`comparison` 只作对照，`catalogue` 仅登记。空字段表示未核实 |
-| [rules.json](data/rules.json) | 42 条项目摘要。`status` 表示核对状态，`use` 表示使用范围，两者缺一不可 |
-| [locators.json](data/locators.json) | 41 条已核页段的双页码定位及所支持的规则 ID。没有附录原文 |
+| [rules.json](data/rules.json) | 58 条项目摘要。`status` 表示核对状态，`use` 表示使用范围，两者缺一不可 |
+| [locators.json](data/locators.json) | 79 条已核页段的双页码定位及所支持的规则 ID。没有附录原文 |
 | [cases.json](data/cases.json) | 观梅、牡丹、邻夜叩门借物三例的数值与预期卦盘 |
 | [fixtures.json](data/fixtures.json) | 13 组三数、一字、加时与五卦的固定样例 |
 | [charts.csv](data/charts.csv) | 以程序枚举的 384 组五卦单动爻结构，只用于复算 |
 | [characters.tsv](data/characters.tsv) | 82,676 个字的分法与画数，字形来源及版权见[声明](../THIRD_PARTY.md) |
+| [scenes.json](data/scenes.json) | 10 类现代场景、八卦类比和适用边界，均为项目推演 |
 | [hexagrams.tsv](data/hexagrams.tsv) | 六十四卦的项目取象提示与可核实条件，供联系问题时使用 |
 
 可用 `node scripts/meihua.cjs sources` 列书目，或用 `node scripts/meihua.cjs lookup XL-C01 --json` 查一个争议。页码以对应扫描版为准。`jiuzhou-2011` 沿用目录标识，引用时按版权页写九州出版社 2012 年 1 月第 1 版。不能把它标成李峰注解本。
 
-共 42 条，其中 39 条由 Codex 比对过页图，未完成真人专家复核。29 条可按计算方法与专题选取，1 条只用于非左右字的分画补充，4 条作流派对照，3 条作版本对读，1 条为旧法、1 条为编者说明，另 3 条待核。新起卦的两个入口只采用[本版统一取法](method.md)，可查[各家对照](schools.md)。
+共 58 条，其中 55 条由 Codex 比对过页图，未完成真人专家复核。44 条可按计算方法与专题选取，1 条只用于非左右字的分画补充，4 条作流派对照，3 条作版本对读，1 条为旧法、2 条为编者说明，另 3 条待核。新起卦的两个入口只采用[本版统一取法](method.md)，可查[各家对照](schools.md)。
 
 | 条目 | 处理 |
 |---|---|
+| TJ-003 | 图解本的时间尺度举例，单列作编者说明，不据此计算具体应期 |
 | TJ-001 | 编者对单动爻体用位置的说明，可说明排盘约定。不得冒充传统正文 |
 | TS-C01 | 铁氏流派另存。明确求比较时说明其前提，不与通则加权合并 |
-| JZ-P01 | 夏季旺衰有异文，月令边界待核，不自动套用 |
+| JZ-P01 | 夏衰异文保留。LY-017 单列已核月支原则，节月估算属项目约定 |
 | JZ-P02 | 声音加时与两数取爻分开。保留当时起卦版本 |
 | XL-C01 | 器物寿用的原文与白话方向相反，不选边作定断 |
 

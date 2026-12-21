@@ -410,6 +410,386 @@
       "supports": [
         "IM-001"
       ]
+    },
+    {
+      "id": "LY-009-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 38,
+      "printed_page": "20",
+      "section": "卷一·八卦类象、八卦万物属类·乾卦",
+      "supports": [
+        "LY-009"
+      ]
+    },
+    {
+      "id": "LY-009-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 39,
+      "printed_page": "21",
+      "section": "卷一·八卦类象、八卦万物属类·乾卦",
+      "supports": [
+        "LY-009"
+      ]
+    },
+    {
+      "id": "LY-009-p3",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 40,
+      "printed_page": "22",
+      "section": "卷一·八卦类象、八卦万物属类·乾卦",
+      "supports": [
+        "LY-009"
+      ]
+    },
+    {
+      "id": "LY-010-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 39,
+      "printed_page": "21",
+      "section": "卷一·八卦类象、八卦万物属类·兑卦",
+      "supports": [
+        "LY-010"
+      ]
+    },
+    {
+      "id": "LY-010-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 52,
+      "printed_page": "34",
+      "section": "卷一·八卦类象、八卦万物属类·兑卦",
+      "supports": [
+        "LY-010"
+      ]
+    },
+    {
+      "id": "LY-010-p3",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 53,
+      "printed_page": "35",
+      "section": "卷一·八卦类象、八卦万物属类·兑卦",
+      "supports": [
+        "LY-010"
+      ]
+    },
+    {
+      "id": "LY-011-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 39,
+      "printed_page": "21",
+      "section": "卷一·八卦类象、八卦万物属类·离卦",
+      "supports": [
+        "LY-011"
+      ]
+    },
+    {
+      "id": "LY-011-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 49,
+      "printed_page": "31",
+      "section": "卷一·八卦类象、八卦万物属类·离卦",
+      "supports": [
+        "LY-011"
+      ]
+    },
+    {
+      "id": "LY-012-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 38,
+      "printed_page": "20",
+      "section": "卷一·八卦类象、八卦万物属类·震卦",
+      "supports": [
+        "LY-012"
+      ]
+    },
+    {
+      "id": "LY-012-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 44,
+      "printed_page": "26",
+      "section": "卷一·八卦类象、八卦万物属类·震卦",
+      "supports": [
+        "LY-012"
+      ]
+    },
+    {
+      "id": "LY-013-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 38,
+      "printed_page": "20",
+      "section": "卷一·八卦类象、八卦万物属类·巽卦",
+      "supports": [
+        "LY-013"
+      ]
+    },
+    {
+      "id": "LY-013-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 39,
+      "printed_page": "21",
+      "section": "卷一·八卦类象、八卦万物属类·巽卦",
+      "supports": [
+        "LY-013"
+      ]
+    },
+    {
+      "id": "LY-013-p3",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 45,
+      "printed_page": "27",
+      "section": "卷一·八卦类象、八卦万物属类·巽卦",
+      "supports": [
+        "LY-013"
+      ]
+    },
+    {
+      "id": "LY-013-p4",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 46,
+      "printed_page": "28",
+      "section": "卷一·八卦类象、八卦万物属类·巽卦",
+      "supports": [
+        "LY-013"
+      ]
+    },
+    {
+      "id": "LY-014-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 38,
+      "printed_page": "20",
+      "section": "卷一·八卦类象、八卦万物属类·坎卦",
+      "supports": [
+        "LY-014"
+      ]
+    },
+    {
+      "id": "LY-014-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 47,
+      "printed_page": "29",
+      "section": "卷一·八卦类象、八卦万物属类·坎卦",
+      "supports": [
+        "LY-014"
+      ]
+    },
+    {
+      "id": "LY-015-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 38,
+      "printed_page": "20",
+      "section": "卷一·八卦类象、八卦万物属类·艮卦",
+      "supports": [
+        "LY-015"
+      ]
+    },
+    {
+      "id": "LY-015-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 51,
+      "printed_page": "33",
+      "section": "卷一·八卦类象、八卦万物属类·艮卦",
+      "supports": [
+        "LY-015"
+      ]
+    },
+    {
+      "id": "LY-015-p3",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 52,
+      "printed_page": "34",
+      "section": "卷一·八卦类象、八卦万物属类·艮卦",
+      "supports": [
+        "LY-015"
+      ]
+    },
+    {
+      "id": "LY-016-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 39,
+      "printed_page": "21",
+      "section": "卷一·八卦类象、八卦万物属类·坤卦",
+      "supports": [
+        "LY-016"
+      ]
+    },
+    {
+      "id": "LY-016-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 42,
+      "printed_page": "24",
+      "section": "卷一·八卦类象、八卦万物属类·坤卦",
+      "supports": [
+        "LY-016"
+      ]
+    },
+    {
+      "id": "LY-017-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 84,
+      "printed_page": "66",
+      "section": "卷二·复明时令之应、衰旺论",
+      "supports": [
+        "LY-017"
+      ]
+    },
+    {
+      "id": "LY-017-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 90,
+      "printed_page": "72",
+      "section": "卷二·复明时令之应、衰旺论",
+      "supports": [
+        "LY-017"
+      ]
+    },
+    {
+      "id": "LY-018-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 60,
+      "printed_page": "42",
+      "section": "卷二·体用总诀",
+      "supports": [
+        "LY-018"
+      ]
+    },
+    {
+      "id": "LY-019-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 88,
+      "printed_page": "70",
+      "section": "卷二·体用、体用论",
+      "supports": [
+        "LY-019"
+      ]
+    },
+    {
+      "id": "LY-019-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 89,
+      "printed_page": "71",
+      "section": "卷二·体用、体用论",
+      "supports": [
+        "LY-019"
+      ]
+    },
+    {
+      "id": "LY-020-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 57,
+      "printed_page": "39",
+      "section": "卷二·先天后天论",
+      "supports": [
+        "LY-020"
+      ]
+    },
+    {
+      "id": "LY-020-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 58,
+      "printed_page": "40",
+      "section": "卷二·先天后天论",
+      "supports": [
+        "LY-020"
+      ]
+    },
+    {
+      "id": "LY-021-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 91,
+      "printed_page": "73",
+      "section": "卷二·动静、向背、静占",
+      "supports": [
+        "LY-021"
+      ]
+    },
+    {
+      "id": "LY-021-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 92,
+      "printed_page": "74",
+      "section": "卷二·动静、向背、静占",
+      "supports": [
+        "LY-021"
+      ]
+    },
+    {
+      "id": "LY-022-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 86,
+      "printed_page": "68",
+      "section": "卷二·复明静物之应、复明言语之应、复明声音之应、复明五色之应",
+      "supports": [
+        "LY-022"
+      ]
+    },
+    {
+      "id": "LY-022-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 87,
+      "printed_page": "69",
+      "section": "卷二·复明静物之应、复明言语之应、复明声音之应、复明五色之应",
+      "supports": [
+        "LY-022"
+      ]
+    },
+    {
+      "id": "LY-023-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 82,
+      "printed_page": "64",
+      "section": "卷二·十应奥论、十应目论、内外论",
+      "supports": [
+        "LY-023"
+      ]
+    },
+    {
+      "id": "LY-023-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 83,
+      "printed_page": "65",
+      "section": "卷二·十应奥论、十应目论、内外论",
+      "supports": [
+        "LY-023"
+      ]
+    },
+    {
+      "id": "LY-023-p3",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 90,
+      "printed_page": "72",
+      "section": "卷二·十应奥论、十应目论、内外论",
+      "supports": [
+        "LY-023"
+      ]
+    },
+    {
+      "id": "LY-023-p4",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 91,
+      "printed_page": "73",
+      "section": "卷二·十应奥论、十应目论、内外论",
+      "supports": [
+        "LY-023"
+      ]
+    },
+    {
+      "id": "TJ-003-p1",
+      "source_id": "tujie-2008",
+      "pdf_page": 156,
+      "printed_page": "154",
+      "section": "克应之诀·体用说与应验时刻",
+      "supports": [
+        "TJ-003"
+      ]
+    },
+    {
+      "id": "TJ-003-p2",
+      "source_id": "tujie-2008",
+      "pdf_page": 157,
+      "printed_page": "155",
+      "section": "克应之诀·体用说与应验时刻",
+      "supports": [
+        "TJ-003"
+      ]
     }
   ]
 }

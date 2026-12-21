@@ -143,7 +143,7 @@ test('新起卦只允许三数或一字，错误输入不会自动起卦', () =>
 });
 
 test('书目、图像定位、摘要、案例引用互相对应', () => {
-  assert.deepEqual([sources.length,entries.length,locators.length],[18,42,41]);
+  assert.deepEqual([sources.length,entries.length,locators.length],[18,58,79]);
   for (const list of [sources,entries,locators,cases.cases]) assert.equal(new Set(list.map(x=>x.id)).size,list.length);
   const catalog = new Map(sources.map(s=>[s.id,s]));
   const valid = (key,c) => {
@@ -166,8 +166,8 @@ test('书目、图像定位、摘要、案例引用互相对应', () => {
     }
   }
   for (const c of cases.cases) valid(cases.source_id,c.citation);
-  assert.equal(entries.filter(K.active).length,30);
-  assert.equal(entries.filter(r=>r.status==='image_checked').length,39);
+  assert.equal(entries.filter(K.active).length,45);
+  assert.equal(entries.filter(r=>r.status==='image_checked').length,55);
   for (const id of ['JZ-009','JZ-P01','JZ-P02','XL-C01','TJ-001','TS-C01']) {
     assert.equal(K.lookup(id)[0].eligible,false);
   }
@@ -210,12 +210,14 @@ test('天气只看六象。专题、计算和选用范围互不混用', () => {
     ids(r).forEach(id=>allUsed.add(id));
   }
   for(const g of ['梅','安']) ids(K.evidence(E.byCharacter(g))).forEach(id=>allUsed.add(id));
-  assert.deepEqual([...allUsed].sort(),entries.filter(K.active).map(e=>e.id).sort());
   for(let u=1;u<=8;u++) for(let l=1;l<=8;l++){
     const chart=E.structure(u,l,3);
-    const notes=K.evidence(chart).analysis.contextPrompts;
+    const reading=K.evidence(chart);
+    ids(reading).forEach(id=>allUsed.add(id));
+    const notes=reading.analysis.contextPrompts;
     assert.deepEqual(notes.map(n=>n.name),five.map(k=>chart[k].name));
   }
+  assert.deepEqual([...allUsed].sort(),entries.filter(K.active).map(e=>e.id).sort());
 });
 
 test('新场景按原问识别目标，已说明的事实不重复问',()=>{
