@@ -9,6 +9,16 @@
 3. **找差异**。先核实是否问错对象、错看截止点、过度取象或忽视条件。可在 `issue` 写 `goal`、`timing`、`analogy`、`condition`、`other` 或 `none`。一次分歧能提示检查方向，不能从个案直接改写规则。若用户明确要求分析本地复盘，先看分组和总数。典型差异要同时对照符合与不符合的记录。
 4. **读统计**。每笔只取最新反馈。`comparable` 仅包含未改变条件、事前有明确方向且已核实是非的记录。符合记 `matched`，不符记 `different`。逾期按未在期内达到处理。`pending`、`unknown`、`partial`、`retrospective`、`undecided`、`changed` 均单列。`observed` 保留含逾期在内的实况分布。自选样本有偏差，不对外宣称命中率。
 
+## 已成卦与多盘对照
+
+复用 2.0 的数据库，旧记录照常读取，不强制迁移。原盘用 `existing` 输出的 `chart.input` 作为 `input` 对象，替代三数数组或一个字。支持 `source` 为 `screenshot` 或 `text`；重验盘面后只留规范化字段，不保存图、路径或图中文字。原盘时间不明就省略 `at`，`recent` 显示 `null`；三数及一字复盘仍须原时刻。可在顶层附已核 `monthBranch`、`dayBranch`，无资料省略。
+
+```json
+{"input":{"source":"screenshot","base":"巽为风","moving":"九三","changed":"风水涣"},"monthBranch":"子","scene":"recognition","target":"取得原报考渠道的名额","window":"本次录取结束前","known":"尚未公示","prediction":"yes","kind":"prospective","ruling":"按卦偏顺，过程受制。","basis":"本用比和，变用生体。"}
+```
+
+明确要求比较时，`python -B -X utf8 scripts/review.py compare --id <原记录编号> --other <另一编号>` 只读比较两条原判，返回方向、结构是否相同、差异字段名和状态，不返回原文。`scene/target/window/known/kind` 按文本精确比较，有不同就列为 `different_scope`，先核实两种说法是否同义；一致时区分 `consistent`、`conflict`、`undecided`。比较结果不写回数据库。`stats` 另按 `byMethod` 汇总三数、一字和已有盘。不同渠道、不同期限和事后补录不要混在一起。未要求记录时直接在对话中核对即可。
+
 ## 由 Agent 在本地执行
 
 默认文件 `~/.local/share/meihua-yishu/reviews-v2.sqlite3`，可用环境变量 `MEIHUA_REVIEW_HOME` 指定技能目录以外的个人绝对路径。SQLite 明文存储，文件访问受本机账户和文件权限约束。不要放在共享、云同步或 Git 目录。只收经过用户许可的去标识摘要。不要存人名、住址、联系方式、密钥、病历或整段聊天。用户若选用云端 Agent，其对话与工具记录仍按该平台设置处理。

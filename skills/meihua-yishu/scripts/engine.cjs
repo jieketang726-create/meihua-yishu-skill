@@ -1,6 +1,6 @@
 // 梅间的独立排卦实现。爻数组自下而上，卦序按文王六十四卦。
 'use strict';
-const SKILL_VERSION = '2.0.0';
+const SKILL_VERSION = '3.0.0';
 const VERSION = 'meijian-sancai-hour-v1';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -121,4 +121,4 @@ function byCharacter(glyph, at) {
   return { ...cast(first,second,total,glyph,'character',
     `“${glyph}”${note}，${a} ${first} 画，${b} ${second} 画，共 ${total} 画。`, at), character:spec };
 }
-module.exports = { VERSION, SKILL_VERSION, lineName, trigrams, structure, clockAt, byNumbers, byCharacter, glyphInfo, remainder, relation };
+module.exports = { VERSION, SKILL_VERSION, lineName, trigrams, hexagrams, hexagram, structure, clockAt, byNumbers, byCharacter, glyphInfo, remainder, relation };

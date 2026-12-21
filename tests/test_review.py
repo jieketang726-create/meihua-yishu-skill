@@ -144,7 +144,7 @@ class CastParity(unittest.TestCase):
                        list(map(str, value)) if is_numbers else [value], sample["at"])
             self.assertEqual([got["chart"][n] for n in ("本卦", "互卦", "变卦", "错卦", "综卦")], sample["names"])
             self.assertEqual(got["sums"], sample["sums"])
-            self.assertEqual(got["skillVersion"], "2.0.0")
+            self.assertEqual(got["skillVersion"], "3.0.0")
             self.assertEqual(int(got["chart"]["动爻"]), sample["movingLine"])
         self.assertEqual(cast("numbers", ["1", "1", "8"], "2026-12-21T01:00")["movingName"], "上九")
 

@@ -4,7 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { contextFor,isSeat,validateOptions } = require('./context.cjs');
 const { dynamics,positions,imageId } = require('./dynamics.cjs');
-const { calendar } = require('./season.cjs');
+const { calendar, dayContext } = require('./season.cjs');
+const { assess } = require('./strength.cjs');
+const { resolve } = require('./ruling.cjs');
+const { verse } = require('./classic.cjs');
+const { inferTopic, domainTopic, describeDomain, eventOf } = require('./domains.cjs');
 function readData(name) {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname,'../references/data',name+'.json'),'utf8'))||{}; }
   catch { return {}; }
@@ -76,7 +80,7 @@ function route(question = '', override) {
   const event = /影响|耽误|延误|取消|延期|停办|成交|抢到|买到|能否出[行门]|能不能出[行门]|适合|适不适合|要不要|该不该|比赛.*(?:举行|进行)|航班.*(?:起飞|延误)|赶上|赚钱|卖出|摆摊|出摊|出发|顺利到达|照常举行|帶傘|带伞/.test(q);
   const transaction = /购买|买到|买下|买卖|购物|抢到|抢购|下单|订购|交易|成交|卖出|抢票|拍下|买不买得到|买票|订票|选座|买.{0,6}(?:票|座)|预订/.test(q);
   const plan = /求谋|谋划|筹划|计划|规划|申请|审批|批复|批得?下|项目.{0,12}(?:完成|推进|落地|交付|通过|上线)/.test(q);
-  const extra = [
+  const extra = inferTopic(q) || [
     ['lost',/丢了|遗失|失物|能找回|找得到|找回|落在哪|不见了/],
     ['marriage',/婚期|成婚|结婚|领证|订婚|婚事/],
     ['recognition',/录取|面试|录用|入选|求职|上岸|选拔|笔试|复试|通过考试|考上|拿到名额|考试/],
@@ -86,7 +90,7 @@ function route(question = '', override) {
   const indirect=/会不会影响|耽误|取消|赶上|是否照常|要不要|回消息|回复|回音|递补|转正|收到通知|恢复|修复|名额|解封|补位/.test(q);
   const aboutWeather=/(?:会不会|是否|几时|几点|多久|会|能|还有|有可能)(?:下雨|下雪|放晴|降雨|刮风|转晴|停雨|雨停)[呢呀吗么？?]*$/.test(q);
   const alreadyBought=/已.{0,5}(?:买|付款|订票|下单)|买到票了|订好了/.test(q);
-  const nextEvent=/发货|到货|收货|快递|配送|送到|签收|回消息|回我|回信|回电话|给我.{0,5}答复|回复|回音|收到.{0,8}通知|有消息|面试通知|回覆|补位|递补|候补转正|恢复|修复|解封|白名单/.test(q);
+  const nextEvent=/发货|到货|收货|快递|配送|送到|签收|回消息|回我|回信|回电话|给我.{0,5}答复|回复|回音|收到.{0,8}通知|有消息|面试通知|回覆|补位|递补|候补转正|恢复|修复|解封|白名单/.test(eventOf(q));
   const topic = risk ? 'sensitive' : override || (aboutWeather || (weather && !event && !extra && !indirect) ? 'weather' :
     nextEvent || (isSeat(q) && extra!=='lost') || /抢到.{0,5}(?:名额|资格|白名单|使用权)/.test(q) ? 'general' :
     transaction && !alreadyBought && extra!=='lost' ? 'transaction' : extra || (plan ? 'planning' : 'general'));
@@ -112,8 +116,12 @@ function evidence(chart, question = '', override, intent, options={}) {
     transaction:'transaction',travel:'travel',lost:'lost',work:'general',general:'general'};
   const inferredTopic = Object.hasOwn(sceneTopics,options.scene) ? sceneTopics[options.scene] :
     ['seat','reply','slot','recovery'].includes(intent)?'general':undefined;
-  const method = route(question, override||inferredTopic);
+  const focused = focusOf(question);
+  const domainDefault=domainTopic(options.domain);
+  const method = route(question, override || (!focused && domainDefault) ||
+    (inferTopic(focused) ? undefined : inferredTopic || domainDefault));
   validateOptions(method.topic,intent,options);
+  dayContext([],options.dayBranch);
   const { topic } = method;
   const weather = topic === 'weather';
   const restricted = topic === 'sensitive';
@@ -132,7 +140,8 @@ function evidence(chart, question = '', override, intent, options={}) {
       for (const id of ['LY-008','LY-022','LY-023']) ids.add(id);
     }
   }
-  for (const id of ['JZ-008','JZ-001','JZ-019']) ids.add(id);
+  ids.add('JZ-008');
+  if (chart.method!=='existing') for (const id of ['JZ-001','JZ-019']) ids.add(id);
   if (chart.method==='numbers') ids.add('JZ-018');
   if (chart.method==='character') {
     if (chart.character.layout==='左右') ids.add('JZ-017');
@@ -149,6 +158,22 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (detail && !detail.guide) missing.push('scenes');
   const season=weather ? calendar(chart.clock,options) : null;
   const analysis=analyze(chart,topic,related,images,normalized(question));
+  const domain=describeDomain(chart,focused,topic,context,options);
+  if (domain && detail) detail.comparison.target=domain.target;
+  if (options.domain && detail && !domain) missing.push('domains');
+  let ruling=null, classic=null;
+  if (detail) {
+    Object.assign(detail,assess(chart,detail,context,{...options,domain:domain?.id}));
+    ruling=resolve(detail,context,topic,domain);
+    try {
+      const base=verse(chart.base.number,chart.movingLine);
+      const changed=verse(chart.changed.number,chart.movingLine);
+      if (base.line.name!==chart.movingName) throw new Error('动爻与底本不一致。');
+      classic={base,changed:{number:changed.number,name:changed.name,statement:changed.statement,
+        image:changed.image,url:changed.url},
+        use:'核对本卦动爻与小象的适用条件；变卦仅参卦辞与大象，不再另取一条动爻。'};
+    } catch { missing.push('zhouyi'); }
+  }
   if (context?.goal==='unclear') analysis.clarifier='你最想确认的是哪一件事会不会发生？';
   else if (context?.scene==='seat') {
     analysis.clarifier=context.window==='unspecified' &&
@@ -161,9 +186,9 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (weather && options.window && options.window!=='unspecified') analysis.clarifier=null;
   const rounds=options.rounds??0;
   if (![0,1,2].includes(rounds)) throw new Error('补问轮数应为 0、1 或 2。');
-  if (options.direct || rounds===2) analysis.clarifier=null;
+  if (options.direct || rounds===2 || (domain && !['overview','compare'].includes(domain.stage))) analysis.clarifier=null;
   analysis.questionsLeft=options.direct || restricted ? 0 : 2-rounds;
-  return { version,...method,context,
+  return { version,...method,context,domain,classic,ruling,
     scope:restricted?'structure':method.topic==='general'?'general-analogy':'topic-analogy',
     sourceStatus:missing.length?'partial':'available', missing,
     guidance:spec.subject+(method.weatherContext?' 天气是事件背景。':''),

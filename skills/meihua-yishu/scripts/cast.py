@@ -2,6 +2,7 @@
 """Python fallback. Use the packaged, exhaustively checked chart table."""
 import argparse
 import csv
+from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import json
@@ -11,6 +12,7 @@ import unicodedata
 
 DATA = Path(__file__).resolve().parents[1] / "references/data"
 BEIJING = timezone(timedelta(hours=8))
+VERSION = '3.0.0'
 
 
 def find_row(name, key, value, delimiter):
@@ -21,13 +23,116 @@ def find_row(name, key, value, delimiter):
     raise ValueError("没有可核对的分画或卦盘。请换一个结构清楚的字或报三个正整数。")
 
 
-def cast(method, args, at=None):
-    now = datetime.now(BEIJING)
+def clock(at, *, use_current):
     if at is not None:
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", at):
+        if not isinstance(at, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}", at):
             raise ValueError("请给出北京时间 YYYY-MM-DDTHH:mm。")
         now = datetime.strptime(at, "%Y-%m-%dT%H:%M").replace(tzinfo=BEIJING)
+    elif use_current:
+        now = datetime.now(BEIJING)
+    else:
+        return None
     branch = (now.hour+1)//2 % 12 + 1
+    return {"beijing":now.isoformat(timespec="minutes")[:16],"utcOffset":"+08:00",
+            "branch":"子丑寅卯辰巳午未申酉戌亥"[branch-1],"hourBranch":branch}
+
+
+def line_name(row):
+    moving = int(row['动爻'])
+    polarity = '九' if row['自下爻序'][moving-1] == '阳' else '六'
+    return ('初'+polarity if moving == 1 else '上'+polarity if moving == 6
+            else polarity+'一二三四五六'[moving-1])
+
+
+@lru_cache(maxsize=1)
+def chart_index():
+    with (DATA / 'charts.csv').open(encoding='utf-8', newline='') as source:
+        rows = list(csv.DictReader(source))
+    if len(rows) != 384:
+        raise ValueError('卦盘表不完整。')
+    names = {}
+    for row in rows:
+        name = row['本卦']
+        for alias in (name, name[0] if name[1]=='为' else name[2:], row['本卦序'], row['自下爻序'],
+                      chr(0x4dbf+int(row['本卦序']))):
+            names[alias] = name
+    names['习坎'] = names['坎']
+    return rows, names
+
+
+def existing(data, at=None):
+    """Lock an external chart; derive only missing structural information."""
+    fields = {'base','upper','lower','moving','changed','mutual','opposite','reversed','body','use','source','lines'}
+    if not isinstance(data, dict) or data.keys()-fields or any(
+            type(v) not in (str,int) or not str(v).strip() or len(str(v))>48 for v in data.values()):
+        raise ValueError('原盘只传结构字段，不传截图路径、报数或问题。')
+    source = data.get('source','text')
+    if source not in ('text','screenshot'):
+        raise ValueError('请核对原盘来源。')
+    rows, names = chart_index()
+    def norm(s):
+        key = ''.join(unicodedata.normalize('NFKC',str(s)).split()).removesuffix('卦')
+        return key.translate(str.maketrans('為澤風訟師謙隨蠱臨觀賁剝復頤過離恆遯壯晉損昇無豐漸歸兌渙節濟習',
+                                         '为泽风讼师谦随蛊临观贲剥复颐过离恒遁壮晋损升无丰渐归兑涣节济习'))
+    def resolve(s):
+        key = norm(s)
+        if key not in names:
+            raise ValueError('请核对原盘卦名或文王卦序。')
+        return names[key]
+    base = resolve(data['base']) if 'base' in data else None
+    if 'upper' in data or 'lower' in data:
+        def tri(key):
+            token=norm(data.get(key,''))
+            for table in ('乾兑离震巽坎艮坤','天泽火雷风水山地','12345678'):
+                if len(token)==1 and token in table:
+                    return str(table.index(token)+1)
+            raise ValueError('请同时提供上卦与下卦，各为卦名或先天数 1–8。')
+        u,l=tri('upper'),tri('lower')
+        paired=next(r['本卦'] for r in rows if (r['上卦数'],r['下卦数'])==(u,l))
+        if base and paired!=base:
+            raise ValueError('上下卦和本卦不符。')
+        base=paired
+    if 'lines' in data:
+        bits = norm(data['lines'])
+        if not isinstance(data['lines'],str) or not re.fullmatch('[01阴阳陰陽]{6}',bits):
+            raise ValueError('原盘爻序须为自下而上的六位。')
+        from_bits = resolve(bits.translate(str.maketrans('01陰陽','阴阳阴阳')))
+        if base and base != from_bits:
+            raise ValueError('本卦爻画与卦名不符。')
+        base = from_bits
+    if not base or not {'moving','changed'}.intersection(data):
+        raise ValueError('需要原盘本卦和动爻或变卦。')
+    matches = [r for r in rows if r['本卦']==base]
+    if 'moving' in data:
+        moving = re.sub('[动動]$','',norm(data['moving']))
+        matches = [r for r in matches if moving in (r['动爻'],line_name(r),'一二三四五六'[int(r['动爻'])-1])]
+    if 'changed' in data:
+        changed = resolve(data['changed'])
+        matches = [r for r in matches if r['变卦']==changed]
+    if len(matches)!=1:
+        raise ValueError('请核对动爻阴阳和本变差异，仅支持单动爻。')
+    row = matches[0].copy()
+    for key,col in (('mutual','互卦'),('opposite','错卦'),('reversed','综卦')):
+        if key in data and resolve(data[key])!=row[col]:
+            if key=='mutual' and row['取互自']=='变卦' and resolve(data[key])==base:
+                row.update({'取互自':'本卦','互卦':base,'互上对原体':'比和','互下对原体':'比和'})
+            else:
+                raise ValueError(f'{col}与原盘结构冲突。')
+    for key,expected in [('body',row['体位']),('use','上' if row['体位']=='下' else '下')]:
+        if key in data and norm(data[key]) not in (expected, 'upper' if expected=='上' else 'lower'):
+            raise ValueError('体用位置与动爻不符。')
+    normalized = dict(source=source,base=base,moving=line_name(row),changed=row['变卦'],mutual=row['互卦'])
+    return dict(skillVersion=VERSION,version='meijian-existing-v1',method='existing',
+                movingName=line_name(row),input=normalized,clock=clock(at,use_current=False),chart=row)
+
+
+def cast(method, args, at=None):
+    if method=='existing':
+        if not 1<=len(args)<=2:
+            raise ValueError('原盘示例：existing 雷火丰 初九。')
+        return existing(dict(zip(('base','moving'),args)),at)
+    when = clock(at,use_current=True)
+    branch = when['hourBranch']
     info = None
     if method=="numbers":
         parts = re.split(r"[\s,、]+", unicodedata.normalize("NFKC"," ".join(args)).strip())
@@ -46,23 +151,31 @@ def cast(method, args, at=None):
     total = a+b+branch
     upper, lower, moving = a%8 or 8, b%8 or 8, total%6 or 6
     chart = find_row("charts.csv", ["上卦数","下卦数","动爻"], [upper,lower,moving], ",")
-    polarity = "九" if chart["自下爻序"][moving-1] == "阳" else "六"
-    line = ("初" + polarity if moving == 1 else "上" + polarity if moving == 6
-            else polarity + "一二三四五六"[moving-1])
-    return {"skillVersion":"2.0.0","movingName":line,"version":"meijian-sancai-hour-v1","input":data,"character":info,"method":method,
-            "clock":{"beijing":now.isoformat(timespec="minutes")[:16],"utcOffset":"+08:00",
-                     "branch":"子丑寅卯辰巳午未申酉戌亥"[branch-1],"hourBranch":branch},
+    return {"skillVersion":VERSION,"movingName":line_name(chart),"version":"meijian-sancai-hour-v1","input":data,"character":info,"method":method,
+            "clock":when,
             "sums":[a,b,total],"chart":chart}
 
 
 if __name__=="__main__":
-    parser=argparse.ArgumentParser(description="梅间本地查表排盘，默认加北京时间的时辰数。")
-    parser.add_argument("method",choices=["numbers","character"])
-    parser.add_argument("args",nargs="+")
+    parser=argparse.ArgumentParser(description="三数/单字加时；existing 仅核对原盘，不加时。")
+    parser.add_argument("method",choices=["numbers","character","existing"])
+    parser.add_argument("args",nargs="*")
     parser.add_argument("--at",help="复算时使用原起卦时间，北京时间 YYYY-MM-DDTHH:mm")
+    keys=('base','moving','changed','mutual','opposite','reversed','upper','lower','body','use','source','lines')
+    for key in keys:
+        parser.add_argument('--'+key, help='已有卦盘字段')
     values=parser.parse_args()
     try:
-        out=cast(values.method,values.args,values.at)
+        observed={k:getattr(values,k) for k in keys if getattr(values,k) is not None}
+        if observed:
+            if values.method!='existing' or len(values.args)>2:
+                parser.error('原盘字段仅用于 existing。')
+            positional=dict(zip(('base','moving'),values.args))
+            if positional.keys() & observed.keys():
+                parser.error('不要重复提供同一原盘字段。')
+            out=existing({**positional,**observed},values.at)
+        else:
+            out=cast(values.method,values.args,values.at)
         print(json.dumps(out,ensure_ascii=False,indent=2))
     except (OSError, KeyError):
         sys.exit("随包数据缺失，需完整安装。")

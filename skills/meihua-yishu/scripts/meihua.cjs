@@ -8,25 +8,63 @@ const { sources } = K;
 const {lineName} = E;
 const {scenes,windows,goals}=require('./context.cjs');
 const {topics}=require('./interpret.cjs');
+const {existing,fields}=require('./existing.cjs');
+const {domains}=require('./domains.cjs');
 
 const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
   node scripts/meihua.cjs numbers 6 3 5      三个正整数，依三字占分组移用
   node scripts/meihua.cjs character 梅         一字占，按输入字形分画
+  node scripts/meihua.cjs existing 雷火丰 初九 --changed 雷山小过   只解原盘，不加时
+  node scripts/meihua.cjs existing --lines 011011 --changed 风水涣 --source screenshot
+  node scripts/meihua.cjs existing --stdin   从标准输入读取一份原盘 JSON
+  可用 --base 卦名 或 --upper 上卦 --lower 下卦，--moving 爻名或自下 1–6；
+  --changed 可反推动爻。可校验 --mutual、--opposite、--reversed、--body 上、--use 下。
   node scripts/meihua.cjs lookup 天时          查条目、条件和页码
   node scripts/meihua.cjs sources             列出书目和覆盖范围
 
 排卦可加 --topic general|weather|planning|transaction|recognition|travel|meeting|lost|marriage|sensitive
-复算时可加 --at 2026-06-01T15:00（北京时间），只确定时辰，不可单独起卦。
+--at 2026-06-01T15:00 指原始北京时间；新卦用时辰，原盘只作时令参考。
 --intent ${Object.keys(goals).join('|')}
 --scene ${scenes.join('|')}
+--domain ${domains.join('|')}
 --window ${Object.keys(windows).join('|')}
 --month-branch 子（已核月支，unknown 可略去）或 --season 春|夏|秋|冬|季土
+--day-branch 亥（仅在原日支已知时另列扶克，不重排）
 --observation seen|heard|thought|mixed|none  仅标记当时确有的观察类型
 --rounds 0|1|2 已补问轮数，--direct 跳过补问，--version 查看安装版本。
 可用 --question "原问"。选择固定专题可避免在命令行留下原问。追问不重排。
 --json 返回结构化结果和五卦表，--compact 压缩排盘 JSON 的引文，--details 展开文字版依据。`;
 
-function calculate(command, args, at) {
+function calculate(command, args, at, opts={}, input) {
+  const keys=fields.filter(k=>k!=='at' && opts[k]!==undefined);
+  if (command==='existing') {
+    if (args.length>2) throw new Error('原盘只接受本卦和动爻两个位置参数。');
+    const raw={};
+    if (opts.stdin) {
+      if (args.length || keys.length) throw new Error('使用 --stdin 时请把所有卦象字段放入同一份 JSON。');
+      let record;
+      try {
+        const rawInput=input ?? readInput();
+        if (Buffer.byteLength(rawInput)>8192) throw new Error();
+        record=JSON.parse(rawInput);
+      }
+      catch { throw new Error('请从标准输入提供一份原盘 JSON（最多 8192 字节）。'); }
+      const obj=record?.observed && Object.keys(record).every(k=>['observed','movingName','note'].includes(k)) ? record.observed : record;
+      if (!obj || typeof obj!=='object' || Array.isArray(obj)) throw new Error('原盘须为一份字段对象。');
+      if (obj.at!==undefined && at!==undefined) throw new Error('请只给一次原时间。');
+      const result=existing(at===undefined?obj:{...obj,at});
+      if (record.movingName!==undefined && record.movingName!==result.movingName) throw new Error('识图结果的爻名与原盘不符。');
+      return result;
+    }
+    for (const k of keys) raw[k]=opts[k];
+    for (const [i,k] of ['base','moving'].entries()) if (args[i]!==undefined) {
+      if (raw[k]!==undefined) throw new Error('同一原盘字段不要重复传入。');
+      raw[k]=args[i];
+    }
+    if (at!==undefined) raw.at=at;
+    return existing(raw);
+  }
+  if (keys.length || opts.stdin) throw new Error('原盘字段仅供 existing，不能与三数或单字混用。');
   if (command === 'numbers') {
     const input = args.join(' ').normalize('NFKC').trim().split(/[\s,、]+/u);
     if (input.length!==3 || !input.every(x => /^[0-9]{1,12}$/.test(x))) {
@@ -36,6 +74,18 @@ function calculate(command, args, at) {
   }
   if (command === 'character' && args.length===1) return E.byCharacter(args[0],at);
   throw new Error('新起一卦只需三个正整数或一个汉字，用 --help 查看示例。');
+}
+
+function readInput() {
+  const {readSync}=require('node:fs');
+  const buffer=Buffer.alloc(8193);
+  let offset=0;
+  while (offset<buffer.length) {
+    const n=readSync(0,buffer,offset,buffer.length-offset,null);
+    if (!n) return buffer.toString('utf8',0,offset);
+    offset+=n;
+  }
+  throw new Error('原盘字段过长。');
 }
 
 const phases = { base:'本卦', mutual:'互卦', changed:'变卦', opposite:'错卦', reversed:'综卦' };
@@ -75,19 +125,22 @@ function describe(detail,details) {
   const out=[`${m.line}${m.change}，${positions[m.side]}卦由${m.from}变${m.to}。可看${m.stage}。`,
     '对照目标  '+c.target, c.transition+'。'+c.timing, monthText(season.month)];
   if (season.variant) out.push(season.variant);
-  const states=season.states.filter(s=>!['未定','未列旺衰'].includes(s.state));
-  if (states.length) out.push(states.map(s=>byKey(s.key)+s.name+s.element+' '+s.state).join('，'));
+  const states=season.states.filter(s=>s.phase!=='未定');
+  if (states.length) out.push(states.map(s=>byKey(s.key)+s.name+s.element+' '+(s.disputed?s.state:s.phase)).join('，'));
   if (guide) {
     out.push('候选取象  '+guide.options.map(i=>i.trigram+'可取'+i.analogy).join('，')+'。',guide.limit+'。');
     out.push(`错卦${guide.opposite.name} · ${guide.opposite.check}`,`综卦${guide.reversed.name} · ${guide.reversed.check}`);
   }
   if (details) {
+    for (const item of detail.mediation.bridges.filter(c=>c.inFocus)) out.push(`通关候选 ${item.path.map(byKey).join(' → ')}：${item.condition}，${item.scope}`);
+    for (const item of detail.mediation.chains.filter(c=>c.inFocus)) out.push(`力度 ${byKey(item.source)}制${byKey(item.affected)}：${item.condition}`);
+    for (const item of detail.timing.candidates) out.push(`应期候选（仅当限期跨月）${item.monthBranches.join('、')}月：${item.check}`);
     if (c.alternatives.length) out.push('辨别  '+c.alternatives.join(' / '));
     out.push(...[c.attainable,c.blocked].map(a=>(labels(a.evidence)||'无直接线索')+' · '+a.check));
     for (const [key,label] of Object.entries({bodyParty:'体党',useParty:'用党',sharedParty:'两边同类',drain:'耗泄'})) {
       if (forces[key].length) out.push(label+'  '+labels(forces[key]));
     }
-    for (const link of forces.chains) out.push(byKey(link.source)+'制'+byKey(link.affected)+' · '+link.effect+'，'+link.scope);
+    for (const link of detail.mediation.chains.filter(c=>c.inFocus)) out.push(byKey(link.source)+'制'+byKey(link.affected)+' · '+link.effect+'，'+link.scope);
     out.push(forces.rule,m.scope);
     if (external) out.push(external.use);
   }
@@ -95,6 +148,14 @@ function describe(detail,details) {
 }
 function textChart({chart:c,reading:r,table,notes},details) {
   const out = [...c.steps,'',table,'',...notes,'',r.label,r.guidance];
+  if (r.domain) out.push(...r.domain.summary);
+  if (r.ruling) out.push(...r.ruling.summary,...r.ruling.cautions);
+  if (r.classic) {
+    const {base:b,changed:ch}=r.classic;
+    out.push(`《${b.name}》${b.line.name}：${b.line.text}`,`小象：${b.line.image}`);
+    if (details) out.push(`《${b.name}》${b.statement}`,`彖：${b.tuan}`,`大象：${b.image}`,
+      `变卦《${ch.name}》${ch.statement}`,`大象：${ch.image}`,b.source,b.url,ch.url,b.licenseUrl);
+  }
   for (const item of r.relations) {
     const rel={比和:'与原体比和',生体:'生原体',克体:'克原体',体克:'受原体所克',体生:'由原体所生'};
     out.push(`${phases[item.role]}${positions[item.position]} ${item.trigram}${item.element} · ${rel[item.relationToOriginalBody]}`);
@@ -102,7 +163,7 @@ function textChart({chart:c,reading:r,table,notes},details) {
   for (const item of r.images) out.push(`${phases[item.role]}${positions[item.position]} ${item.trigram} · ${item.image}`);
   out.push(...r.analysis.signals);
   if (r.context) out.push(r.context.focus,r.context.changes);
-  if (r.detail) out.push(...describe(r.detail,details));
+  if (r.detail) out.push(...r.detail.summary,...describe(r.detail,details));
   if (r.weatherSeason) out.push(monthText(r.weatherSeason));
   if (r.sourceStatus==='partial') out.push('部分资料缺失，只引用已核到的内容。');
   if (r.analysis.clarifier) out.push('仅在这个条件未知且会改变判断时问一句', r.analysis.clarifier);
@@ -111,12 +172,16 @@ function textChart({chart:c,reading:r,table,notes},details) {
   return out.join('\n');
 }
 const statuses = { reading: '按专题选用', editor_note: '编者说明', school_only: '流派对照', pending:'待核', comparison:'对照', historic:'旧法参考', supplement:'仅限拆字补充' };
-function cli(argv) {
-  const {values, positionals: [command,...args]} = parseArgs({ args: argv, allowPositionals: true,
+function cli(argv,input) {
+  const {values,tokens,positionals: [command,...args]} = parseArgs({ args: argv, allowPositionals: true,tokens:true,
     options: { json:{type:'boolean'}, details:{type:'boolean'}, question:{type:'string'},
+      ...Object.fromEntries(fields.map(k=>[k,{type:'string'}])),stdin:{type:'boolean'},
+      domain:{type:'string'},'day-branch':{type:'string'},
       compact:{type:'boolean'},version:{type:'boolean'},'month-branch':{type:'string'},season:{type:'string'},
       scene:{type:'string'},window:{type:'string'},observation:{type:'string'},rounds:{type:'string'},direct:{type:'boolean'},
-      intent:{type:'string'}, at:{type:'string'}, topic:{type:'string'}, help:{type:'boolean',short:'h'} } });
+      intent:{type:'string'}, topic:{type:'string'}, help:{type:'boolean',short:'h'} } });
+  const options=tokens.filter(t=>t.kind==='option').map(t=>t.name);
+  if (new Set(options).size!==options.length) throw new Error('同一参数只能指定一次，请核对输入。');
   if (values.version) return E.SKILL_VERSION;
   if (values.help || !command) return HELP;
   if (['lookup','sources'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
@@ -137,8 +202,9 @@ function cli(argv) {
     if (values.topic!==undefined && !Object.hasOwn(topics,values.topic)) throw new Error('专题无效，使用 --help 查看用法。');
     if (values.rounds!==undefined && !/^[012]$/.test(values.rounds)) throw new Error('补问轮数应为 0、1 或 2。');
     if (values.compact && !values.json) throw new Error('--compact 需要配合 --json。');
-    const chart = calculate(command, args, values.at);
+    const chart = calculate(command, args, values.at,values,input);
     const opts={scene:values.scene,window:values.window,monthBranch:values['month-branch'],season:values.season,
+      dayBranch:values['day-branch'],domain:values.domain,
       observation:values.observation,rounds:Number(values.rounds??0),direct:values.direct};
     const reading = K.evidence(chart, values.question, values.topic, values.intent,opts);
     if (values.compact) reading.references=reading.references.map(({id})=>id);

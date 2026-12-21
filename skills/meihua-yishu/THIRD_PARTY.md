@@ -1,4 +1,4 @@
-# 字形资料与权利说明
+# 第三方资料与权利说明
 
 本技能的原创内容按 [MITNC-1.0](LICENSE) 分发。以下字形和笔画数据分别遵循原来源的条件。项目许可不改变第三方原有权利。
 
@@ -50,3 +50,7 @@ authorization of the copyright holder.
 
 SPDX-License-Identifier: Unicode-3.0
 ```
+
+## 《周易》经传
+
+[经传表](references/data/zhouyi.json)摘自 [《周易（正文）》KR1a0001，TLS 底本，固定版本](https://github.com/kanripo/KR1a0001/tree/8284adbf9e3435d713180e24f05bf75f8b7d1d96)。古籍原文属公有领域。数字整理：© [Kanseki Repository](https://www.kanripo.org/)；© [TLS Project（Thesaurus Linguae Sericae）](https://hxwd.org/)。梅间摘录、去排版标记并分卦分爻，未收译文。该独立数据文件按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享，不适用项目 MITNC-1.0 的附加限制。再分发须保留署名、来源、许可及修改说明，改编按相同许可共享。详见[版本、异文与核对](references/classic.md)。
