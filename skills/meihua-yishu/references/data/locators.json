@@ -1,0 +1,415 @@
+{
+  "locators": [
+    {
+      "id": "P01",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 21,
+      "printed_page": "4",
+      "section": "互卦止用八卦不必取六十四卦名",
+      "supports": [
+        "JZ-008"
+      ]
+    },
+    {
+      "id": "P02",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 21,
+      "printed_page": "4",
+      "section": "爻以六除",
+      "supports": [
+        "JZ-P02"
+      ]
+    },
+    {
+      "id": "P03",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 60,
+      "printed_page": "43",
+      "section": "体用总诀",
+      "supports": [
+        "JZ-003"
+      ]
+    },
+    {
+      "id": "P04",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 61,
+      "printed_page": "44",
+      "section": "体用总诀",
+      "supports": [
+        "JZ-004"
+      ]
+    },
+    {
+      "id": "P05",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 61,
+      "printed_page": "44",
+      "section": "体用总诀",
+      "supports": [
+        "JZ-005"
+      ]
+    },
+    {
+      "id": "P06",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 31,
+      "printed_page": "14",
+      "section": "邻夜叩门借物占",
+      "supports": [
+        "JZ-011"
+      ]
+    },
+    {
+      "id": "P07",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 63,
+      "printed_page": "46",
+      "section": "天时占第一",
+      "supports": [
+        "JZ-012"
+      ]
+    },
+    {
+      "id": "P08",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 63,
+      "printed_page": "46",
+      "section": "天时占第一",
+      "supports": [
+        "JZ-013"
+      ]
+    },
+    {
+      "id": "P09",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 64,
+      "printed_page": "47",
+      "section": "天时占第一",
+      "supports": [
+        "JZ-015"
+      ]
+    },
+    {
+      "id": "P10",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 65,
+      "printed_page": "48",
+      "section": "天时占第一",
+      "supports": [
+        "JZ-014",
+        "JZ-016"
+      ]
+    },
+    {
+      "id": "TS-P01",
+      "source_id": "tieshi-meihua-01",
+      "pdf_page": 4,
+      "printed_page": "4",
+      "section": "作者自述与体用边界",
+      "supports": [
+        "TS-C01"
+      ]
+    },
+    {
+      "id": "XL-P01",
+      "source_id": "xuelin-2003-chen",
+      "pdf_page": 152,
+      "printed_page": "138",
+      "section": "器物占",
+      "supports": [
+        "XL-C01"
+      ]
+    },
+    {
+      "id": "XL-P02",
+      "source_id": "xuelin-2003-chen",
+      "pdf_page": 152,
+      "printed_page": "138",
+      "section": "器物占·传统正文",
+      "supports": [
+        "XL-C01"
+      ]
+    },
+    {
+      "id": "XL-P03",
+      "source_id": "xuelin-2003-chen",
+      "pdf_page": 83,
+      "printed_page": "69",
+      "section": "占卜论理诀",
+      "supports": [
+        "XL-002"
+      ]
+    },
+    {
+      "id": "XL-P04",
+      "source_id": "xuelin-2003-chen",
+      "pdf_page": 100,
+      "printed_page": "86",
+      "section": "求谋占第八",
+      "supports": [
+        "XL-003"
+      ]
+    },
+    {
+      "id": "XL-P05",
+      "source_id": "xuelin-2003-chen",
+      "pdf_page": 101,
+      "printed_page": "87",
+      "section": "求谋占第八",
+      "supports": [
+        "XL-003"
+      ]
+    },
+    {
+      "id": "XL-P06",
+      "source_id": "xuelin-2003-chen",
+      "pdf_page": 103,
+      "printed_page": "89",
+      "section": "交易占第十一",
+      "supports": [
+        "XL-004"
+      ]
+    },
+    {
+      "id": "JZ-017-p1",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 22,
+      "printed_page": "5",
+      "section": "卷之一·一字占",
+      "supports": [
+        "JZ-017"
+      ]
+    },
+    {
+      "id": "JZ-018-p1",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 23,
+      "printed_page": "6",
+      "section": "卷之一·三字占",
+      "supports": [
+        "JZ-018"
+      ]
+    },
+    {
+      "id": "JZ-019-p1",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 21,
+      "printed_page": "4",
+      "section": "卷之一·爻以六除、物占数、声音占",
+      "supports": [
+        "JZ-019"
+      ]
+    },
+    {
+      "id": "JZ-019-p2",
+      "source_id": "jiuzhou-2011",
+      "pdf_page": 22,
+      "printed_page": "5",
+      "section": "卷之一·爻以六除、物占数、声音占",
+      "supports": [
+        "JZ-019"
+      ]
+    },
+    {
+      "id": "XL-005-p1",
+      "source_id": "xuelin-2003-chen",
+      "pdf_page": 31,
+      "printed_page": "17",
+      "section": "卷之一·一字占、三字占",
+      "supports": [
+        "XL-005"
+      ]
+    },
+    {
+      "id": "XL-005-p2",
+      "source_id": "xuelin-2003-chen",
+      "pdf_page": 32,
+      "printed_page": "18",
+      "section": "卷之一·一字占、三字占",
+      "supports": [
+        "XL-005"
+      ]
+    },
+    {
+      "id": "LY-001-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 56,
+      "printed_page": "38",
+      "section": "卷二·占卜总诀、占卜论理诀、先天后天论",
+      "supports": [
+        "LY-001"
+      ]
+    },
+    {
+      "id": "LY-001-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 57,
+      "printed_page": "39",
+      "section": "卷二·占卜总诀、占卜论理诀、先天后天论",
+      "supports": [
+        "LY-001"
+      ]
+    },
+    {
+      "id": "LY-002-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 65,
+      "printed_page": "47",
+      "section": "卷二·人事占第二",
+      "supports": [
+        "LY-002"
+      ]
+    },
+    {
+      "id": "LY-003-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 66,
+      "printed_page": "48",
+      "section": "卷二·婚姻占第五",
+      "supports": [
+        "LY-003"
+      ]
+    },
+    {
+      "id": "LY-004-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 68,
+      "printed_page": "50",
+      "section": "卷二·求名占第九",
+      "supports": [
+        "LY-004"
+      ]
+    },
+    {
+      "id": "LY-005-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 69,
+      "printed_page": "51",
+      "section": "卷二·出行占第十二",
+      "supports": [
+        "LY-005"
+      ]
+    },
+    {
+      "id": "LY-006-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 70,
+      "printed_page": "52",
+      "section": "卷二·谒见占第十四",
+      "supports": [
+        "LY-006"
+      ]
+    },
+    {
+      "id": "LY-007-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 70,
+      "printed_page": "52",
+      "section": "卷二·失物占第十五",
+      "supports": [
+        "LY-007"
+      ]
+    },
+    {
+      "id": "LY-008-p1",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 76,
+      "printed_page": "58",
+      "section": "卷二·三要灵应篇、十应奥论",
+      "supports": [
+        "LY-008"
+      ]
+    },
+    {
+      "id": "LY-008-p2",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 81,
+      "printed_page": "63",
+      "section": "卷二·三要灵应篇、十应奥论",
+      "supports": [
+        "LY-008"
+      ]
+    },
+    {
+      "id": "LY-008-p3",
+      "source_id": "jiuzhou-2003-liyi",
+      "pdf_page": 82,
+      "printed_page": "64",
+      "section": "卷二·三要灵应篇、十应奥论",
+      "supports": [
+        "LY-008"
+      ]
+    },
+    {
+      "id": "TS-002-p1",
+      "source_id": "tieshi-meihua-01",
+      "pdf_page": 24,
+      "printed_page": "24",
+      "section": "二、直接以先天数起卦",
+      "supports": [
+        "TS-002"
+      ]
+    },
+    {
+      "id": "TS-003-p1",
+      "source_id": "tieshi-meihua-01",
+      "pdf_page": 26,
+      "printed_page": "26",
+      "section": "六、按字起卦法",
+      "supports": [
+        "TS-003"
+      ]
+    },
+    {
+      "id": "TS-004-p1",
+      "source_id": "tieshi-meihua-02",
+      "pdf_page": 18,
+      "printed_page": "18",
+      "section": "三数起例中的对应点",
+      "supports": [
+        "TS-004"
+      ]
+    },
+    {
+      "id": "LX-001-p1",
+      "source_id": "liang-xiangrun",
+      "pdf_page": 8,
+      "printed_page": "16–17",
+      "section": "起例及体用取法",
+      "supports": [
+        "LX-001"
+      ]
+    },
+    {
+      "id": "TJ-002-p1",
+      "source_id": "tujie-2008",
+      "pdf_page": 96,
+      "printed_page": "94",
+      "section": "字占详论·一字占法",
+      "supports": [
+        "TJ-002"
+      ]
+    },
+    {
+      "id": "IM-001-p1",
+      "source_id": "improved-upper",
+      "pdf_page": 47,
+      "printed_page": "未标定",
+      "section": "天时占第一、人事占第二",
+      "supports": [
+        "IM-001"
+      ]
+    },
+    {
+      "id": "IM-001-p2",
+      "source_id": "improved-upper",
+      "pdf_page": 48,
+      "printed_page": "未标定",
+      "section": "天时占第一、人事占第二",
+      "supports": [
+        "IM-001"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "sources": [
+    {
+      "id": "hualing-2009",
+      "title": "梅花易数讲义",
+      "credited_author": "郑同 著（版权页），封面另署邵雍著、郑同校",
+      "publisher": "华龄出版社",
+      "edition": "2009年4月第1版第1次印刷",
+      "isbn": "978-7-80178-603-6",
+      "pdf_pages": 399,
+      "bibliography_pdf_pages": [
+        1,
+        3
+      ],
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "jiuzhou-2011",
+      "title": "梅花易数（故宫珍藏善本）",
+      "credited_author": "（宋）邵康节 撰，周浩良 整理",
+      "publisher": "九州出版社",
+      "edition": "2012年1月第1版第1次印刷",
+      "isbn": "978-7-5108-1155-5",
+      "pdf_pages": 266,
+      "bibliography_pdf_pages": [
+        2,
+        3
+      ],
+      "rule_ids": [
+        "JZ-001",
+        "JZ-002",
+        "JZ-003",
+        "JZ-004",
+        "JZ-005",
+        "JZ-006",
+        "JZ-007",
+        "JZ-008",
+        "JZ-009",
+        "JZ-010",
+        "JZ-011",
+        "JZ-P01",
+        "JZ-P02",
+        "JZ-012",
+        "JZ-013",
+        "JZ-014",
+        "JZ-015",
+        "JZ-016",
+        "JZ-017",
+        "JZ-018",
+        "JZ-019"
+      ],
+      "coverage": "reading",
+      "note": "标识沿用早期目录年份，版次按版权页记为 2012 年 1 月。"
+    },
+    {
+      "id": "liang-xiangrun",
+      "title": "梅花心易实战详解",
+      "credited_author": "梁湘润 编著",
+      "publisher": "中国哲学文化协进会",
+      "edition": null,
+      "isbn": "962-7943-33-9",
+      "pdf_pages": 145,
+      "bibliography_pdf_pages": [
+        1
+      ],
+      "rule_ids": [
+        "LX-001"
+      ],
+      "coverage": "comparison"
+    },
+    {
+      "id": "tujie-2008",
+      "title": "图解易经中的数学：梅花易数",
+      "credited_author": "（宋）邵康节 原著，汤行易 编著",
+      "publisher": "陕西师范大学出版社",
+      "edition": "2008年11月第1版第1次印刷",
+      "isbn": "978-7-5613-4157-5",
+      "pdf_pages": 322,
+      "bibliography_pdf_pages": [
+        2,
+        11
+      ],
+      "rule_ids": [
+        "TJ-001",
+        "TJ-002"
+      ],
+      "coverage": "comparison"
+    },
+    {
+      "id": "xuelin-2003-chen",
+      "title": "梅花易数（文白对照·白话全译）",
+      "credited_author": "（宋）邵雍 著，陈明 点校（扉页）",
+      "publisher": "学林出版社",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 368,
+      "bibliography_pdf_pages": [
+        2
+      ],
+      "rule_ids": [
+        "XL-C01",
+        "XL-002",
+        "XL-003",
+        "XL-004",
+        "XL-005"
+      ],
+      "coverage": "reading"
+    },
+    {
+      "id": "jiuzhou-2003-liyi",
+      "title": "梅花易数（周易邵氏学下部）",
+      "credited_author": "（宋）邵雍 撰，王从心 整理，李一忻 点校",
+      "publisher": "九州出版社",
+      "edition": "2003年9月第1版第1次印刷",
+      "isbn": "7-80114-932-7",
+      "pdf_pages": 570,
+      "bibliography_pdf_pages": [
+        3
+      ],
+      "rule_ids": [
+        "LY-001",
+        "LY-002",
+        "LY-003",
+        "LY-004",
+        "LY-005",
+        "LY-006",
+        "LY-007",
+        "LY-008"
+      ],
+      "coverage": "reading"
+    },
+    {
+      "id": "huangji-wgw-1934-01",
+      "title": "皇极经世观物外篇衍义·第一册",
+      "credited_author": "（宋）张行成 撰",
+      "publisher": "上海商务印书馆",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 95,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "huangji-wgw-1934-02",
+      "title": "皇极经世观物外篇衍义·第二册",
+      "credited_author": "（宋）张行成 撰",
+      "publisher": "上海商务印书馆",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 76,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "huangji-wgw-1934-03",
+      "title": "皇极经世观物外篇衍义·第三册",
+      "credited_author": "（宋）张行成 撰",
+      "publisher": "上海商务印书馆",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 80,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "huangji-wgw-1934-04",
+      "title": "皇极经世观物外篇衍义·第四册",
+      "credited_author": "（宋）张行成 撰",
+      "publisher": "上海商务印书馆",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 74,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "huangji-wgw-1934-05",
+      "title": "皇极经世观物外篇衍义·第五册",
+      "credited_author": "（宋）张行成 撰",
+      "publisher": "上海商务印书馆",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 64,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "huangji-wgw-1934-06-07",
+      "title": "皇极经世观物外篇衍义·第六、七册",
+      "credited_author": "（宋）张行成 撰",
+      "publisher": "上海商务印书馆",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 120,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "huangji-wgw-1934-08-09",
+      "title": "皇极经世观物外篇衍义·第八、九册",
+      "credited_author": "（宋）张行成 撰",
+      "publisher": "上海商务印书馆",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 124,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "tieshi-meihua-01",
+      "title": "铁氏梅花断·上卷",
+      "credited_author": "铁书生 著（封面署名，版权页待核）",
+      "publisher": "未标明（待核）",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 88,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [
+        "TS-C01",
+        "TS-002",
+        "TS-003"
+      ],
+      "coverage": "comparison"
+    },
+    {
+      "id": "tieshi-meihua-02",
+      "title": "铁氏梅花断·下卷",
+      "credited_author": "铁书生 著（封面署名，版权页待核）",
+      "publisher": "未标明（待核）",
+      "edition": null,
+      "isbn": null,
+      "pdf_pages": 76,
+      "bibliography_pdf_pages": [],
+      "rule_ids": [
+        "TS-004"
+      ],
+      "coverage": "comparison"
+    },
+    {
+      "id": "improved-upper",
+      "title": "改良梅花易数·上册",
+      "credited_author": null,
+      "publisher": null,
+      "edition": null,
+      "pdf_pages": 70,
+      "rule_ids": [
+        "IM-001"
+      ],
+      "coverage": "comparison",
+      "comparison": {
+        "pdf_pages": [
+          47,
+          48
+        ],
+        "section": "天时占第一",
+        "note": "仅作九州版天时专法的版本对照，未形成独立推断依据。"
+      }
+    },
+    {
+      "id": "improved-middle",
+      "title": "改良梅花易数·中册",
+      "credited_author": null,
+      "publisher": null,
+      "edition": null,
+      "pdf_pages": 61,
+      "rule_ids": [],
+      "coverage": "catalogue"
+    },
+    {
+      "id": "improved-lower",
+      "title": "改良梅花易数·下册",
+      "credited_author": null,
+      "publisher": null,
+      "edition": null,
+      "pdf_pages": 29,
+      "rule_ids": [],
+      "coverage": "catalogue"
+    }
+  ]
+}

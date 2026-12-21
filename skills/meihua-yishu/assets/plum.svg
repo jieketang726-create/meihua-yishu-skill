@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="梅间">
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="#163d38"/>
+  <g fill="#fff3de">
+    <path d="M25 86h78v8H25zm0-18h32v8H25zm46 0h32v8H71zM25 50h78v8H25z"/>
+    <path d="M43 113h42v2H43z" opacity=".4"/>
+  </g>
+  <g fill="#ef8a73" transform="translate(64 30)">
+    <ellipse cy="-9" rx="6" ry="8"/>
+    <ellipse cy="-9" rx="6" ry="8" transform="rotate(72)"/>
+    <ellipse cy="-9" rx="6" ry="8" transform="rotate(144)"/>
+    <ellipse cy="-9" rx="6" ry="8" transform="rotate(216)"/>
+    <ellipse cy="-9" rx="6" ry="8" transform="rotate(288)"/>
+    <circle r="3.6" fill="#ffeac5"/>
+  </g>
+</svg>

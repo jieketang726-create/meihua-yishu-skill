@@ -1,0 +1,42 @@
+"""Build a small, reproducible standalone skill archive from named public files."""
+from pathlib import Path
+import hashlib
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills" / "meihua-yishu"
+FILES = (
+    "SKILL.md", "LICENSE", "THIRD_PARTY.md", "agents/openai.yaml", "assets/plum.svg",
+    "scripts/context.cjs", "scripts/cast.py", "scripts/interpret.cjs", "scripts/engine.cjs", "scripts/knowledge.cjs", "scripts/meihua.cjs", "scripts/corpus.py",
+    "references/unseen.md", "references/schools.md", "references/method.md", "references/reading.md", "references/research.md",
+    "references/data/characters.tsv", "references/data/hexagrams.tsv",
+    "references/data/charts.csv", "references/data/rules.json", "references/data/cases.json",
+    "references/data/fixtures.json", "references/data/locators.json", "references/data/sources.json"
+)
+
+
+def pack() -> None:
+    if (ROOT / "LICENSE").read_bytes() != (SKILL / "LICENSE").read_bytes():
+        raise ValueError("Keep the repository and skill licenses identical.")
+    out = ROOT / "dist"
+    out.mkdir(exist_ok=True)
+    archive = out / (SKILL.name + ".zip")
+    with zipfile.ZipFile(archive, "w") as zf:
+        for relative in sorted(FILES):
+            src = SKILL / relative
+            if src.is_symlink() or not src.resolve().is_relative_to(SKILL.resolve()):
+                raise ValueError("Expected a regular file in this skill.")
+            entry = zipfile.ZipInfo(SKILL.name + "/" + relative, (2026, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            zf.writestr(entry, src.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    with zipfile.ZipFile(archive, "r") as zf:
+        if zf.testzip() or len(zf.namelist()) != len(FILES):
+            raise ValueError("The archive is incomplete.")
+    result = hashlib.sha256(archive.read_bytes()).hexdigest() + "  " + archive.name + "\n"
+    (out / "SHA256SUMS").write_bytes(result.encode("ascii"))
+    print(result.strip())
+
+
+if __name__ == "__main__":
+    pack()

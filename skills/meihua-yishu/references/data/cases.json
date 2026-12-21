@@ -1,0 +1,98 @@
+{
+  "source_id": "jiuzhou-2011",
+  "cases": [
+    {
+      "id": "JZ-C01",
+      "title": "观梅占",
+      "citation": {
+        "pdf_page": 29,
+        "printed_page": "12"
+      },
+      "method": "lunar-components",
+      "input": {
+        "year_branch": 5,
+        "month": 12,
+        "day": 17,
+        "hour_branch": 9
+      },
+      "expected": {
+        "sums": [
+          34,
+          43
+        ],
+        "upper": 2,
+        "lower": 3,
+        "moving_line": 1,
+        "base": "泽火革",
+        "changed": "泽山咸",
+        "mutual_upper": 1,
+        "mutual_lower": 5,
+        "ti": "兑",
+        "yong": "离",
+        "relation": "用克体"
+      }
+    },
+    {
+      "id": "JZ-C02",
+      "title": "牡丹占",
+      "citation": {
+        "pdf_page": 30,
+        "printed_page": "13"
+      },
+      "method": "lunar-components",
+      "input": {
+        "year_branch": 6,
+        "month": 3,
+        "day": 16,
+        "hour_branch": 4
+      },
+      "expected": {
+        "sums": [
+          25,
+          29
+        ],
+        "upper": 1,
+        "lower": 5,
+        "moving_line": 5,
+        "base": "天风姤",
+        "changed": "火风鼎",
+        "mutual_upper": 1,
+        "mutual_lower": 1,
+        "ti": "巽",
+        "yong": "乾",
+        "relation": "用克体"
+      }
+    },
+    {
+      "id": "JZ-C03",
+      "title": "邻夜叩门借物占",
+      "citation": {
+        "pdf_page": 31,
+        "printed_page": "14"
+      },
+      "method": "sounds-plus-hour",
+      "input": {
+        "upper_count": 1,
+        "lower_count": 5,
+        "hour_branch": 10
+      },
+      "expected": {
+        "sums": [
+          1,
+          5,
+          16
+        ],
+        "upper": 1,
+        "lower": 5,
+        "moving_line": 4,
+        "base": "天风姤",
+        "changed": "巽为风",
+        "mutual_upper": 1,
+        "mutual_lower": 1,
+        "ti": "巽",
+        "yong": "乾",
+        "relation": "用克体"
+      }
+    }
+  ]
+}

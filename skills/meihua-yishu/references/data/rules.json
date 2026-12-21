@@ -1,0 +1,1263 @@
+{
+  "version": "meijian-references-v1",
+  "origin": "梅间项目的规则整理与适用条件，非原书逐字引文。",
+  "reviewed_on": "2026-12-21",
+  "review": "由 Codex 比对页面图像，未完成专家复核。",
+  "human_reviewed": false,
+  "entries": [
+    {
+      "id": "JZ-001",
+      "source_id": "jiuzhou-2011",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "先天八卦取数",
+      "section": "卷之一·周易卦数",
+      "citations": [
+        {
+          "pdf_page": 18,
+          "printed_page": "1"
+        }
+      ],
+      "summary": "乾、兑、离、震、巽、坎、艮、坤依次对应1至8。",
+      "conditions": [
+        "适用于本书所述的先天八卦数，不替代其他术数的数字表。"
+      ],
+      "tags": [
+        "起卦",
+        "八卦数",
+        "先天"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-002",
+      "source_id": "jiuzhou-2011",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "八卦五行与生克方向",
+      "section": "卷之一·五行生克、八宫所属五行",
+      "citations": [
+        {
+          "pdf_page": 18,
+          "printed_page": "1"
+        },
+        {
+          "pdf_page": 19,
+          "printed_page": "2"
+        }
+      ],
+      "summary": "乾兑属金，震巽属木，坎属水，离属火，坤艮属土。生序为金→水→木→火→土→金。克序为金→木→土→水→火→金。",
+      "conditions": [
+        "生克方向必须由已确定的体、用位置计算，不能因期望结论调换。"
+      ],
+      "tags": [
+        "五行",
+        "生克",
+        "体用"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-003",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "体、用、互、变分别承担什么作用",
+      "section": "卷之二·体用总诀",
+      "citations": [
+        {
+          "pdf_page": 60,
+          "printed_page": "43"
+        }
+      ],
+      "summary": "书中以体为主体、用为所占之事，互卦提供过程线索，变卦用于讨论事情后段和结果。它们承担的作用不同，不宜把三者都讲成同一层含义。",
+      "conditions": [
+        "这是本书的解释框架。当前阶段、最终结果均须联系用户所问事项。",
+        "不得把书中的象征性阶段等同于现实已经发生的事实。"
+      ],
+      "tags": [
+        "体用",
+        "互卦",
+        "变卦",
+        "过程",
+        "结果"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-004",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "五种体用关系的基本含义",
+      "section": "卷之二·体用总诀",
+      "citations": [
+        {
+          "pdf_page": 61,
+          "printed_page": "44"
+        }
+      ],
+      "summary": "本节把体克用视为主体对事有制约、用克体视为受制。体生用偏向耗失，用生体偏向进益，体用同五行称比和。这里只是基本方向，不能跳过互变与其他条件直接套成任何问题的成败。",
+      "conditions": [
+        "先确定体用及其五行。",
+        "基础方向与专题用法、旺衰、互变出现矛盾时应把矛盾保留下来，不能只选支持预设结论的一条。"
+      ],
+      "tags": [
+        "体克用",
+        "用克体",
+        "体生用",
+        "用生体",
+        "比和"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-005",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "用与变的吉凶方向可能不同",
+      "section": "卷之二·体用总诀",
+      "citations": [
+        {
+          "pdf_page": 61,
+          "printed_page": "44"
+        }
+      ],
+      "summary": "书中明确区分用吉变凶与用凶变吉，用来解释事情前后阶段的变化。过程受阻与最终有转机可以并存，回答时需要说明各自对应哪个阶段。",
+      "conditions": [
+        "须明确每个生克关系相对哪个体卦计算。",
+        "不能仅凭变卦名称就断言转机，也不能自拟发生日期。"
+      ],
+      "tags": [
+        "先凶后吉",
+        "先吉后凶",
+        "变卦",
+        "过程"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-006",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "体党、用党及支持来源",
+      "section": "卷之二·体用总诀",
+      "citations": [
+        {
+          "pdf_page": 60,
+          "printed_page": "43"
+        },
+        {
+          "pdf_page": 61,
+          "printed_page": "44"
+        }
+      ],
+      "summary": "判断不只看本卦的一对体用，还要看互变中哪些五行支持体、哪些加重用的力量。本节以同类卦多来说明体党、用党的影响。",
+      "conditions": [
+        "属于传统定性方法。本版没有从原文推出数值权重或胜率公式。",
+        "相同的体卦在本卦与变卦重复出现时，是否重复计数须另核，当前不自动评分。"
+      ],
+      "tags": [
+        "体党",
+        "用党",
+        "互变",
+        "旺衰",
+        "支持"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-007",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "生体、克体的取象需要先满足关系",
+      "section": "卷之二·体用总诀",
+      "citations": [
+        {
+          "pdf_page": 61,
+          "printed_page": "44"
+        },
+        {
+          "pdf_page": 62,
+          "printed_page": "45"
+        },
+        {
+          "pdf_page": 63,
+          "printed_page": "46"
+        }
+      ],
+      "summary": "本节按生体与克体分别列举八卦的取象。同一个八卦因作用不同，其所联系的事物也有不同侧重。这些是候选象意，不是从卦名自动查出的现实信息。",
+      "conditions": [
+        "先计算是否真的生体或克体，再选择与问题相关的象意。",
+        "不得用古代人物身份、方位或物品联想编造用户身边的具体人和事件。"
+      ],
+      "tags": [
+        "取象",
+        "生体",
+        "克体",
+        "万物类象"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-008",
+      "source_id": "jiuzhou-2011",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "乾坤取互的另一说与互卦解释单位",
+      "section": "卷之一·互卦止用八卦不必取六十四卦名",
+      "citations": [
+        {
+          "pdf_page": 21,
+          "printed_page": "4"
+        }
+      ],
+      "summary": "本节强调互卦取中间爻，分别看其中的两个八卦。又列出乾坤从变卦取互的一说。现有程序采用了这一特例，但来源写作“又云”，应保留其异说属性。",
+      "conditions": [
+        "限纯乾、纯坤，不扩大到八纯卦。",
+        "正文此段未逐项写出二三四、三四五的爻序，需结合已核案例与图示验证。",
+        "互卦的六十四卦名可作显示标签，不应只依赖该名称解释。"
+      ],
+      "tags": [
+        "互卦",
+        "乾坤",
+        "变卦",
+        "异说"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-009",
+      "source_id": "jiuzhou-2011",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "年月日时起例",
+      "section": "卷之一·年月日时起例",
+      "citations": [
+        {
+          "pdf_page": 21,
+          "printed_page": "4"
+        }
+      ],
+      "summary": "年支按子1至亥12，月日按书中月序日序。年数加月数加日数，除8取上卦。再加时支数，除8取下卦、除6取动爻。",
+      "conditions": [
+        "不得把这个总数再次加上上卦总数。",
+        "本段没有交代23时换日、闰月或现代节气边界，不能据此宣布这些边界已确认。"
+      ],
+      "tags": [
+        "时间起卦",
+        "年月日时",
+        "动爻"
+      ],
+      "source_layer": "traditional_text",
+      "use": "historic"
+    },
+    {
+      "id": "JZ-010",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "不能拘泥于单一生克关系",
+      "section": "卷之二·卦断遗论",
+      "citations": [
+        {
+          "pdf_page": 59,
+          "printed_page": "42"
+        }
+      ],
+      "summary": "书中列举不能只凭一项体用生克判断的情形，会综合互变、所占之事及其他线索。知识库应同时保存反例与适用边界。",
+      "conditions": [
+        "不能把综合判断当成任意改断的理由，所用依据必须列明。",
+        "古书的应验叙事不是现代独立验证数据。"
+      ],
+      "tags": [
+        "反例",
+        "体用",
+        "互变",
+        "综合判断"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-011",
+      "source_id": "jiuzhou-2011",
+      "kind": "case_reasoning",
+      "status": "image_checked",
+      "title": "邻夜借物，象意要结合事理缩小范围",
+      "section": "卷之一·邻夜叩门借物占",
+      "citations": [
+        {
+          "pdf_page": 31,
+          "printed_page": "14"
+        }
+      ],
+      "summary": "同样的金木组合可让人联想到不同工具。借物例结合冬夜用途缩小范围。用于补问时，只问能区分两种解释的现实细节。",
+      "conditions": [
+        "案例中的场景帮助筛选解释，不能套用古例的具体结局。",
+        "此例有两段声数并加酉时数 10，限作古例对照。"
+      ],
+      "tags": [
+        "借物",
+        "补问",
+        "事理",
+        "取象",
+        "加时"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "TJ-001",
+      "source_id": "tujie-2008",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "由动爻所在单卦划分体用",
+      "section": "体用为主，梅花易数中的体用说",
+      "citations": [
+        {
+          "pdf_page": 144,
+          "printed_page": "142"
+        }
+      ],
+      "summary": "本页说明，一个动爻所在的三爻卦为用，另一个三爻卦为体。下三爻动则上卦为体，上三爻动则下卦为体。",
+      "conditions": [
+        "此条是现代编者说明，引用时与传统正文区分。",
+        "只适用于本项目的单动爻排卦，不能推广到多动爻系统。"
+      ],
+      "tags": [
+        "动爻",
+        "体用",
+        "上下卦"
+      ],
+      "source_layer": "editor_explanation",
+      "use": "editor_note"
+    },
+    {
+      "id": "JZ-P01",
+      "source_id": "jiuzhou-2011",
+      "kind": "unresolved",
+      "status": "needs_review",
+      "title": "旺衰的原文差异与月令边界尚未明确",
+      "section": "卷之一·卦气旺、卦气衰。卷之二·体用总诀",
+      "citations": [
+        {
+          "pdf_page": 19,
+          "printed_page": "2"
+        },
+        {
+          "pdf_page": 60,
+          "printed_page": "43"
+        }
+      ],
+      "summary": "印刷第2页卦气衰写夏乾、兑，第43页体用总诀相应位置却写夏艮、兑。已对照页面图片，不把此差异一概归为OCR错误。另尚未核定月令按节气还是农历月划界。",
+      "conditions": [
+        "保留两个读法，补查其他版本，不能静默改字。",
+        "不得仅凭当前公历月份自动填旺衰。"
+      ],
+      "tags": [
+        "旺衰",
+        "月令",
+        "节气",
+        "农历",
+        "异文"
+      ],
+      "source_layer": "project_comparison",
+      "use": "pending"
+    },
+    {
+      "id": "JZ-P02",
+      "source_id": "jiuzhou-2011",
+      "kind": "unresolved",
+      "status": "needs_review",
+      "title": "两数起卦是否加时要按方法区分",
+      "section": "卷之一·爻以六除、邻夜叩门借物占",
+      "citations": [
+        {
+          "pdf_page": 21,
+          "printed_page": "4"
+        },
+        {
+          "pdf_page": 31,
+          "printed_page": "14"
+        }
+      ],
+      "summary": "音声和物数有配时的例子。旧版两数起卦未加时，这一差异仅供核对旧记。新卦依梅间的统一约定加一次时辰数。",
+      "conditions": [
+        "保留旧盘原取法。",
+        "不能把三字、一字原段解释成明文规定都要加时。"
+      ],
+      "tags": [
+        "报数",
+        "两数",
+        "声音",
+        "加时",
+        "规则差异"
+      ],
+      "source_layer": "project_comparison",
+      "use": "pending"
+    },
+    {
+      "id": "JZ-012",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "天时专法，不分体用，全观诸卦",
+      "section": "卷之二·天时占第一",
+      "citations": [
+        {
+          "pdf_page": 63,
+          "printed_page": "46"
+        }
+      ],
+      "summary": "问天时应合看本卦、互卦与变卦中的八卦，参看五行、组合及已知季节。人事中的体用吉凶不能用来判断晴雨。",
+      "conditions": [
+        "限直接询问晴雨、风雷等天时现象。天气对交易、出行等事件的影响不等于天时本身。",
+        "优先于体用总诀的人事通则。排盘仍可显示体用位置，但不据体用比和或克体推出降雨。"
+      ],
+      "topics": [
+        "weather"
+      ],
+      "tags": [
+        "天时",
+        "天气",
+        "下雨",
+        "方法",
+        "例外"
+      ],
+      "method": "weather_all_hexagrams",
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-013",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "天时八卦取象，晴雨风雷阴云",
+      "section": "卷之二·天时占第一",
+      "citations": [
+        {
+          "pdf_page": 63,
+          "printed_page": "46"
+        },
+        {
+          "pdf_page": 64,
+          "printed_page": "47"
+        }
+      ],
+      "summary": "乾偏向晴，离偏向明朗，坎有雨意，坤偏阴晦，震有雷象，巽有风象，艮可取山云和止意，兑可取阴象。久雨见艮才考虑雨止，震雷要参看季节。",
+      "conditions": [
+        "同时观察本、互、变的上下八卦及相反线索，不仅凭一个卦名判晴雨。",
+        "多、重逢是原文的定性条件，不能自行设计计票、数值权重或降雨概率。",
+        "没有坎不等于绝对不下雨。乾离晴象与兑阴象并存时应交代差异，不能只选同向依据。"
+      ],
+      "topics": [
+        "weather"
+      ],
+      "tags": [
+        "晴雨",
+        "下雨",
+        "乾",
+        "离",
+        "坎",
+        "兑",
+        "风",
+        "雷"
+      ],
+      "method": "weather_all_hexagrams",
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-014",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "四时与已知天气改变取象的条件",
+      "section": "卷之二·天时占第一",
+      "citations": [
+        {
+          "pdf_page": 63,
+          "printed_page": "46"
+        },
+        {
+          "pdf_page": 64,
+          "printed_page": "47"
+        },
+        {
+          "pdf_page": 65,
+          "printed_page": "48"
+        }
+      ],
+      "summary": "本节将夏占离多而无坎与旱热、冬占坎多而无离与雨雪联系，另有乾兑秋明晴、冬霜雪等取象。久雨遇艮取止意。结尾要求推测四时，不可执迷一理，说明通用晴雨象还需接受季节与既有天气的约束。",
+      "conditions": [
+        "夏冬、卦象组合、久晴久雨等前提必须分别核对。不知道的条件不当作已满足。",
+        "不得仅凭现在的公历月份代入历史卦记的季节，也不把这几页当作已核定月令或旺衰分界。",
+        "只有确实采用相关条件规则时才补问季节或久晴久雨，不强制每题索要天气史。"
+      ],
+      "topics": [
+        "weather"
+      ],
+      "tags": [
+        "四时",
+        "季节",
+        "久雨",
+        "久晴",
+        "冬",
+        "夏",
+        "霜雪"
+      ],
+      "method": "weather_all_hexagrams",
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-015",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "组合取象，风雨与晴雨变化",
+      "section": "卷之二·天时占第一",
+      "citations": [
+        {
+          "pdf_page": 64,
+          "printed_page": "47"
+        },
+        {
+          "pdf_page": 65,
+          "printed_page": "48"
+        }
+      ],
+      "summary": "乾坤并见、坎离重复可提示晴雨变化。坎巽可联想到风雨，震离重会可联想到雷电，艮巽重见可联想到风云。要核对上下位置、互变、重复与季节条件。",
+      "conditions": [
+        "只解释当前结构实际具备的组合。缺少其中一卦时不能引用完整组合断语。",
+        "看见巽离而没有坎，不可引用坎巽风雨作为本次降雨依据。",
+        "这些是传统象意推论。不直接推出雨量、开始分钟或现实气象事实。"
+      ],
+      "topics": [
+        "weather"
+      ],
+      "tags": [
+        "组合",
+        "风雨",
+        "雷电",
+        "晴雨变化",
+        "互变"
+      ],
+      "method": "weather_all_hexagrams",
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-016",
+      "source_id": "jiuzhou-2011",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "天时中的相反线索与推论边界",
+      "section": "卷之二·天时占第一",
+      "citations": [
+        {
+          "pdf_page": 63,
+          "printed_page": "46"
+        },
+        {
+          "pdf_page": 64,
+          "printed_page": "47"
+        },
+        {
+          "pdf_page": 65,
+          "printed_page": "48"
+        }
+      ],
+      "summary": "天时篇既有八卦的基本晴雨象，也讨论组合及四时对结果的改变。将主要线索、相反线索和适用条件一起说明，再给本题倾向。不要求现实问题必须找到逐字相同的古例，也不能把某一象强行当作确定实况。",
+      "conditions": [
+        "这是对本节分析次序的整理摘要，不是原书逐字提出的算法或准确率。",
+        "允许从已核专题规则联系用户问题推导。要标明本次推论，不能编造书中已有该现代案例。",
+        "本节未提供现代降水量阈值或逐小时概率模型，不据此生成数字胜率或精确雨量。"
+      ],
+      "topics": [
+        "weather"
+      ],
+      "tags": [
+        "推论",
+        "相反线索",
+        "条件",
+        "综合"
+      ],
+      "method": "weather_all_hexagrams",
+      "source_layer": "editorial_synthesis",
+      "use": "reading"
+    },
+    {
+      "id": "TS-C01",
+      "source_id": "tieshi-meihua-01",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "铁氏流派，不以体用比和单独决定成败",
+      "section": "上卷·作者自述与失物案例",
+      "citations": [
+        {
+          "pdf_page": 4,
+          "printed_page": "4"
+        },
+        {
+          "pdf_page": 5,
+          "printed_page": "5"
+        }
+      ],
+      "summary": "作者自述曾遇到比和、相生却未成事的情形，随后提出将干支时令、强弱、生克和其他术数内容结合。第5页以失物叙事演示。此为作者独立流派主张，不是已验证通则。",
+      "conditions": [
+        "只在明确选择铁氏流派、并且用户提供的时间信息足以复核时日条件后作为候选线索。",
+        "缺少时间、强弱或流派选择时不得自动套用。基础梅花解释仍按已核通则。"
+      ],
+      "topics": [
+        "school_variant"
+      ],
+      "tags": [
+        "铁氏梅花断",
+        "流派",
+        "体用",
+        "强弱",
+        "生克",
+        "年月日时"
+      ],
+      "method": "tieshi_school_candidate",
+      "source_layer": "school_variant",
+      "use": "school_only"
+    },
+    {
+      "id": "XL-C01",
+      "source_id": "xuelin-2003-chen",
+      "kind": "unresolved",
+      "status": "needs_review",
+      "title": "器物寿用的正文与白话释义冲突",
+      "section": "卷之二·器物占",
+      "citations": [
+        {
+          "pdf_page": 152,
+          "printed_page": "138"
+        },
+        {
+          "pdf_page": 153,
+          "printed_page": "139"
+        }
+      ],
+      "summary": "同版PDF152原文称木器或震巽为体、兑为用时不耐用。PDF153白话却称相同关系经久耐用，方向相反。保留两层文本与页码，未裁定版本校勘结论。",
+      "conditions": [
+        "本条用于版本冲突登记，不进入已核规则检索或运行时解读。",
+        "寿数、材质和应期规则仍待逐条核对，不能以某一个短摘录代替全章核验。"
+      ],
+      "topics": [
+        "object_lifespan"
+      ],
+      "tags": [
+        "器物占",
+        "器物寿数",
+        "耐久",
+        "毁损",
+        "体用",
+        "五行"
+      ],
+      "method": "xuelin-2003-object-lifespan",
+      "source_layer": "text_translation_conflict",
+      "use": "pending"
+    },
+    {
+      "id": "XL-002",
+      "source_id": "xuelin-2003-chen",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "占卜论理诀，数须以理参证",
+      "section": "卷之二·占卜论理诀",
+      "citations": [
+        {
+          "pdf_page": 83,
+          "printed_page": "69"
+        }
+      ],
+      "summary": "本页要求数说之后仍以易理和现场条件参证。同一震象，饮食可因事理取鱼类，冬月天时也要结合实况，不把卦象词面直接当成现实事实。",
+      "conditions": [
+        "用于本、互、变取象出现多个合理解释时，必须先联系用户所问事项和已确认背景，不凭一个卦名自由联想。",
+        "书中的饮食、冬月天时是说明取象方法的例子，不是现代饮食或天气事实，也不构成预测准确率证据。"
+      ],
+      "topics": [
+        "contextual_reasoning"
+      ],
+      "tags": [
+        "占卜论理",
+        "取象",
+        "事理",
+        "上下文",
+        "补问"
+      ],
+      "method": "xuelin-2003-contextual-reasoning",
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "XL-003",
+      "source_id": "xuelin-2003-chen",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "求谋占，计划事项以体为主，用为所谋之事",
+      "section": "卷之二·求谋占第八",
+      "citations": [
+        {
+          "pdf_page": 100,
+          "printed_page": "86"
+        },
+        {
+          "pdf_page": 101,
+          "printed_page": "87"
+        }
+      ],
+      "summary": "以体代表主体，用代表所谋事项。体克用偏向可成但慢，用克体阻力和不利因素较重，用生体易得助，体生用易劳多收少，比和则较顺遂。",
+      "conditions": [
+        "仅用于用户明确提出的计划、申请、项目推进或求谋事项。需要把所谋之事和时间范围说清。",
+        "这些关系只给传统语境下的倾向，不能替代项目资源、对方反馈或现实进度，也不能制造成功率。"
+      ],
+      "topics": [
+        "planning"
+      ],
+      "tags": [
+        "求谋",
+        "计划",
+        "项目",
+        "体用",
+        "定性"
+      ],
+      "method": "xuelin-2003-planning",
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "XL-004",
+      "source_id": "xuelin-2003-chen",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "交易占，传统正文的体用交易方向",
+      "section": "卷之二·交易占第十一",
+      "citations": [
+        {
+          "pdf_page": 103,
+          "printed_page": "89"
+        }
+      ],
+      "summary": "传统正文把体放在当事人一侧，用对应交易财物。体克用偏向有所得，用克体偏难成，体生用偏难且有损耗，用生体偏顺且有所得，比和偏易成。",
+      "conditions": [
+        "仅用于明确的购买、交易、成交或交换问题。不扩展为股票收益、投资损失、贷款或其他金融结论。",
+        "同页白话解释把用卦解释为交易应验日期，并对部分关系给出不同方向，存在版本内冲突。运行时只允许传统正文层，不能把两层混合成一个规则。",
+        "传统正文的古法方向不是现实库存、网络排队、付款成功或法律结果的事实证明。"
+      ],
+      "topics": [
+        "transaction"
+      ],
+      "tags": [
+        "交易",
+        "购买",
+        "成交",
+        "体用",
+        "版本冲突"
+      ],
+      "method": "xuelin-2003-transaction-traditional",
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-017",
+      "source_id": "jiuzhou-2011",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "一字按可辨的左右笔画分卦",
+      "section": "卷之一·一字占",
+      "citations": [
+        {
+          "pdf_page": 22,
+          "printed_page": "5"
+        }
+      ],
+      "summary": "字形清楚时，左部笔画给上卦，右部笔画给下卦。全字画数是取爻的基础。",
+      "conditions": [
+        "原法要求字形可辨。上下、内外和三部件拆法须另作说明。",
+        "本段全画取爻。梅间另加时辰，须明确标明。"
+      ],
+      "tags": [
+        "一字",
+        "字占",
+        "笔画",
+        "左右"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-018",
+      "source_id": "jiuzhou-2011",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "三字占的三才分组",
+      "section": "卷之一·三字占",
+      "citations": [
+        {
+          "pdf_page": 23,
+          "printed_page": "6"
+        }
+      ],
+      "summary": "三个字按前一字和后两字分作上、下两组。",
+      "conditions": [
+        "原段讲的是三个字。把三个报数作为三组数值是本技能的移用。",
+        "不自动把三位整数或三个汉字当作用户报的三个数。"
+      ],
+      "tags": [
+        "三才",
+        "三字",
+        "报数"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "JZ-019",
+      "source_id": "jiuzhou-2011",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "取爻与配时的不同场景",
+      "section": "卷之一·爻以六除、物占数、声音占",
+      "citations": [
+        {
+          "pdf_page": 21,
+          "printed_page": "4"
+        },
+        {
+          "pdf_page": 22,
+          "printed_page": "5"
+        }
+      ],
+      "summary": "取爻有配入时数的说明。物数和声音等不同起例会分别指定时数参与的位置。",
+      "conditions": [
+        "本技能统一只在动爻加入一次时辰序数。不能由此推出每种古法都要重复加时。"
+      ],
+      "tags": [
+        "动爻",
+        "时辰",
+        "加时",
+        "取爻"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "XL-005",
+      "source_id": "xuelin-2003-chen",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "学林本的字占解释",
+      "section": "卷之一·一字占、三字占",
+      "citations": [
+        {
+          "pdf_page": 31,
+          "printed_page": "17"
+        },
+        {
+          "pdf_page": 32,
+          "printed_page": "18"
+        }
+      ],
+      "summary": "白话层把一字的两部笔画合计取爻，把三字的第一字与后两字分组取卦，再合算三字画数取爻。",
+      "conditions": [
+        "校读使用。书中白话解释不等于把任意三个报数直接写入原文。"
+      ],
+      "tags": [
+        "字占",
+        "三才",
+        "全画"
+      ],
+      "source_layer": "commentary",
+      "use": "comparison"
+    },
+    {
+      "id": "LY-001",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "先天与后天取法有别",
+      "section": "卷二·占卜总诀、占卜论理诀、先天后天论",
+      "citations": [
+        {
+          "pdf_page": 56,
+          "printed_page": "38"
+        },
+        {
+          "pdf_page": 57,
+          "printed_page": "39"
+        }
+      ],
+      "summary": "书中一处总论列举爻辞、体用和所见所闻，随后另分先有数与先有象的断法。处理数起之卦时，先弄清输入从何而来。",
+      "conditions": [
+        "本技能用数成卦。没有校对的爻辞不得编造，也不能把方位外应补成第三种入口。"
+      ],
+      "tags": [
+        "先天",
+        "后天",
+        "爻辞",
+        "理"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-002",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "人事须分主客并看互变",
+      "section": "卷二·人事占第二",
+      "citations": [
+        {
+          "pdf_page": 65,
+          "printed_page": "47"
+        }
+      ],
+      "summary": "主体与所问客体先分清，考察体用的进益或耗失，再综合互变中的生克。",
+      "conditions": [
+        "先认清提问人的角色。已知结果、他人陈述和自己的猜测要分开。"
+      ],
+      "tags": [
+        "人事",
+        "主客",
+        "互变"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-003",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "婚姻成否和迟速",
+      "section": "卷二·婚姻占第五",
+      "citations": [
+        {
+          "pdf_page": 66,
+          "printed_page": "48"
+        }
+      ],
+      "summary": "用生体偏易成，体生用偏费力，体克用可成而迟，用克体阻碍大，比和较顺。",
+      "conditions": [
+        "限双方具体婚事，不由此猜测他人隐私、感情动机或外貌。"
+      ],
+      "tags": [
+        "婚姻",
+        "婚事",
+        "结婚"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-004",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "求名重在能否取得名位",
+      "section": "卷二·求名占第九",
+      "citations": [
+        {
+          "pdf_page": 68,
+          "printed_page": "50"
+        }
+      ],
+      "summary": "体克用偏向可得而迟，用克体与体生用偏难得，用生体和比和偏顺。",
+      "conditions": [
+        "考试、录取、岗位等是现代类比。须分清拿到资格、进入下一轮和最终录用。"
+      ],
+      "tags": [
+        "求名",
+        "录取",
+        "面试",
+        "考试"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-005",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "出行的阻力、耗费与顺利程度",
+      "section": "卷二·出行占第十二",
+      "citations": [
+        {
+          "pdf_page": 69,
+          "printed_page": "51"
+        }
+      ],
+      "summary": "体克用偏可行，体生用偏有消耗，用克体偏有阻碍，用生体或比和较顺。",
+      "conditions": [
+        "只用于讨论行程。安全以天气预警、车况、交通通知等为准，不作事故断言。"
+      ],
+      "tags": [
+        "出行",
+        "旅程",
+        "出发"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-006",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "谒见要区分能见和见有所获",
+      "section": "卷二·谒见占第十四",
+      "citations": [
+        {
+          "pdf_page": 70,
+          "printed_page": "52"
+        }
+      ],
+      "summary": "体克用偏能见，用克体偏难见，体生用可能难见或见而无益，用生体利见且有所获，比和相见较顺。",
+      "conditions": [
+        "只有见面达成才算见到。能约见与能谈妥是两问。"
+      ],
+      "tags": [
+        "谒见",
+        "见面",
+        "约见"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-007",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "失物的寻回难易",
+      "section": "卷二·失物占第十五",
+      "citations": [
+        {
+          "pdf_page": 70,
+          "printed_page": "52"
+        }
+      ],
+      "summary": "体克用有望但偏迟，用克体难寻，体生用不易见，用生体较易寻，比和偏向仍可找回。书中另以变卦取所在的候选象。",
+      "conditions": [
+        "不能编造确定坐标或指认拿走物品的人。先核最后一次确认见到的位置。"
+      ],
+      "tags": [
+        "失物",
+        "寻找",
+        "丢失",
+        "找回"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "LY-008",
+      "source_id": "jiuzhou-2003-liyi",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "三要与十应要联系当时事理",
+      "section": "卷二·三要灵应篇、十应奥论",
+      "citations": [
+        {
+          "pdf_page": 76,
+          "printed_page": "58"
+        },
+        {
+          "pdf_page": 81,
+          "printed_page": "63"
+        },
+        {
+          "pdf_page": 82,
+          "printed_page": "64"
+        }
+      ],
+      "summary": "听到的、看到的与心中所思可以相互参看。表面像吉兆或凶兆的事物，换了所问和主体，含义可能改变。",
+      "conditions": [
+        "只采用用户明确陈述、确实发生在当时且与事情关联的线索。没有就不用，不能事后挑巧合。"
+      ],
+      "tags": [
+        "外应",
+        "三要",
+        "十应",
+        "事理"
+      ],
+      "source_layer": "traditional_text",
+      "use": "reading"
+    },
+    {
+      "id": "TS-002",
+      "source_id": "tieshi-meihua-01",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "铁氏三数分取法",
+      "section": "二、直接以先天数起卦",
+      "citations": [
+        {
+          "pdf_page": 24,
+          "printed_page": "24"
+        }
+      ],
+      "summary": "该法分别以头两个数定上下卦，用三数合计取动爻。",
+      "conditions": [
+        "作为不同方法的对照。不能把该版三数公式与本技能的三才分组混用。"
+      ],
+      "tags": [
+        "铁氏",
+        "报数",
+        "三数"
+      ],
+      "source_layer": "school_variant",
+      "use": "school_only"
+    },
+    {
+      "id": "TS-003",
+      "source_id": "tieshi-meihua-01",
+      "kind": "calculation",
+      "status": "image_checked",
+      "title": "铁氏单字的上下、左右、内外二分",
+      "section": "六、按字起卦法",
+      "citations": [
+        {
+          "pdf_page": 26,
+          "printed_page": "26"
+        }
+      ],
+      "summary": "单字可以按上下、左右或内外拆为两部，各部画数分别取上下卦，合计画数取爻。",
+      "conditions": [
+        "只借用两部拆分。先外后内、三部件合并以及加时是另列的实现选择。"
+      ],
+      "tags": [
+        "一字",
+        "字占",
+        "上下",
+        "内外"
+      ],
+      "source_layer": "school_variant",
+      "use": "supplement"
+    },
+    {
+      "id": "TS-004",
+      "source_id": "tieshi-meihua-02",
+      "kind": "case_reasoning",
+      "status": "image_checked",
+      "title": "先定对应点再看事情",
+      "section": "三数起例中的对应点",
+      "citations": [
+        {
+          "pdf_page": 18,
+          "printed_page": "18"
+        }
+      ],
+      "summary": "案例提出先弄清卦象具体对应谁、什么平台或什么事，再分析体用。",
+      "conditions": [
+        "可对照辨主客的思路。后文猜测个人隐私的叙事不能当作已知事实或话术模板。"
+      ],
+      "tags": [
+        "太极点",
+        "主客",
+        "对应点"
+      ],
+      "source_layer": "school_variant",
+      "use": "school_only"
+    },
+    {
+      "id": "LX-001",
+      "source_id": "liang-xiangrun",
+      "kind": "case_reasoning",
+      "status": "image_checked",
+      "title": "梁氏两次取数配时与体用",
+      "section": "起例及体用取法",
+      "citations": [
+        {
+          "pdf_page": 8,
+          "printed_page": "16–17"
+        }
+      ],
+      "summary": "示例把先后两次所得数量与时辰数相加来求动爻。变爻所在一侧为用，另一侧为体。",
+      "conditions": [
+        "输入是两次取数，不能据此称该例直接规定了三个报数的处理。"
+      ],
+      "tags": [
+        "梁湘润",
+        "体用",
+        "加时"
+      ],
+      "source_layer": "school_variant",
+      "use": "school_only"
+    },
+    {
+      "id": "TJ-002",
+      "source_id": "tujie-2008",
+      "kind": "case_reasoning",
+      "status": "image_checked",
+      "title": "图解本先转繁体再拆字",
+      "section": "字占详论·一字占法",
+      "citations": [
+        {
+          "pdf_page": 96,
+          "printed_page": "94"
+        }
+      ],
+      "summary": "示例将简体转为繁体楷书，再按左右部件分画。以對为例分作十一画与三画。",
+      "conditions": [
+        "该书取字形的习惯与本技能不同。本技能按输入字形，不自动将对变为對。"
+      ],
+      "tags": [
+        "字占",
+        "传统",
+        "繁体",
+        "简体"
+      ],
+      "source_layer": "editor_explanation",
+      "use": "comparison"
+    },
+    {
+      "id": "IM-001",
+      "source_id": "improved-upper",
+      "kind": "interpretation",
+      "status": "image_checked",
+      "title": "改良本的天时与人事分章",
+      "section": "天时占第一、人事占第二",
+      "citations": [
+        {
+          "pdf_page": 47,
+          "printed_page": "未标定"
+        },
+        {
+          "pdf_page": 48,
+          "printed_page": "未标定"
+        }
+      ],
+      "summary": "天时占合看诸卦和五行，人事占转入以体为主、用为宾的解释。",
+      "conditions": [
+        "用于对读天时专法，不把复述同一传统的版本当作独立的应验次数。"
+      ],
+      "tags": [
+        "改良",
+        "天时",
+        "人事"
+      ],
+      "source_layer": "text_comparison",
+      "use": "comparison"
+    }
+  ]
+}
