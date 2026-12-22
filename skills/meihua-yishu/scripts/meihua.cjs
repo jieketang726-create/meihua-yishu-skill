@@ -24,6 +24,10 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
 
 排卦可加 --topic general|weather|planning|transaction|recognition|travel|meeting|lost|marriage|sensitive
 --at 2026-06-01T15:00 指原始北京时间；新卦用时辰，原盘只作时令参考。
+--asked-at 2026-06-01T18:30+08:00 原问时刻；--event-offset +08:00 事件当地固定时差。
+--event-start 与 --event-end 使用带时差的时间，含开始不含结束。可只指定结束。
+--place 甲区 只用区域代称；--path first|onboard|next|journey|compare 座位问题的班次范围。
+--weather rain|stop|clear|amount|duration|other；--rain-state unknown|dry|ongoing|prolonged|conditional
 --intent ${Object.keys(goals).join('|')}
 --scene ${scenes.join('|')}
 --domain ${domains.join('|')}
@@ -148,6 +152,13 @@ function describe(detail,details) {
 }
 function textChart({chart:c,reading:r,table,notes},details) {
   const out = [...c.steps,'',table,'',...notes,'',r.label,r.guidance];
+  if (r.event) {
+    const {time,place,notes:checks}=r.event;
+    if (time.end) out.push('所问时段  '+(time.start||'未指定起点')+' 至 '+time.end+'（不含终点）');
+    if (time.note) out.push([time.date,time.part,time.note].filter(Boolean).join(' '));
+    if (place?.label) out.push('核对区域  '+place.label);
+    out.push(...checks);
+  }
   if (r.domain) out.push(...r.domain.summary);
   if (r.ruling) out.push(...r.ruling.summary,...r.ruling.cautions);
   if (r.classic) {
@@ -173,10 +184,16 @@ function textChart({chart:c,reading:r,table,notes},details) {
 }
 const statuses = { reading: '按专题选用', editor_note: '编者说明', school_only: '流派对照', pending:'待核', comparison:'对照', historic:'旧法参考', supplement:'仅限拆字补充' };
 function cli(argv,input) {
+  // node:util treats a separate negative time offset as an option by default.
+  argv=argv.flatMap((arg,i)=>
+    arg==='--event-offset' && /^-\d\d:\d\d$/.test(argv[i+1]) ? ['--event-offset='+argv[i+1]] :
+    argv[i-1]==='--event-offset' && /^-\d\d:\d\d$/.test(arg) ? [] : [arg]);
   const {values,tokens,positionals: [command,...args]} = parseArgs({ args: argv, allowPositionals: true,tokens:true,
     options: { json:{type:'boolean'}, details:{type:'boolean'}, question:{type:'string'},
       ...Object.fromEntries(fields.map(k=>[k,{type:'string'}])),stdin:{type:'boolean'},
       domain:{type:'string'},'day-branch':{type:'string'},
+      'asked-at':{type:'string'},'event-offset':{type:'string'},'event-start':{type:'string'},'event-end':{type:'string'},
+      place:{type:'string'},path:{type:'string'},weather:{type:'string'},'rain-state':{type:'string'},
       compact:{type:'boolean'},version:{type:'boolean'},'month-branch':{type:'string'},season:{type:'string'},
       scene:{type:'string'},window:{type:'string'},observation:{type:'string'},rounds:{type:'string'},direct:{type:'boolean'},
       intent:{type:'string'}, topic:{type:'string'}, help:{type:'boolean',short:'h'} } });
@@ -205,6 +222,8 @@ function cli(argv,input) {
     const chart = calculate(command, args, values.at,values,input);
     const opts={scene:values.scene,window:values.window,monthBranch:values['month-branch'],season:values.season,
       dayBranch:values['day-branch'],domain:values.domain,
+      askedAt:values['asked-at'],eventOffset:values['event-offset'],eventStart:values['event-start'],eventEnd:values['event-end'],
+      place:values.place,path:values.path,weather:values.weather,rainState:values['rain-state'],
       observation:values.observation,rounds:Number(values.rounds??0),direct:values.direct};
     const reading = K.evidence(chart, values.question, values.topic, values.intent,opts);
     if (values.compact) reading.references=reading.references.map(({id})=>id);

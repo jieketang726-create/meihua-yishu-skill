@@ -15,7 +15,10 @@ function resolve(detail, context, topic, domain) {
   const withheld=['choice','unclear','cause','trend'].includes(goal);
   let deciding,rule,orientation;
   // The two mutual trigrams are simultaneous hints, not two votes or two dates.
-  if (withheld) {
+  if (context.condition==='closed') {
+    deciding=[];
+    rule='原条件已失效，先核实通道是否重开。';
+  } else if (withheld) {
     deciding=[];
     rule='选择、原因、趋势或目标未明：只列条件，不把某卦分给某个选项或直接断成败。';
   } else if (window==='opening') {

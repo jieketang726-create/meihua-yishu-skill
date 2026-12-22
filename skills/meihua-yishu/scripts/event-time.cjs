@@ -1,0 +1,113 @@
+'use strict';
+// Only the relative date of the QUESTION is resolved here. Never recast a chart.
+// Periods are half-open. An imprecise day part is kept in words, without an
+// invented start or cutoff. Use explicit instants for DST or special schedules.
+const DAY=86400000, MIN=60000;
+const offsetPattern=/^[+-](?:0\d|1[0-4]):[0-5]\d$/;
+function offsetMinutes(s) {
+  if (!offsetPattern.test(s) || (s.slice(1,3)==='14' && s.slice(-2)!=='00')) throw new Error('时差请用 +08:00 一类的 UTC 偏移。');
+  return (s[0]==='-'?-1:1)*(Number(s.slice(1,3))*60+Number(s.slice(-2)));
+}
+function instant(s) {
+  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d[+-]\d\d:\d\d$/.test(s)) throw new Error('事件时间须带时差，如 2026-06-01T08:30+08:00。');
+  const delta=offsetMinutes(s.slice(-6));
+  const stamp=Date.parse(s);
+  if (!Number.isFinite(stamp) || new Date(stamp+delta*MIN).toISOString().slice(0,16)!==s.slice(0,16)) {
+    throw new Error('事件时间不存在。');
+  }
+  return stamp;
+}
+function amount(s) {
+  if (s==='半') return 0.5;
+  if (/^\d+$/.test(s)) return Number(s);
+  const digit=v=>'〇一二三四五六七八九'.indexOf(v.replace('两','二'));
+  if (!s.includes('十')) return digit(s);
+  const [a,b]=s.split('十');
+  return (a?digit(a):1)*10+(b?digit(b):0);
+}
+// Do not turn a timestamp in a completed background clause into a deadline.
+function timingText(question) {
+  const pieces=question.split(/[，,。；;！!？?]/).filter(Boolean);
+  return pieces.filter((s,i)=>i===pieces.length-1 ||
+    !/提交的申请|收到的通知|参加的考试|已经|已[经于在有发交到过收得下进寄通]|(?:收到|获批|通过|递交|申请|参加|寄出|提交|下车|见到|通知|面试完|下完|交完|下雨|转账|买到|发出|结束|下了.{0,4}雨)了|刚刚/.test(s)).join('，');
+}
+function eventTime(question,clock,opts={}) {
+  const q=timingText(question);
+  const anchor=opts.askedAt ?? (clock?.beijing ? clock.beijing+'+08:00' : null);
+  const offset=opts.eventOffset ?? (anchor?.slice(-6) || '+08:00');
+  const delta=offsetMinutes(offset)*MIN;
+  const local=anchor?instant(anchor)+delta:null;
+  const fmt=ms=>new Date(ms).toISOString().slice(0,16)+offset;
+  const source=opts.askedAt!==undefined?'question':anchor?'cast':'unknown';
+  const base={anchor,source,offset,kind:'unspecified',start:null,end:null};
+  if (opts.askedAt!==undefined && !opts.askedAt) throw new Error('请给出有效的原问时间。');
+  if (opts.eventStart!==undefined || opts.eventEnd!==undefined) {
+    const start=opts.eventStart??null, end=opts.eventEnd;
+    const finish=instant(end);
+    if (start!==null && instant(start)>=finish) throw new Error('事件结束时间必须晚于开始时间。');
+    return {...base,kind:'explicit',start,end};
+  }
+  const rolling=q.match(/(未来|接下来|往后)?(半|\d{1,4}|[一二两三四五六七八九]?十[一二三四五六七八九]?|[一二两三四五六七八九])个?(小时|分钟|天)(内|以内)?/);
+  const part=q.match(/凌晨|上午|中午|下午|傍晚|白天|晚上|早上|清晨|[今明后][早晚]/)?.[0] ?? null;
+  const week=q.match(/(下|本|这)?(?:周|星期)([一二三四五六日天])([以之]?前|内)?/);
+  const namedMonth=q.match(/(?:(\d{4})年)?(\d{1,2}|十[一二]?|[一二三四五六七八九])月(?:份|底|末|内)/);
+  const month=q.match(/下(?:个)?月(?:底|末)?|本月|这个月|这月|月底|月末/);
+  const date=q.match(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号]([之以]?前)?/);
+  const day=q.match(/今[日天早晚]|明[日天早晚]|后[日天早晚]/);
+  const hour=q.match(/(?:^|[^\d])([01]?\d|2[0-3]|[一二]?十[一二三四五六七八九]?|[一二两三四五六七八九])(?:点(?:([0-5]?\d)分?|半)?|:([0-5]\d))(?:[之以]?前|截止)/);
+  const kind=rolling && (rolling[1]||rolling[4])?'rolling':date?'date':week?'weekday':day?'day':
+    /本周|这周|下周|这星期|本星期|下星期/.test(q)?'week':namedMonth||month?'month':hour?'hour':part?'daypart':'unspecified';
+  if (kind==='unspecified') return base;
+  const result={...base,kind,part};
+  if (local===null) return {...result,note:'缺原问时刻，保留相对时间，不取当前时间。'};
+  const now=new Date(local), y=now.getUTCFullYear(), m=now.getUTCMonth();
+  const relativeYear=y+(/明年/.test(q)?1:/后年/.test(q)?2:0);
+  const today=Math.floor(local/DAY)*DAY, monday=today-((now.getUTCDay()+6)%7)*DAY;
+  let start=today,end=today+DAY;
+  if (kind==='rolling') {
+    const n=amount(rolling[2]);
+    if (n<=0) return {...result,note:'时长不明确。'};
+    start=local;
+    end=local+n*({分钟:MIN,小时:60*MIN,天:DAY})[rolling[3]];
+  } else if (kind==='date') {
+    const year=Number(date[1]||relativeYear);
+    start=Date.UTC(year,Number(date[2])-1,Number(date[3]));
+    if (new Date(start).getUTCMonth()+1!==Number(date[2]) || !Number(date[3])) return {...result,note:'请核对所问日期。'};
+    end=start+DAY;
+    if (date[4] && !hour) return {...result,date:fmt(start).slice(0,10),note:'如是否包含当天会改变结论，先确认截止口径。'};
+  } else if (kind==='weekday') {
+    start=monday+('一二三四五六日'.indexOf(week[2].replace('天','日'))+(week[1]==='下'?7:0))*DAY;
+    end=start+DAY;
+    if ((/前$/.test(week[3]||'') && !hour) || (!week[1] && start<today)) {
+      return {...result,date:fmt(start).slice(0,10),note:'核对所指周次及截止是否包含当天。'};
+    }
+  } else if (kind==='month') {
+    const year=Number(namedMonth?.[1]||relativeYear);
+    const target=namedMonth?amount(namedMonth[2])-1:m+Number(month[0].startsWith('下'));
+    if (namedMonth && (target<0 || target>11)) return {...result,note:'请核对所问月份。'};
+    start=Date.UTC(year,target,1);
+    end=Date.UTC(year,target+1,1);
+    if (start>local && /底|末/.test(q) && /前|截止/.test(q)) start=local;
+  } else if (kind==='week') {
+    start=monday+(/下周|下星期/.test(q)?7*DAY:0);
+    end=start+7*DAY;
+  } else if (day) {
+    start=today+'今明后'.indexOf(day[0][0])*DAY;
+    end=start+DAY;
+  }
+  if (hour && ['day','date','weekday','hour','daypart'].includes(kind)) {
+    let hh=amount(hour[1]);
+    if (hh>23) return {...result,note:'请核对截止时刻。'};
+    if (hh===12 && /凌晨/.test(part||'')) hh=0;
+    if (hh<12 && /下午|傍晚|晚上|今晚|明晚|后晚/.test(part||'')) hh+=12;
+    end=start+(hh*60+(hour[0].includes('点半')?30:Number(hour[2]||hour[3]||0)))*MIN;
+    start=start>local?start:local;
+  } else if (part && kind!=='rolling') {
+    return {...result,date:fmt(start).slice(0,10),note:'只保留所问时段，不自定几点开始或结束。'};
+  }
+  if (end<=local) return {...result,note:'时间范围可能已经过去，先核对原问日期。'};
+  // Calendar windows align across synonymous questions asked the same day.
+  // The anchor is kept separately so pre-question facts are not predictions.
+  return {...result,start:fmt(start),end:fmt(end)};
+}
+module.exports={eventTime,timingText,instant};

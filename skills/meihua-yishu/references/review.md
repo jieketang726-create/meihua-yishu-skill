@@ -6,8 +6,31 @@
 
 1. **留原判**。保留原时刻、输入、盘面、事件、期限、当时已知条件、判词和简短依据。目标应能核对，例如“这一轮实际取得名额”，避免“进展很好”。原判方向 `yes` 表示目标会达成，`no` 表示不会，`unclear` 表示分不出。已知结果后补录旧卦必须选 `retrospective`，事前记录用 `prospective`。明确到时限才可按时限判对错。
 2. **记实况**。结果按原目标归类。实际如期达成 `met`，未达成 `missed`，过期才达成 `late`，只达成部分 `partial`，信息不足 `unknown`。若原问只算首轮，次轮达成填 `late`。填 `change` 表示原条件出现实质改变，单独分析。后来得到更准确信息可以追加更正，不能倒改原判。
-3. **找差异**。先核实是否问错对象、错看截止点、过度取象或忽视条件。可在 `issue` 写 `goal`、`timing`、`analogy`、`condition`、`other` 或 `none`。一次分歧能提示检查方向，不能从个案直接改写规则。若用户明确要求分析本地复盘，先看分组和总数。典型差异要同时对照符合与不符合的记录。
-4. **读统计**。每笔只取最新反馈。`comparable` 仅包含未改变条件、事前有明确方向且已核实是非的记录。符合记 `matched`，不符记 `different`。逾期按未在期内达到处理。`pending`、`unknown`、`partial`、`retrospective`、`undecided`、`changed` 均单列。`observed` 保留含逾期在内的实况分布。自选样本有偏差，不对外宣称命中率。
+3. **找差异**。先核实是否问错对象、错看截止点、推测的过程有误或忽视条件。可在 `issue` 写 `goal`、`timing`、`analogy`、`condition`、`other` 或 `none`。一次分歧能提示检查方向，不能从个案直接改写规则。若用户明确要求分析本地复盘，先看分组和总数。典型差异要同时对照符合与不符合的记录。
+4. **读统计**。每笔只取最新反馈。`comparable` 仅包含未改变条件、事前有明确方向且已核实是非的记录。符合记 `matched`，不符记 `different`。逾期按未在期内达到处理。`pending`、`unknown`、`partial`、`retrospective`、`undecided`、`changed` 和 `different_scope` 均单列。`observed` 保留含逾期在内的实况分布。自选样本有偏差，不对外宣称命中率。
+
+## 3.1 可选字段
+
+只有明确同意保存的内容才送入复盘库。问事条件可从 [event](event.md) 核对，`at` 一直指原始起卦北京时间。地点只留代称，不能自动定位或存门牌。只比较本次原判真正说过的部分，主结果与具体推测分开。
+
+| 操作 | 字段 |
+|---|---|
+| `start` | `start`、`end` 是实际事件的含起点、不含终点的时段，至少给结束点，格式如 `2026-06-30T21:00+08:00`。`place` 为区域代称。`path` 为 `first/onboard/next/journey`，分别对应第一班、原车、下一班、整趟。`mode` 为 `once/continuous/opening/final`，表示一次、持续、开头或收尾。 |
+| `start` | 确实推测过过程或时长时，把原话摘要填入 `process` 或 `timing`。没说过就省略。 |
+| `record` | `asOf` 是实况观察截至何时，`occurredAt` 是实况发生时刻，均含时差。若转述早先的观察，须写当时的 `asOf`，不确定可填 `outcome: unknown`。只观察了部分时段用 `coverage: partial`。填写本次实际核实的 `place`、`path`。 |
+| `record` | 原判有相应细节时，`processCheck`、`timingCheck` 分别用 `matched/different/unknown/na`，即符合、不符、未核实、不适用。未给核验依据时保持未知。 |
+
+“今天”“明天”“本周”“这个月”等单独的日历词可按已知北京时间解析。异地事件、隔日提问、精确期限或跨夏令时用明确的 `start/end`。反馈时没有提供 `asOf` 则以本次写入时刻核对有截止点的记录。未到期的未达成、全程或收尾目标保持 `pending`。若已观察到一次性目标，按观测核对。覆盖不全不判整段。原问地点不符或时间矛盾单列，未走过的路径不能判对错。整趟允许改乘时，换车坐到可以核对结果，若事前推测同车乘客离开则单独核对过程。无雨时“短雨”不能算时长正确。`stats.details` 分开汇总这些细节，和 `comparable` 主结果不混用。
+
+```json
+{"at":"2026-06-30T15:00","input":"梅","kind":"prospective","scene":"weather","target":"校园观测到雨","place":"甲区","window":"明天","prediction":"yes","ruling":"会有短雨","timing":"持续不到半小时"}
+```
+
+对应观察截止时刻为次日结束。若一直没下雨，主判断不符，时长不适用。
+
+```json
+{"outcome":"missed","place":"甲区","asOf":"2026-07-02T00:00+08:00","actual":"约定时段未观测到雨"}
+```
 
 ## 已成卦与多盘对照
 
@@ -17,7 +40,7 @@
 {"input":{"source":"screenshot","base":"巽为风","moving":"九三","changed":"风水涣"},"monthBranch":"子","scene":"recognition","target":"取得原报考渠道的名额","window":"本次录取结束前","known":"尚未公示","prediction":"yes","kind":"prospective","ruling":"按卦偏顺，过程受制。","basis":"本用比和，变用生体。"}
 ```
 
-明确要求比较时，`python -B -X utf8 scripts/review.py compare --id <原记录编号> --other <另一编号>` 只读比较两条原判，返回方向、结构是否相同、差异字段名和状态，不返回原文。`scene/target/window/known/kind` 按文本精确比较，有不同就列为 `different_scope`，先核实两种说法是否同义；一致时区分 `consistent`、`conflict`、`undecided`。比较结果不写回数据库。`stats` 另按 `byMethod` 汇总三数、一字和已有盘。不同渠道、不同期限和事后补录不要混在一起。未要求记录时直接在对话中核对即可。
+明确要求比较时，`python -B -X utf8 scripts/review.py compare --id <原记录编号> --other <另一编号>` 只读比较两条原判，返回方向、结构是否相同、差异字段名和状态，不返回原文。核对 `scene/target/known/kind/place/path/mode` 和原问时段。给定绝对时段时按时刻比较，其他文字按原文。不同记为 `different_scope`，先核实两种说法是否同义；一致时区分 `consistent`、`conflict`、`undecided`。比较结果不写回数据库。`stats` 另按 `byMethod` 汇总三数、一字和已有盘。不同渠道、不同期限和事后补录不要混在一起。未要求记录时直接在对话中核对即可。
 
 ## 由 Agent 在本地执行
 

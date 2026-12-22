@@ -3,7 +3,7 @@
 import argparse
 from collections import Counter
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import json
 import os
 from pathlib import Path
@@ -84,8 +84,125 @@ def validate(data, fields):
         raise ValueError("只接收复盘约定的字段，请去除额外信息。")
 
 
+# v3.1 stores optional metadata inside the existing JSON records. Never promote
+# legacy prose to a verified, time-stamped observation during a read.
+PATHS = {"first", "onboard", "next", "journey"}
+CHECKS = {"matched", "different", "unknown", "na"}
+
+
+def moment(value):
+    if not isinstance(value, str) or not re.fullmatch(
+            r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00)", value):
+        raise ValueError("复盘时间须含日期和 UTC 时差，如 2026-06-01T18:00+08:00。")
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        raise ValueError("复盘日期或时间无效。") from None
+
+
+def scope_fields(data):
+    fields = {}
+    if "place" in data:
+        label = text(data, "place")
+        if not re.fullmatch(r"[a-zA-Z\u3400-\u9fff·-]{1,16}", label):
+            raise ValueError("地点仅填写去标识的区域代称，如甲区。")
+        fields["place"] = label
+    if "path" in data:
+        if data["path"] not in PATHS:
+            raise ValueError("请核对原问涉及的班次。")
+        fields["path"] = data["path"]
+    return fields
+
+
+def shorthand(window, chart):
+    # Resolve only unambiguous calendar words. Pass start/end for other periods.
+    stamp = (chart.get("clock") or {}).get("beijing")
+    if not stamp:
+        return {}
+    today = moment(stamp + "+08:00").replace(hour=0, minute=0)
+    if window in {"今天", "今日", "明日", "明天", "后天"}:
+        start = today + timedelta(days={"明天": 1, "明日": 1, "后天": 2}.get(window, 0))
+        end = start + timedelta(days=1)
+    elif window in {"这个月", "本月", "本月内", "月底前", "本月底前", "这个月底前"}:
+        start = today.replace(day=1)
+        end = (start + timedelta(days=32)).replace(day=1)
+    elif window in {"本周", "这周", "本周内", "这周内", "下周"}:
+        start = today - timedelta(days=today.weekday()) + timedelta(days=7 if window == "下周" else 0)
+        end = start + timedelta(days=7)
+    else:
+        return {}
+    return {k: v.isoformat(timespec="minutes") for k, v in (("start", start), ("end", end))}
+
+
+def period(data, chart):
+    if "start" not in data and "end" not in data:
+        return shorthand(text(data, "window"), chart)
+    end = text(data, "end")
+    finish = moment(end)
+    if "start" not in data:
+        return {"end": end}
+    start = text(data, "start")
+    if moment(start) >= finish:
+        raise ValueError("截止时间须晚于起点。")
+    return {"start": start, "end": end}
+
+
+def facets(first, last, category):
+    # Only evaluate details actually forecast before feedback. Do not count
+    # a non-event as a short event, or use the result as its own explanation.
+    result = {}
+    for key in ("process", "timing"):
+        if key not in first:
+            continue
+        check = (last or {}).get(key + "Check", "unknown")
+        if category not in {"matched", "different"}:
+            check = "unknown"
+        elif last["outcome"] == "missed":
+            check = "na"
+        elif key == "timing" and last["outcome"] == "late":
+            check = "different"
+        result[key] = check
+    return result
+
+
+def check_scope(first, last):
+    if last.get("change"):
+        return "changed"
+    if first.get("place"):
+        if not last.get("place"):
+            return "unknown"
+        if first["place"] != last["place"]:
+            return "different_scope"
+    if first.get("path") and first["path"] != "journey":
+        if not last.get("path"):
+            return "unknown"
+        if first["path"] != last["path"]:
+            return "changed"
+    if last.get("coverage") == "partial":
+        return "pending"
+    if "end" not in first:
+        return None
+    end = moment(first["end"])
+    start = moment(first["start"]) if "start" in first else None
+    seen = moment(last["asOf"]) if "asOf" in last else None
+    occurred = moment(last["occurredAt"]) if "occurredAt" in last else None
+    if seen is None:
+        return "unknown"
+    if start and seen < start:
+        return "pending"
+    if occurred:
+        if start and occurred < start:
+            return "different_scope"
+        if (occurred >= end) != (last["outcome"] == "late"):
+            return "different_scope"
+    if seen < end and (last["outcome"] != "met" or first.get("mode") in {"continuous", "final"}):
+        return "pending"
+    return None
+
+
 def snapshot(data):
-    validate(data, "at input target window known scene prediction ruling kind basis monthBranch dayBranch")
+    validate(data, "at input target window known scene prediction ruling kind basis monthBranch dayBranch "
+                   "place path start end mode process timing")
     if (data.get("scene") not in SCENES or data.get("prediction") not in {"yes", "no", "unclear"}
             or data.get("kind") not in {"prospective", "retrospective"}):
         raise ValueError("请指定场景、原判方向和记录类型。")
@@ -105,17 +222,41 @@ def snapshot(data):
             if len(branch)!=1 or branch not in '子丑寅卯辰巳午未申酉戌亥':
                 raise ValueError('月支和日支各填一个已核地支，未知省略。')
             chart[key]=branch
-    return {"cast": chart, "scene": data["scene"], "kind": data["kind"], "prediction": data["prediction"],
+    extra = {**scope_fields(data), **period(data, chart)}
+    if "mode" in data:
+        if data["mode"] not in {"once", "continuous", "opening", "final"}:
+            raise ValueError("请核对核验条件。")
+        extra["mode"] = data["mode"]
+    for key in ("process", "timing"):
+        if key in data:
+            extra[key] = text(data, key)
+    return {**extra, "cast": chart, "scene": data["scene"], "kind": data["kind"], "prediction": data["prediction"],
             "target": text(data, "target"), "window": text(data, "window"),
             "known": text(data, "known", True), "ruling": text(data, "ruling"),
             "basis": text(data, "basis", True)}
 
 
 def observation(data):
-    validate(data, "outcome actual change issue")
+    validate(data, "outcome actual change issue place path coverage asOf occurredAt processCheck timingCheck")
     if data.get("outcome") not in OUTCOMES or data.get("issue", "none") not in ISSUES:
         raise ValueError("请核对结果和差异类别。")
-    return {"outcome": data["outcome"], "actual": text(data, "actual"),
+    extra = scope_fields(data)
+    for key in ("asOf", "occurredAt"):
+        if key in data:
+            extra[key] = text(data, key)
+            moment(extra[key])
+    if "occurredAt" in extra and data["outcome"] not in {"met", "late"}:
+        raise ValueError("只为已发生的结果填写实际时刻。")
+    if "coverage" in data:
+        if data["coverage"] not in {"complete", "partial"}:
+            raise ValueError("请核对观察是否覆盖原时段。")
+        extra["coverage"] = data["coverage"]
+    for key in ("processCheck", "timingCheck"):
+        if key in data:
+            if data[key] not in CHECKS:
+                raise ValueError("请分别核对过程和时间。")
+            extra[key] = data[key]
+    return {**extra, "outcome": data["outcome"], "actual": text(data, "actual"),
             "change": text(data, "change", True), "issue": data.get("issue", "none")}
 
 
@@ -128,18 +269,22 @@ def classify(first, last):
         return "retrospective"
     if first["prediction"] == "unclear":
         return "undecided"
-    if last["change"]:
-        return "changed"
+    scope = check_scope(first, last)
+    if scope:
+        return scope
     return "matched" if (first["prediction"] == "yes") == (last["outcome"] == "met") else "different"
 
 
 def stats(rows):
     counts = Counter()
+    details = {"process": Counter(), "timing": Counter()}
     groups = {}
     outcomes, issues, methods = Counter(), Counter(), {}
     for first, last in rows:
         kind = classify(first, last)
         counts[kind] += 1
+        for key, value in facets(first, last, kind).items():
+            details[key][value] += 1
         groups.setdefault(first["scene"], Counter())[kind] += 1
         methods.setdefault(first['cast']['method'], Counter())[kind] += 1
         if last:
@@ -147,7 +292,7 @@ def stats(rows):
             if last["issue"] != "none":
                 issues[last["issue"]] += 1
     return {"total": sum(counts.values()), "comparable": counts["matched"] + counts["different"],
-            "categories": counts, "byScene": groups, "byMethod": methods, "observed": outcomes, "issues": issues,
+            "details": details, "categories": counts, "byScene": groups, "byMethod": methods, "observed": outcomes, "issues": issues,
             "note": "只按原目标和原时限对照。逾期按未在期内达到处理。自愿记录不能证明预测准确率。"}
 
 
@@ -162,7 +307,18 @@ def read_cases(db):
 
 def compare(a, b):
     """Compare prior rulings without returning journal prose or changing either one."""
-    differences=[k for k in ('scene','target','window','known','kind') if a[k]!=b[k]]
+    def bound(record):
+        if "end" in record:
+            return (moment(record["start"]) if "start" in record else None, moment(record["end"]))
+        # Legacy comparisons may use their known cast time. No writes.
+        terms = shorthand(record["window"], record["cast"])
+        if terms:
+            return (moment(terms["start"]), moment(terms["end"]))
+        return record["window"]
+    differences = [k for k in ("scene", "target", "known", "kind", "place", "path", "mode")
+                   if a.get(k) != b.get(k)]
+    if bound(a) != bound(b):
+        differences.append("window")
     def key(record):
         c=record['cast']['chart']
         return tuple(c[x] for x in ('本卦','动爻','互卦','变卦','错卦','综卦'))
@@ -170,7 +326,7 @@ def compare(a, b):
     status=('different_scope' if differences else 'undecided' if 'unclear' in directions
             else 'consistent' if directions[0]==directions[1] else 'conflict')
     return {'status':status,'differentFields':differences,'sameStructure':key(a)==key(b),
-            'directions':directions,'note':'字段按原文核对；先确认同一事项与时限，留住两条原判，不以新盘覆盖旧盘。'}
+            'directions':directions,'note':'先核对事项、范围及条件。明确时段按实际时刻比较，其余保留原词。'}
 
 
 def store(action, case_id=None, data=None, consent=False, other=None):
@@ -222,9 +378,18 @@ def store(action, case_id=None, data=None, consent=False, other=None):
             db.execute("DELETE FROM original WHERE id=?", (case_id,))
             return {"id": case_id, "removed": True}
         if action == "record":
+            original = json.loads(first[1])
+            recorded = now()
+            if "end" in original or "occurredAt" in record:
+                record.setdefault("asOf", recorded)
+            if "occurredAt" in record and moment(record["occurredAt"]) > moment(record["asOf"]):
+                raise ValueError("实际发生时间不能晚于观察时点。")
+            if any(k + "Check" in record and k not in original for k in ("process", "timing")):
+                raise ValueError("原判未提及该细节，不能事后补判。")
+            category = classify(original, record)
             db.execute("INSERT INTO feedback(id,created,record) VALUES (?,?,?)",
-                       (case_id, now(), json.dumps(record, ensure_ascii=False)))
-            return {"id": case_id, "category": classify(json.loads(first[1]), record)}
+                       (case_id, recorded, json.dumps(record, ensure_ascii=False)))
+            return {"id": case_id, "category": category, "details": facets(original, record, category)}
         history = [{"created": ts, "record": json.loads(body)} for ts, body in
                    db.execute("SELECT created,record FROM feedback WHERE id=? ORDER BY seq", (case_id,))]
         return {"id": case_id, "created": first[0], "original": json.loads(first[1]), "feedback": history}

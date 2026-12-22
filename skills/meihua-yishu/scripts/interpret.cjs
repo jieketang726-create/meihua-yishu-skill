@@ -85,22 +85,11 @@ const interpretStep = {
   生体:'单卦生原体，出现助力',克体:'单卦克原体，受制',
   体生:'原体生此卦，需投入',体克:'原体克此卦，仍能制约',比和:'与原体同类，趋于协调'
 };
-function weatherSignals(images) {
-  const has = name => images.some(i=>i.trigram===name);
-  const signals=[];
-  if (has('坎')) signals.push('见坎，有雨意。核对所在阶段以及乾、离的反向线索。');
-  if (has('离') || has('乾')) signals.push('见乾或离，存在晴明线索。若同时见坎，应按位置交代晴雨变化。');
-  if (has('巽')) signals.push('见巽，有风象。风本身不足以推出下雨。');
-  if (has('兑') || has('坤')) signals.push('见兑或坤，考虑偏阴。阴天与落雨应区别。');
-  if (has('艮')) signals.push('艮有山云和止意。须已知久雨，才把止意用于雨停。');
-  if (has('震')) signals.push('震可取雷象。须核对季节和当地情况，不能只凭震断打雷。');
-  return signals;
-}
-function analyze(chart,topic,relations,images,question='') {
+function analyze(chart,topic,relations,sky,question='') {
   const spec=topics[topic];
   if (topic==='sensitive') return {signals:[],clarifier:null};
   const signals=[];
-  if (topic==='weather') signals.push(...weatherSignals(images));
+  if (topic==='weather') signals.push(...sky.signals);
   else {
     signals.push(`${spec.label}按${chart.relation}看，${spec.cues[sequence.indexOf(chart.relation)]}。`);
     const process=relations.filter(r=>r.role==='mutual').map(r=>r.relationToOriginalBody);

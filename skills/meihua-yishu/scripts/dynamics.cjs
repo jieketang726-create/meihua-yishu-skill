@@ -101,7 +101,7 @@ function imageGuide(chart,context,data,available) {
     return {trigram:t.name,element:t.element,roles:parts.filter(p=>p.number===n).map(p=>p.key),
       source:available.has(id)?id:null,analogy:images[t.name]};
   });
-  return {label,target,limit,options,origin:'项目类比，仅从中选一两处能对应事实的象。没有合适的就另按事理取象。',
+  return {label,target,limit,options,origin:'项目类比，可自由延伸。按真实处境挑选能解释变化的象，具体情节可作为另行核验的推测。',
     opposite:{name:chart.opposite.name,check:opposite},
     reversed:{name:chart.reversed.name,check:reversed,
       repeats:chart.reversed.number===chart.base.number?'base':chart.reversed.number===chart.opposite.number?'opposite':null}};
