@@ -1,10 +1,10 @@
 <p align="center">
   <img width="88" height="88" src="skills/meihua-yishu/assets/plum.svg" alt="梅间">
 </p>
-<h1 align="center">梅间 · 梅花易数 Skill 3.1</h1>
-<p align="center">看图沿用原盘　·　三数或一字起卦　·　联系处境取象　·　分项复盘</p>
+<h1 align="center">梅间 · 梅花易数 Skill 3.2</h1>
+<p align="center">三数或一字起卦　·　原盘直接核对　·　五卦同图　·　观形辨物</p>
 <p align="center">
-  <a href="https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v3.1.0/meihua-yishu.zip">下载 3.1 安装包</a>　·　
+  <a href="https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v3.2.0/meihua-yishu.zip">下载 3.2 安装包</a>　·　
   <a href="skills/meihua-yishu/SKILL.md">使用说明</a>　·　
   <a href="skills/meihua-yishu/references/data/charts.csv">384 盘对照表</a>　·　
   <a href="LICENSE">MITNC-1.0</a>
@@ -12,18 +12,28 @@
 
 **已经起好卦，直接把截图和问题发给助手。** 梅间先核对图上的本卦、动爻和变卦，不用画面里的报数重新起卦。没有截图也可以打字，例如“巽为风九三动，变风水涣，只看一志愿拟录取”。还没起卦？仍然只需报三个正整数或一个汉字。
 
-## 3.1 的变化
+## 3.2 的变化
 
-> 我只问这趟车能不能坐下，如果换一班也算呢？
+![梅间五卦图。本卦雷火丰，初九动，变雷山小过，朱色标出本变差异。](docs/five-hexagrams.svg)
 
-两个问法可以用同一张盘。只算原车时，下车后就无法验证继续等会怎样。整趟能坐到就算时，改乘有座可以核对结果。若曾推测“有同车乘客下车腾了座”，过程另行核对。
+首次排盘和核对原盘时，助手会在对话里展示五列六爻图。**从下往上数，左边箭头指本卦动爻。** 图中初九由阳变阴，对比本卦和变卦最下一行就能看清。后续追问沿用这张盘。
 
-- **[自由取象](skills/meihua-yishu/references/event.md)**　古例和类象表提供联想。助手可以用库外的类比说明判断，并区分结果与更细的推测。
-- **时地与选择**　保留提问时刻、事件当地日期、所问区域和行动条件。站名不当成抢票，已入选和实际到账分开判断。只用主动提供的地点，不读取定位。
-- **天时**　问有雨、停雨、放晴、雨势或时长，分别看实际前提和本互变六象。没有降雨就不评下了多久。
-- **[复盘](skills/meihua-yishu/references/review.md)**　原判可选记过程和时间。未到期、异地观察、路径变化与主结果分开。默认不保存，兼容原库。
+- **[看整体、辨细节](skills/meihua-yishu/references/imagery.md)**　先看上下轮廓、连断和动处开合，再联系形状、材质、动作、功能和场景。若几种解释都像，找出最能区别它们的那一点，给出首选。
+- **分清所问**　“猜盒子里是什么”看形态和用途，“丢的东西在哪里”看优先搜寻处，“今天能找回吗”才看过程和结果。射覆不向用户打听谜底。天时仍看本互变六象。
+- **[条件和时限](skills/meihua-yishu/references/event.md)**　核对用户排除的结果、目标地点、乘车范围、雨况和具体期限。遇到酒驾、疲劳驾驶、涉水、用药等问题，优先提示现实安全措施。
+- **[分项复盘](skills/meihua-yishu/references/review.md)**　猜错物品，仍可以核对之前猜过的颜色或构造。各项分开记，不能用细节替换主判断。默认只在对话里复盘，不自动保存个人记录。
 
-程序可理解常见表达。若自然语言有多种意思，助手按原话核对或补问。事件时区、地理信息和用户选择都不改变原盘。
+### 给 Agent 开发者
+
+在技能目录运行下列命令。第一条显示等宽爻图，第二条把可缩放的 SVG 写到标准输出，第三条提供逐行数据和辨物提示。Python 备用排盘也支持 `--diagram`。
+
+```sh
+node scripts/meihua.cjs existing 雷火丰 初九 --diagram
+node scripts/meihua.cjs existing 雷火丰 初九 --svg
+node scripts/meihua.cjs existing 雷火丰 初九 --intent identify --json --compact
+```
+
+`visual.rows` 从上往下排列，每行的 `bits` 按本、互、变、错、综读取，1 为阳，0 为阴。`chart.base.lines` 仍从初爻往上。原有 Markdown `table` 保留。辨物和定位使用 `reading.imagery`，这两类问题的 `ruling` 和 `detail` 留空。自动识别覆盖部分中文表达，助手按原意核对，必要时明确指定目标。
 
 ## 原盘与资料
 
@@ -42,12 +52,14 @@
 在 Codex 里发送这一句。
 
 ```text
-请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v3.1.0/skills/meihua-yishu
+请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v3.2.0/skills/meihua-yishu
 ```
 
-安装完成后让 Codex 重新加载技能或打开新对话。升级时先备份本地改动，用完整的 3.1 技能目录替换旧版，不要只覆盖提示词。无需迁移原复盘库。可在技能目录运行 `node scripts/meihua.cjs --version` 核对，预期为 `3.1.0`。
+安装完成后让 Codex 重新加载技能或打开新对话。升级时先备份本地改动，用完整的 3.2 技能目录替换旧版，不要只覆盖提示词。无需迁移原复盘库。可在技能目录运行 `node scripts/meihua.cjs --version` 核对，预期为 `3.2.0`。
 
-可以这样问：
+## 对话示例
+
+> $meihua-yishu 来玩射覆。雷火丰初九动，猜猜我手里拿着什么？
 
 > $meihua-yishu 请直接看这张截图，按原盘解卦，不要重起。我问的是能否进复试，不是最终录取。
 
@@ -79,7 +91,7 @@
 
 ## 书里没有同题案例怎么办
 
-先认清用户真正要判断的结果。问“收到面试回信吗”与问“能被录取吗”适用的条件不同。候补转正要看能否拿到名额，账号解封要区分恢复使用和长期稳定。缺少专例时，按体用、过程和后段变化推演，结合用户已经确认的事实。助手可在对话里补问，不能捏造案例、库存、隐私或概率。
+先认清用户真正要判断的结果。问“收到面试回信吗”与问“能被录取吗”适用的条件不同。候补转正要看能否拿到名额，账号解封要区分恢复使用和长期稳定。问进展又缺少专例时，按体用、过程和后段变化推演，结合用户已经确认的事实。助手可在对话里补问，不能捏造案例、库存、隐私或概率。
 
 - [直断与追问](skills/meihua-yishu/references/reading.md)说明什么时候给结论、什么时候追问。
 - [处理陌生问题](skills/meihua-yishu/references/unseen.md)展示同一组卦象怎样回应不同诉求。
@@ -128,7 +140,7 @@ python -B -X utf8 -m unittest discover -s tests
 python -B -X utf8 tools/pack.py
 ```
 
-技能版本为 `3.1.0`，原 58 条摘要沿用 `meijian-references-v2`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v1`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
+技能版本为 `3.2.0`，原 58 条摘要沿用 `meijian-references-v2`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v1`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
 
 测试验证计算一致性和资料选择，未验证现实预测准确率。涉及医疗、法律、投资和人身安全，请依据可靠的现实信息和专业意见。提交校勘建议时请附书名、版本、页码和分歧，勿上传整本出版物或含个人信息的卦记。
 

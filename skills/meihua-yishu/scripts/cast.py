@@ -12,7 +12,7 @@ import unicodedata
 
 DATA = Path(__file__).resolve().parents[1] / "references/data"
 BEIJING = timezone(timedelta(hours=8))
-VERSION = '3.1.0'
+VERSION = '3.2.0'
 
 
 def find_row(name, key, value, delimiter):
@@ -58,6 +58,31 @@ def chart_index():
             names[alias] = name
     names['习坎'] = names['坎']
     return rows, names
+
+
+@lru_cache(maxsize=1)
+def line_index():
+    return {r['本卦']: r['自下爻序'] for r in chart_index()[0]}
+
+
+def visual(row):
+    """Read all five figures from the same checked rows, never cast again."""
+    roles = ('本', '互', '变', '错', '综')
+    figures = [line_index()[row[r+'卦']] for r in roles]
+    moving = int(row['动爻'])
+    change = '阳变阴' if figures[0][moving-1]=='阳' else '阴变阳'
+    names = [role+'·'+row[role+'卦'] for role in roles]
+    caption = '  '.join(names[:3])+'\n'+'  '.join(names[3:]+[line_name(row)+'动，'+change])
+    rows, text = [], ['    本     互     变     错     综']
+    for position in range(6,0,-1):
+        bits = ''.join('1' if f[position-1]=='阳' else '0' for f in figures)
+        name = line_name(dict(row, 动爻=str(position)))
+        rows.append(dict(position=position,baseName=name,moving=position==moving,bits=bits))
+        text.append(str(position)+('> ' if position==moving else '  ')+
+                    '  '.join('━━━━━' if bit=='1' else '━━ ━━' for bit in bits))
+    return dict(caption=caption, text='\n'.join(text),
+                columns=['base','mutual','changed','opposite','reversed'], rows=rows,
+                change=change, legend='上为第六爻，下为初爻，> 只标本卦动爻。每行依本互变错综读，1 阳连、0 阴断。')
 
 
 def existing(data, at=None):
@@ -160,6 +185,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description="三数/单字加时；existing 仅核对原盘，不加时。")
     parser.add_argument("method",choices=["numbers","character","existing"])
     parser.add_argument("args",nargs="*")
+    parser.add_argument("--diagram",action="store_true",help="只显示五卦图")
     parser.add_argument("--at",help="复算时使用原起卦时间，北京时间 YYYY-MM-DDTHH:mm")
     keys=('base','moving','changed','mutual','opposite','reversed','upper','lower','body','use','source','lines')
     for key in keys:
@@ -176,7 +202,11 @@ if __name__=="__main__":
             out=existing({**positional,**observed},values.at)
         else:
             out=cast(values.method,values.args,values.at)
-        print(json.dumps(out,ensure_ascii=False,indent=2))
+        out['visual'] = view = visual(out['chart'])
+        if values.diagram:
+            print(view['caption'],view['text'],sep='\n')
+        else:
+            print(json.dumps(out,ensure_ascii=False,indent=2))
     except (OSError, KeyError):
         sys.exit("随包数据缺失，需完整安装。")
     except ValueError as err:

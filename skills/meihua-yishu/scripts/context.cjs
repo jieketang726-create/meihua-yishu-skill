@@ -1,6 +1,7 @@
 'use strict';
 const { domains, eventOf, choice } = require('./domains.cjs');
 const { routeOfRide,isPayout } = require('./event.cjs');
+const { structural, objectGoal }=require('./imagery.cjs');
 const { timingText } = require('./event-time.cjs');
 // Answers depend on the event being asked about. These are comparison axes,
 // not new divination schools, predictions or exhaustive lists of occupations.
@@ -14,6 +15,8 @@ const windows={
   unspecified:'按原问判断，期限没有说明就不自设。'
 };
 const goals={
+  identify:'猜具体物品、形态或用途。时间可以限定对象，不自动成为成事期限。',
+  locate:'问物品在哪里，先给有顺序的搜寻范围，找回与否另论。',
   seat:'看能否实际坐下，区分上车即有座、途中坐到和全程有座。',
   result:'围绕用户指定的结果，分别看眼下阻力、过程变化和最终条件。不要用中间进展替代结果。',
   deadline:'把用户给定的截止点与最终成事分开。后段缓和不能自动算在截止前。',
@@ -36,7 +39,7 @@ function windowFor(q,goal,requested,hasPeriod) {
   if (requested) return requested;
   q=timingText(q);
   if (/全程|从头到尾|一路有座|保持稳定|一直.{0,6}(?:坐|有座|稳定|正常|可用)|持续.{0,6}(?:用|稳定|运行)/.test(q)) return 'continuous';
-  if (/中途|途中|半路|路上能|坐一段|后来也算|补货也算|至少.{0,4}一次|哪怕.{0,5}一站/.test(q)) return 'during';
+  if (/到站前.{0,8}坐|到下车前.{0,8}坐|中途|途中|半路|路上能|坐一段|后来也算|补货也算|至少.{0,4}一次|哪怕.{0,5}一站/.test(q)) return 'during';
   // 志愿 is the requested route, not a round. A round that has already
   // finished is background, not the deadline for a later decision.
   if (/上车.{0,4}(?:就|即|马上|立刻|直接)|刚上车|第一时间|首轮|第一轮|开售即|一开始/.test(q)) return 'opening';
@@ -62,6 +65,8 @@ function goalFor(question,topic,requested,scene,domain) {
   if (topic==='sensitive' || topic==='weather') return null;
   const q=String(question||'').trim();
   if (Object.hasOwn(goals,requested)) return requested;
+  const object=objectGoal(q,topic);
+  if (object) return object;
   if (isPayout(q)) return /什么时候|几时|多久|几点|哪天|何时|按时/.test(q)?'deadline':'result';
   if (scene==='seat' || (topic==='general' && isSeat(q))) return routeOfRide(q)==='compare'?'choice':'seat';
   if (['slot','reply'].includes(scene)) return scene;
@@ -69,10 +74,11 @@ function goalFor(question,topic,requested,scene,domain) {
   if (/^(咋样|如何|怎么样|这事|这个|他呢|能成吗|行不行|帮我看看)[？?。]*$/.test(q)) return 'unclear';
   if (/为什么|原因|卡在哪里|哪儿出了问题/.test(q)) return 'cause';
   if (/(?:如果|假如|要是).{0,8}通知.{0,10}入围/.test(q)) return 'slot';
-  if (/回复|回信|回我|回音|回消息|回电话|收到.{0,8}通知|会通知|答复|面试通知|有消息|回覆/.test(q)) return 'reply';
+  if (/回复|回信|回我|回音|回消息|回电话|收到.{0,8}通知|会通知|答复|面试通知|通知.{0,5}(?:什么时候|几点|何时|多久|哪天|会发)|有消息|回覆/.test(q)) return 'reply';
   if (/候补|递补|排上|中签|补位|白名单|候选池/.test(q) ||
       (topic!=='recognition' && /转正|名额|入围/.test(q) && domain!=='job')) return 'slot';
   if (/恢复(?!联系|关系|联络|感情)|解封|重连|修好|修复(?!关系|感情)|复原|救回|复播|稳定运行/.test(q)) return 'recovery';
+  if (topic==='lost' && /什么时候|何时|哪天|几时|多久|几点/.test(q)) return 'deadline';
   if (/按时|准点|来得及|赶得上|截止|之前|周[一二三四五六日天]前|点前|号前|今晚内|今天内|多久|几点|哪天|如期|准时/.test(q)) return 'deadline';
   if (/趋势|走势|走向|接下来怎样|发展如何/.test(q)) return 'trend';
   return 'result';
@@ -81,6 +87,11 @@ function contextFor(chart,method,question,requested,relations,options={}) {
   const q = options.domain || method.topic==='recognition' ? eventOf(question || '') : question;
   const goal=goalFor(q,method.topic,options.path==='compare'?'choice':requested,options.scene,options.domain);
   if (goal===null) return null;
+  if (structural(goal)) return {
+    goal,scene:goal==='locate'?'lost':'general',window:'unspecified',deadlineRelevant:false,
+    windowFocus:'以原问指定的物品、位置或场景为准。',focus:goals[goal],
+    changes:'对照动爻前后的形态与功能，不预设为时间顺序。'
+  };
   const scene=sceneFor(question,goal,method.topic,options.scene || (goal==='choice'&&isSeat(question)?'seat':undefined));
   const path=scene==='seat'?routeOfRide(q,options.path):null;
   let window=windowFor(q,goal,options.window,options.hasPeriod);
@@ -105,6 +116,12 @@ function validateOptions(topic,intent,options={}) {
   if (options.window!==undefined && !Object.hasOwn(windows,options.window)) throw new Error('未知时段，请用 --help 查看 --window。');
   if (options.observation!==undefined && !['seen','heard','thought','mixed','none'].includes(options.observation)) {
     throw new Error('外应只标注已经确认的信息类型。');
+  }
+  if (topic!=='sensitive' && structural(intent) &&
+      (topic!==(intent==='locate'?'lost':'general') || options.domain ||
+       (options.scene && options.scene!==(intent==='locate'?'lost':'general')) ||
+       (options.window && options.window!=='unspecified'))) {
+    throw new Error('辨物使用 general 与 identify，寻物位置使用 lost 与 locate，不指定成事时段或其他专题。');
   }
   if (topic!=='sensitive' && ((options.scene==='seat' || intent==='seat') &&
       (topic!=='general' || (options.scene && options.scene!=='seat')))) throw new Error('现场找座请用 general 与 seat。');

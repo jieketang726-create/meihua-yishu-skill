@@ -37,7 +37,7 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
 --observation seen|heard|thought|mixed|none  仅标记当时确有的观察类型
 --rounds 0|1|2 已补问轮数，--direct 跳过补问，--version 查看安装版本。
 可用 --question "原问"。选择固定专题可避免在命令行留下原问。追问不重排。
---json 返回结构化结果和五卦表，--compact 压缩排盘 JSON 的引文，--details 展开文字版依据。`;
+--diagram 只显示五卦图，--svg 输出独立矢量图。--json 返回逐爻图、结构化结果和五卦表，--compact 压缩排盘 JSON 的引文，--details 展开文字版依据。`;
 
 function calculate(command, args, at, opts={}, input) {
   const keys=fields.filter(k=>k!=='at' && opts[k]!==undefined);
@@ -92,24 +92,8 @@ function readInput() {
   throw new Error('原盘字段过长。');
 }
 
-const phases = { base:'本卦', mutual:'互卦', changed:'变卦', opposite:'错卦', reversed:'综卦' };
+const {visual,diagram,phases,sign,svg}=require('./diagram.cjs');
 const positions = { upper:'上',lower:'下' };
-const sign = n => E.trigrams[n-1].name + E.trigrams[n-1].element;
-function diagram(c) {
-  const roles=Object.keys(phases);
-  const row=(label,callback)=>'| '+[label,...roles.map(callback)].join(' | ')+' |';
-  return [
-    row('本卦爻位',r=>phases[r]),
-    '|:---:|:---:|:---:|:---:|:---:|:---:|',
-    row('卦名',r=>c[r].name),
-    row('上卦',r=>sign(c[r].upper)),
-    ...[5,4,3,2,1,0].map(i=>row(lineName(i,c.base.lines[i]),r=>{
-      const line = c[r].lines[i] ? '━━━━━' : '━━　━━';
-      return r==='base' && i+1===c.movingLine ? line+' ◀' : line;
-    })),
-    row('下卦',r=>sign(c[r].lower)),
-  ].join('\n');
-}
 function metadata(c) {
   const notes = [
     `${lineName(c.movingLine-1, c.base.lines[c.movingLine-1])}动（自下第 ${c.movingLine} 爻） · 体在${positions[c.tiPosition]} ${sign(c.ti.number)} · 用 ${sign(c.yong.number)} · ${c.relation}`,
@@ -150,8 +134,8 @@ function describe(detail,details) {
   }
   return out;
 }
-function textChart({chart:c,reading:r,table,notes},details) {
-  const out = [...c.steps,'',table,'',...notes,'',r.label,r.guidance];
+function textChart({chart:c,reading:r,visual:v,table,notes},details) {
+  const out = [...c.steps,'',v.caption,v.text,'',...notes,...(details?['',table]:[]),'',r.label,r.guidance];
   if (r.event) {
     const {time,place,notes:checks}=r.event;
     if (time.end) out.push('所问时段  '+(time.start||'未指定起点')+' 至 '+time.end+'（不含终点）');
@@ -159,6 +143,7 @@ function textChart({chart:c,reading:r,table,notes},details) {
     if (place?.label) out.push('核对区域  '+place.label);
     out.push(...checks);
   }
+  if (r.imagery && r.scope!=='imagery') out.push(r.imagery.view,r.imagery.focus);
   if (r.domain) out.push(...r.domain.summary);
   if (r.ruling) out.push(...r.ruling.summary,...r.ruling.cautions);
   if (r.classic) {
@@ -189,7 +174,7 @@ function cli(argv,input) {
     arg==='--event-offset' && /^-\d\d:\d\d$/.test(argv[i+1]) ? ['--event-offset='+argv[i+1]] :
     argv[i-1]==='--event-offset' && /^-\d\d:\d\d$/.test(arg) ? [] : [arg]);
   const {values,tokens,positionals: [command,...args]} = parseArgs({ args: argv, allowPositionals: true,tokens:true,
-    options: { json:{type:'boolean'}, details:{type:'boolean'}, question:{type:'string'},
+    options: { svg:{type:'boolean'}, diagram:{type:'boolean'}, json:{type:'boolean'}, details:{type:'boolean'}, question:{type:'string'},
       ...Object.fromEntries(fields.map(k=>[k,{type:'string'}])),stdin:{type:'boolean'},
       domain:{type:'string'},'day-branch':{type:'string'},
       'asked-at':{type:'string'},'event-offset':{type:'string'},'event-start':{type:'string'},'event-end':{type:'string'},
@@ -219,7 +204,12 @@ function cli(argv,input) {
     if (values.topic!==undefined && !Object.hasOwn(topics,values.topic)) throw new Error('专题无效，使用 --help 查看用法。');
     if (values.rounds!==undefined && !/^[012]$/.test(values.rounds)) throw new Error('补问轮数应为 0、1 或 2。');
     if (values.compact && !values.json) throw new Error('--compact 需要配合 --json。');
+    if ([values.svg,values.diagram,values.json].filter(Boolean).length>1 ||
+        (values.details && (values.svg || values.diagram))) throw new Error('请只选一种图表输出格式。');
     const chart = calculate(command, args, values.at,values,input);
+    if (values.svg) return svg(chart);
+    const view=visual(chart);
+    if (values.diagram) return [view.caption,view.text,...metadata(chart)].join('\n');
     const opts={scene:values.scene,window:values.window,monthBranch:values['month-branch'],season:values.season,
       dayBranch:values['day-branch'],domain:values.domain,
       askedAt:values['asked-at'],eventOffset:values['event-offset'],eventStart:values['event-start'],eventEnd:values['event-end'],
@@ -227,7 +217,7 @@ function cli(argv,input) {
       observation:values.observation,rounds:Number(values.rounds??0),direct:values.direct};
     const reading = K.evidence(chart, values.question, values.topic, values.intent,opts);
     if (values.compact) reading.references=reading.references.map(({id})=>id);
-    result = { skillVersion:E.SKILL_VERSION,chart, table:diagram(chart), notes:metadata(chart), reading };
+    result = { skillVersion:E.SKILL_VERSION,chart, visual:view, table:diagram(chart,view), notes:metadata(chart), reading };
     render = () => textChart(result, values.details);
   }
   return values.json ? JSON.stringify(result, null, values.compact?0:2) : render();

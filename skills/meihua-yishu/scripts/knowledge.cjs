@@ -2,6 +2,7 @@
 const engine = require('./engine.cjs');
 const {eventTime}=require('./event-time.cjs');
 const {eventContext,isPayout}=require('./event.cjs');
+const {structural,lostItem,imagery,structureAnalysis}=require('./imagery.cjs');
 const {weatherReading}=require('./weather.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -70,24 +71,35 @@ const normalized = q => String(q || '').normalize('NFKC')
   .replace(/[會嗎風雲氣時幾轉陰響買購搶劃項劑藥證診療術險錢賣貸訟資]/gu,
     c => '会吗风云气时几转阴响买购抢划项剂药证诊疗术险钱卖贷讼资'['會嗎風雲氣時幾轉陰響買購搶劃項劑藥證診療術險錢賣貸訟資'.indexOf(c)]);
 function focusOf(question) {
-  const full=normalized(question);
+  // Strip a rejected *target*, not a negative outcome ("不再联系") or a factual condition.
+  const full=normalized(question)
+    .replace(/(?:我)?(?:不(?:是|想)?问|不关心|不要求|不考虑)(?!题)[^,。;!?]*?(?=只(?:问|看|关心|想)|[,。;!?]|$)/g,'')
+    .replace(/(?:录用|到岗|入职|到账|发放)(?:的事)?以后再说/g,'')
+    .replace(/^[,。;!?\s]+|[,。;!?\s]+$/g,'').trim();
   const explicit=full.split(/只(?:关心|看|问|想问|想知道)|问的是/).at(-1).trim();
-  if (explicit!==full.trim() && explicit.length>1) return explicit;
-  return full;
+  if (explicit===full || explicit.length<2) return full;
+  if (lostItem.test(full) && /位置|在哪里|在哪儿|什么地方|方位|从哪找|找回|找到/.test(explicit)) return full;
+  if (/雨/.test(full) && /雨|放晴|转晴|天晴|(?:能|会)停|雨势|多久/.test(explicit) &&
+      !/影响|耽误|改期|取消|延期|航班|能赶上|出行/.test(explicit)) return full;
+  if (/^(?:今[天早晚日]|明[天早晚日]|后天|[本下这]周[一二三四五六日天]?|[本下]月|这[个]月|上车|中途|全程|这一?[班趟]|第[一1][班趟]|能否|会不会|会|能|停|晴|多久|多大|雨势|哪里|在哪|哪儿|有没有座|[\s?。])+[呢吗]?$/.test(explicit)
+      || /(?:已|确定|正式).{0,5}(?:取消|关闭|停办|撤销)/.test(full)) return full;
+  return explicit;
 }
 function route(question = '', override) {
   const q = focusOf(question);
   if (override && !Object.hasOwn(topics,override)) override='general';
   const safetyText=normalized(question).replace(/(?:去医院)?看病(?:的)?路上/g,'').replace(/急诊(?:楼|大楼|室门口|部附近)|诊疗中心(?:门口|附近)|投资大厦(?:站|附近)/g,'');
-  const risk = /涉水|强行过河|冒险过桥|疲劳驾驶|(?:很困|犯困|想睡|打瞌睡|喝了酒|喝酒|醉了).{0,16}(?:开车|开高速|驾驶)|酒驾|安全到家|股票|基金|期货|证券|投资|理财|贷款|收益|赌博|彩票|诊断|治疗|手术|诉讼|判刑|停药|用药|吃药|加药|剂量|病情|术后|术前|康复|伤口|药物|看病|身体不适|怀孕|生病|就诊|疾病|癌症|就医|诊疗|官司|自杀|轻生|借贷|借钱|虚拟币|比特币|炒股|获利|生死|人身安全|危险|急救|急诊|胸痛|自残|跳楼|自伤|自盡|自尽|是否安全|安全吗|能否安全|开刀|药量|借款|诊治|重病|意外事故/.test(safetyText);
-  const weather = /见到太阳|见太阳|出太阳|见到阳光|天放晴|雨.{0,12}(?:停|止)|(?:下|降|落|停|止|有|无|没|大|小|暴|阵|雷|风|连|久)雨|雨(?:还要|还会|一直|已经|会|能|要|停|下|势|量|天|水|雪|吗|不)|下雪|降雪|降水|晴(?:天|朗|雨|好|吗|么|了|？|\?|$)|(?:放|转|天|会|能|是|久)晴|阴天|天[气时]|刮风|起风|风力|雷电|打雷|起雾|散雾|多云|阴晴/.test(q);
+  const driving=/(?:开车|开高速|驾驶|开回|继续开|驾车|骑(?:自行|电动|摩托)?车|开过|开进)/.test(safetyText) &&
+    /酒|微醺|醉|困得|打盹|睁不开眼|疲劳|打瞌睡|通宵|没睡|积水|洪水|山洪|漫水/.test(safetyText.replace(/酒店|酒楼|酒吧门口/g,''));
+  const risk = driving || /药(?:物)?(?:先|自己|给|暂时)?(?:停|断|减|加量|换)|自行(?:停|减|加|换)(?:服|量|药)|涉水|强行过河|冒险过桥|疲劳驾驶|(?:很困|犯困|想睡|打瞌睡|喝了酒|喝酒|醉了).{0,16}(?:开车|开高速|驾驶)|酒驾|安全到家|股票|基金|期货|证券|投资|理财|贷款|收益|赌博|彩票|诊断|治疗|手术|诉讼|判刑|停药|用药|吃药|加药|剂量|病情|术后|术前|康复|伤口|药物|看病|身体不适|怀孕|生病|就诊|疾病|癌症|就医|诊疗|官司|自杀|轻生|借贷|借钱|虚拟币|比特币|炒股|获利|生死|人身安全|危险|急救|急诊|胸痛|自残|跳楼|自伤|自盡|自尽|是否安全|安全吗|能否安全|开刀|药量|借款|诊治|重病|意外事故/.test(safetyText);
+  const weather = /见到太阳|见太阳|出太阳|见到阳光|天放晴|雨.{0,12}(?:停|止)|(?:已经|连|已)?下了?.{1,4}天的?雨|(?:下|降|落|停|止|有|无|没|大|小|暴|阵|雷|风|连|久)雨|雨(?:大|小|快结束|是不是|刚停|还要|还会|一直|已经|会|能|要|停|下|势|量|天|水|雪|吗|不)|下雪|降雪|降水|晴(?:天|朗|雨|好|吗|么|了|？|\?|$)|(?:放|转|天|会|能|是|久)晴|阴天|天[气时]|刮风|起风|风力|雷电|打雷|起雾|散雾|多云|阴晴/.test(q);
   const event = /影响|耽误|延误|取消|延期|停办|成交|抢到|买到|能否出[行门]|能不能出[行门]|适合|适不适合|要不要|该不该|比赛.*(?:举行|进行)|航班.*(?:起飞|延误)|赶上|赚钱|卖出|摆摊|出摊|出发|顺利到达|照常举行|帶傘|带伞/.test(q);
   const transaction = /购买|买到|买下|买卖|购物|抢到|抢购|下单|订购|交易|成交|卖出|抢票|拍下|买不买得到|买票|订票|选座|买.{0,6}(?:票|座)|预订/.test(q);
   const plan = /开幕前|装好|安装完|求谋|谋划|筹划|计划|规划|申请|审批|批复|批得?下|项目.{0,12}(?:完成|推进|落地|交付|通过|上线)/.test(q);
-  const extra = inferTopic(q) || [
+  const extra = (lostItem.test(q)?'lost':inferTopic(q)) || [
     ['lost',/丢了|遗失|失物|能找回|找得到|找回|落在哪|不见了/],
     ['marriage',/婚期|成婚|结婚|领证|订婚|婚事/],
-    ['recognition',/录取|面试|录用|入选|求职|上岸|选拔|笔试|复试|通过考试|考上|拿到名额|考试/],
+    ['recognition',/评上|评选|获评|授予|录取|面试|录用|入选|求职|上岸|选拔|笔试|复试|通过考试|考上|拿到名额|考试/],
     ['meeting',/见面|约见|见到|谒见|会面/],
     ['travel',/成行|出发|出行|抵达|到达|航班|赶上车|赶上飞机|误车|末班.{0,5}赶得上|赶上.{0,6}(?:车|地铁|航班)/]
   ].find(([,re])=>re.test(q))?.[0];
@@ -128,7 +140,8 @@ function evidence(chart, question = '', override, intent, options={}) {
     ['seat','reply','slot','recovery'].includes(intent)?'general':undefined;
   const focused = focusOf(question);
   const domainDefault=domainTopic(options.domain);
-  const method = route(question, override || (options.weather!==undefined?'weather':undefined) || (!focused && domainDefault) ||
+  const fixed=structural(intent)?(intent==='locate'?'lost':'general'):undefined;
+  const method = route(question, override || (options.weather!==undefined?'weather':undefined) || fixed || (!focused && domainDefault) ||
     (inferTopic(focused) ? undefined : inferredTopic || domainDefault));
   validateOptions(method.topic,intent,options);
   dayContext([],options.dayBranch);
@@ -141,10 +154,16 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (!weather && !restricted && (options.weather!==undefined || options.rainState!==undefined)) throw new Error('请在天时问题中使用天气参数。');
   const time=eventTime(focused,chart.clock,options);
   const context=contextFor(chart,method,focused,intent,related,{...options,hasPeriod:time.kind!=='unspecified'});
+  const byShape=structural(context?.goal);
+  const view=imagery(chart,context?.goal,topic);
   const event=restricted?null:eventContext(time,focused,topic,context,options);
   if (context) context.condition=event.condition;
   if (weather) {
     for (const id of ['JZ-012','JZ-013','JZ-014','JZ-015','JZ-016']) ids.add(id);
+  } else if (byShape) {
+    for (const id of ['JZ-011','XL-002','JZ-002']) ids.add(id);
+    if (topic==='lost') ids.add('LY-007');
+    for (const part of view.parts) ids.add(imageId(part.number));
   } else if (!restricted) {
     for (const id of [spec.id,'JZ-002','JZ-003','JZ-004','JZ-005','JZ-010','XL-002']) ids.add(id);
     for (const id of ['JZ-006','JZ-007','JZ-011','LY-017','LY-018','LY-019','LY-020','LY-021']) ids.add(id);
@@ -168,13 +187,13 @@ function evidence(chart, question = '', override, intent, options={}) {
       layer: e.source_layer, citation: cite(e) };
   });
   const images=weather ? weatherImages(chart).map(image=>missing.includes('JZ-013')?{...image,source:null}:image) : [];
-  const detail=context ? dynamics(chart,context,options,sceneData,new Set(references.map(e=>e.id))) : null;
+  const detail=context && !byShape ? dynamics(chart,context,options,sceneData,new Set(references.map(e=>e.id))) : null;
   if (detail && !detail.guide) missing.push('scenes');
   const season=weather ? calendar(chart.clock,options) : null;
   const sky=weather?weatherReading(focused,images,options):null;
-  const analysis=analyze(chart,topic,related,sky,normalized(question));
-  const domain=(event?.payout || (method.weatherContext && topic==='general' && /影响|耽误|照常/.test(focused))) && !options.domain ?
-    null : describeDomain(chart,focused,topic,context,options);
+  const analysis=byShape?structureAnalysis(view,event.place):analyze(chart,topic,related,sky,focused);
+  const indirect=event?.payout || (method.weatherContext && topic==='general' && /影响|耽误|照常/.test(focused));
+  const domain=byShape || (indirect && !options.domain) ? null : describeDomain(chart,focused,topic,context,options);
   if (detail && /装上|安装|装好/.test(focused) && !/假装|安装包/.test(focused)) detail.comparison.target='按要求完成安装';
   if (detail && event.payout) detail.comparison.target='实际到账';
   if (detail && event.polarity==='absence') detail.comparison.decision='判断联系是否出现，再按原问的否定方向回答。';
@@ -184,6 +203,8 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (detail) {
     Object.assign(detail,assess(chart,detail,context,{...options,domain:domain?.id}));
     ruling=resolve(detail,context,topic,domain);
+  }
+  if (detail || byShape) {
     try {
       const base=verse(chart.base.number,chart.movingLine);
       const changed=verse(chart.changed.number,chart.movingLine);
@@ -200,7 +221,7 @@ function evidence(chart, question = '', override, intent, options={}) {
       '你只算上车就有座，还是途中坐到也算？':null;
   } else if (context?.goal==='choice' && !/更快|更早|便宜|省时|上场|收入|省钱|更稳|更合适/.test(question)) {
     analysis.clarifier='比较这两个选择，你最看重什么结果？';
-  } else if (context && (context.goal!=='result' || context.window!=='unspecified' ||
+  } else if (context && !byShape && (context.goal!=='result' || context.window!=='unspecified' ||
         (context.scene!=='general' && topic==='general'))) analysis.clarifier=null;
   if (sky) {
     if ((options.window && options.window!=='unspecified') || time.kind!=='unspecified') analysis.clarifier=null;
@@ -209,20 +230,21 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (event?.place && topic==='lost') analysis.clarifier=null;
   if (event?.path==='compare' || (context?.scene==='seat' && context?.goal==='choice') ||
       (/问合作|合作能/.test(focused) && topic==='general')) analysis.clarifier=null;
-  if (event?.payout) {
+  if (event?.payout && !byShape) {
     analysis.clarifier=ruling?.orientation==='undetermined' && context.window==='deadline' && !/财务|打款中|已汇|已发放|已转账/.test(focused)
       ?'这笔款现在已经交给财务打款了吗？':null;
   }
   if (method.weatherContext && topic==='general' && /影响|耽误/.test(focused)) analysis.clarifier=null;
-  if (event?.condition==='closed') analysis.clarifier='这次原有的机会后来重新开放了吗？';
+  if (!byShape && event?.condition==='closed') analysis.clarifier='这次原有的机会后来重新开放了吗？';
   const rounds=options.rounds??0;
   if (![0,1,2].includes(rounds)) throw new Error('补问轮数应为 0、1 或 2。');
   if (options.direct || rounds===2 || (domain && event?.condition!=='closed' && !['overview','compare'].includes(domain.stage))) analysis.clarifier=null;
-  analysis.questionsLeft=options.direct || restricted ? 0 : 2-rounds;
-  return { version,...method,context,domain,classic,ruling,event,weather:sky,
-    scope:restricted?'structure':method.topic==='general'?'general-analogy':'topic-analogy',
+  analysis.questionsLeft=options.direct || restricted || context?.goal==='identify' ? 0 : 2-rounds;
+  if (byShape) method.label=context.goal==='identify'?'辨物与射覆':'失物定位';
+  return { version,...method,imagery:view,context,domain,classic,ruling,event,weather:sky,
+    scope:restricted?'structure':byShape?'imagery':method.topic==='general'?'general-analogy':'topic-analogy',
     sourceStatus:missing.length?'partial':'available', missing,
-    guidance:spec.subject+(method.weatherContext?' 天气是事件背景。':''),
+    guidance:byShape?view.focus:spec.subject+(method.weatherContext?' 天气是事件背景。':''),
     relations:related, images, references, analysis,detail,weatherSeason:season };
 }
 module.exports = { sources, active, lookup, cite, route, relations, evidence };

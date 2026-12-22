@@ -11,8 +11,11 @@ const questions={
 const states=['unknown','dry','ongoing','prolonged','conditional'];
 function targetOf(full) {
   // An earlier clause can describe rain while the last one asks about sunshine.
-  const q=full.split(/[,，。；;？?]/).filter(s=>/雨|晴|停|太阳|阳光|多久|多大|持续/.test(s)).at(-1)||full;
-  if (/停雨|雨.{0,12}(?:停|止)|收雨|雨歇|(?:会|能|何时|几点|多久)停/.test(q) && !/(?:没|未)停.{0,10}晴/.test(q)) return 'stop';
+  if (/雨.{0,6}停了.{0,18}(?:还|再|又|继续).{0,6}(?:下|落|降)/.test(full)) return 'rain';
+  const clauses=full.split(/[,，。；;？?]/).filter(s=>/雨|晴|停|太阳|阳光|多久|多大|持续/.test(s));
+  const q=clauses.filter(s=>/只(?:问|看|关心)|能否|会不会|能停|会停|什么时候|何时|多久|吗|呢/.test(s)).at(-1)
+    || clauses.at(-1) || full;
+  if (/雨.{0,10}结束|停雨|雨.{0,12}(?:停|止)|收雨|雨歇|(?:会|能|何时|几点|多久|什么时候)停/.test(q) && !/(?:没|未)停.{0,10}晴/.test(q)) return 'stop';
   if (/放晴|转晴|见(?:到)?(?:太阳|阳光)|出太阳|晴(?:天|朗|吗)|云开/.test(q)) return 'clear';
   if (/雨量|雨势|多大|雨大|下大雨|暴雨|大不大|大吗/.test(q) && !/多久|持续/.test(q)) return 'amount';
   if (/多久|多长|久吗|持续|一整天|下一天/.test(q)) return 'duration';
@@ -21,9 +24,9 @@ function targetOf(full) {
 }
 function rainState(q) {
   if (/(?:如果|若是|万一|假设|要是).{0,12}雨/.test(q)) return 'conditional';
-  if (/(?:雨.{0,4}(?:已经|刚|早就)停|(?:现在|目前|一直|还|今天|已经).{0,3}(?:没|无|未)(?:有)?(?:下|落|降)?雨)/.test(q)) return 'dry';
-  if (/(?:久雨|连日(?:大|下)?雨|雨.{0,4}(?:连下|连续下|下了)(?:十几|[两二三四五六七八九十几多]|[2-9]|\d{2,})天|(?:连|已经|一直|持续)?下了(?:十几|[两二三四五六七八九十几多]|[2-9]|\d{2,})天(?:的)?雨)/.test(q)) return 'prolonged';
-  if (/(?:正在|还在|现在在|一直在|这会儿在|目前在|现在正|已经在)下雨|雨(?:还没停|一直没停|下着|正在下|已经下了)|下了.{1,4}小时(?:的)?雨/.test(q)) return 'ongoing';
+  if (/(?:雨停了|雨.{0,4}(?:已经|刚|早就)停|(?:现在|目前|一直|还|今天|已经).{0,3}(?:没|无|未)(?:有)?(?:下|落|降)?雨)/.test(q)) return 'dry';
+  if (/久雨|连日(?:大|下)?雨|(?:雨.{0,6}(?:连下|连续下|持续|下)|(?:已|连|一直|持续|连续)下|下(?=了.{1,4}天的?雨))了?(?:十几|[两二三四五六七八九十几多]|[2-9]|\d{2,})天/.test(q) && /雨/.test(q)) return 'prolonged';
+  if (/(?:正在|还在|现在在|一直在|这会儿在|目前在|现在正|已经在)下雨|一直下雨|下着雨|雨.{0,4}下了(?:一整|半|一)天|雨(?:还没停|一直没停|下着|正在下|已经下了)|下了.{1,4}小时(?:的)?雨/.test(q)) return 'ongoing';
   return 'unknown';
 }
 function weatherReading(q,images,options) {

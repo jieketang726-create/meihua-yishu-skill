@@ -9,7 +9,21 @@
 3. **找差异**。先核实是否问错对象、错看截止点、推测的过程有误或忽视条件。可在 `issue` 写 `goal`、`timing`、`analogy`、`condition`、`other` 或 `none`。一次分歧能提示检查方向，不能从个案直接改写规则。若用户明确要求分析本地复盘，先看分组和总数。典型差异要同时对照符合与不符合的记录。
 4. **读统计**。每笔只取最新反馈。`comparable` 仅包含未改变条件、事前有明确方向且已核实是非的记录。符合记 `matched`，不符记 `different`。逾期按未在期内达到处理。`pending`、`unknown`、`partial`、`retrospective`、`undecided`、`changed` 和 `different_scope` 均单列。`observed` 保留含逾期在内的实况分布。自选样本有偏差，不对外宣称命中率。
 
-## 3.1 可选字段
+## 逐项核对具体猜测
+
+原判和反馈分别经用户同意后再写。辨物可用 `scene` 的 `identify`，位置可用 `locate`。将首选写入可直接判断是非的 `target`。`features` 只放揭晓前独立提出的细节，不填已知条件。`featureChecks` 必须与原列表等长、同序，分别填 `matched`、`different`、`unknown` 或 `na`。不提供时全部留待核实。主判和各项分别汇总，`stats.details.features` 仅统计项数，不能用一个细节挽回主判。
+
+```json
+{"at":"2026-08-10T14:20","input":{"base":"雷火丰","moving":"初九"},"scene":"identify","kind":"prospective","window":"本次揭晓","target":"物品是折扇","prediction":"yes","ruling":"我押折扇，浅色，有转轴。","features":["浅色","有转轴"]}
+```
+
+```json
+{"outcome":"missed","actual":"揭晓为浅色手帕，未见转轴","featureChecks":["matched","different"]}
+```
+
+反馈描述填在 `actual`，原文按顺序保留。更正时追加完整核验结果。即使事情没成，也可能核实过程中的阻碍，此时可单独填 `processCheck`。依赖主事件的细节在没有发生时填 `na`。已知发生在原卦之前的事实不算预测命中。只有“今晚”等宽泛时段时，未确认观察完整的未发生结果保持待核。若 `mode` 为 `once`，在原时段内确实观察到且有 `occurredAt` 的一次事件可以核对，即使只观察了部分时段。
+
+## 其他可选字段
 
 只有明确同意保存的内容才送入复盘库。问事条件可从 [event](event.md) 核对，`at` 一直指原始起卦北京时间。地点只留代称，不能自动定位或存门牌。只比较本次原判真正说过的部分，主结果与具体推测分开。
 

@@ -17,7 +17,7 @@ from cast import cast, existing
 ROOT = Path(__file__).resolve().parents[1]
 APP_ID = 0x4D4A5232
 SCENES = {"general", "seat", "slot", "transaction", "reply", "application", "work",
-          "lost", "system", "travel", "weather", "recognition", "marriage", "meeting"}
+          "lost", "system", "travel", "weather", "recognition", "marriage", "meeting", "identify", "locate"}
 OUTCOMES = {"met", "missed", "late", "partial", "unknown"}
 ISSUES = {"goal", "timing", "analogy", "condition", "other", "none"}
 
@@ -157,11 +157,15 @@ def facets(first, last, category):
         check = (last or {}).get(key + "Check", "unknown")
         if category not in {"matched", "different"}:
             check = "unknown"
-        elif last["outcome"] == "missed":
+        elif last["outcome"] == "missed" and (key == "timing" or key + "Check" not in last):
             check = "na"
         elif key == "timing" and last["outcome"] == "late":
             check = "different"
         result[key] = check
+    if "features" in first:
+        unknown = ["unknown"] * len(first["features"])
+        result["features"] = (last.get("featureChecks", unknown)
+                              if category in {"matched", "different"} else unknown)
     return result
 
 
@@ -178,14 +182,26 @@ def check_scope(first, last):
             return "unknown"
         if first["path"] != last["path"]:
             return "changed"
-    if last.get("coverage") == "partial":
+    occurred = moment(last["occurredAt"]) if "occurredAt" in last else None
+    seen = moment(last["asOf"]) if "asOf" in last else None
+    stamp = (first.get("cast", {}).get("clock") or {}).get("beijing")
+    anchor = moment(stamp + "+08:00") if stamp else None
+    if occurred and anchor and occurred < anchor:
+        return "different_scope"
+    if seen and anchor and seen < anchor:
+        return "pending"
+    witnessed = (first.get("mode") == "once" and last["outcome"] == "met"
+                 and occurred is not None and seen is not None and occurred <= seen)
+    if last.get("coverage") == "partial" and not witnessed:
         return "pending"
     if "end" not in first:
+        if (re.search(r"[今明后][早晚]|凌晨|清晨|上午|下午|傍晚|晚上|夜间", first.get("window", ""))
+                and last.get("coverage") != "complete"
+                and (last["outcome"] != "met" or first.get("mode") in {"continuous", "final"})):
+            return "pending"
         return None
     end = moment(first["end"])
     start = moment(first["start"]) if "start" in first else None
-    seen = moment(last["asOf"]) if "asOf" in last else None
-    occurred = moment(last["occurredAt"]) if "occurredAt" in last else None
     if seen is None:
         return "unknown"
     if start and seen < start:
@@ -202,7 +218,7 @@ def check_scope(first, last):
 
 def snapshot(data):
     validate(data, "at input target window known scene prediction ruling kind basis monthBranch dayBranch "
-                   "place path start end mode process timing")
+                   "place path start end mode process timing features")
     if (data.get("scene") not in SCENES or data.get("prediction") not in {"yes", "no", "unclear"}
             or data.get("kind") not in {"prospective", "retrospective"}):
         raise ValueError("请指定场景、原判方向和记录类型。")
@@ -230,6 +246,14 @@ def snapshot(data):
     for key in ("process", "timing"):
         if key in data:
             extra[key] = text(data, key)
+    if "features" in data:
+        values = data["features"]
+        if not isinstance(values, list) or not values:
+            raise ValueError("具体推测需逐条列出。")
+        features = [text({"item": item}, "item") for item in values]
+        if len(set(features)) != len(features):
+            raise ValueError("相同推测只记一次。")
+        extra["features"] = features
     return {**extra, "cast": chart, "scene": data["scene"], "kind": data["kind"], "prediction": data["prediction"],
             "target": text(data, "target"), "window": text(data, "window"),
             "known": text(data, "known", True), "ruling": text(data, "ruling"),
@@ -237,7 +261,7 @@ def snapshot(data):
 
 
 def observation(data):
-    validate(data, "outcome actual change issue place path coverage asOf occurredAt processCheck timingCheck")
+    validate(data, "outcome actual change issue place path coverage asOf occurredAt processCheck timingCheck featureChecks")
     if data.get("outcome") not in OUTCOMES or data.get("issue", "none") not in ISSUES:
         raise ValueError("请核对结果和差异类别。")
     extra = scope_fields(data)
@@ -256,6 +280,12 @@ def observation(data):
             if data[key] not in CHECKS:
                 raise ValueError("请分别核对过程和时间。")
             extra[key] = data[key]
+    if "featureChecks" in data:
+        checks = data["featureChecks"]
+        if not isinstance(checks, list) or not checks or any(
+                not isinstance(item, str) or item not in CHECKS for item in checks):
+            raise ValueError("请按原顺序逐项核对细节，未核实填 unknown。")
+        extra["featureChecks"] = checks
     return {**extra, "outcome": data["outcome"], "actual": text(data, "actual"),
             "change": text(data, "change", True), "issue": data.get("issue", "none")}
 
@@ -284,7 +314,10 @@ def stats(rows):
         kind = classify(first, last)
         counts[kind] += 1
         for key, value in facets(first, last, kind).items():
-            details[key][value] += 1
+            if key == "features":
+                details.setdefault(key, Counter()).update(value)
+            else:
+                details[key][value] += 1
         groups.setdefault(first["scene"], Counter())[kind] += 1
         methods.setdefault(first['cast']['method'], Counter())[kind] += 1
         if last:
@@ -386,6 +419,8 @@ def store(action, case_id=None, data=None, consent=False, other=None):
                 raise ValueError("实际发生时间不能晚于观察时点。")
             if any(k + "Check" in record and k not in original for k in ("process", "timing")):
                 raise ValueError("原判未提及该细节，不能事后补判。")
+            if "featureChecks" in record and len(record["featureChecks"]) != len(original.get("features", [])):
+                raise ValueError("逐项核对与原判数量不符，不能事后增删推测。")
             category = classify(original, record)
             db.execute("INSERT INTO feedback(id,created,record) VALUES (?,?,?)",
                        (case_id, recorded, json.dumps(record, ensure_ascii=False)))

@@ -2,5 +2,5 @@ interface:
   display_name: "梅间 · 梅花易数"
   icon_small: "./assets/plum.svg"
   brand_color: "#163D38"
-  short_description: "三数或一字起卦，沿用截图和原盘，结合时地取象，分开核对结果、过程与时间"
-  default_prompt: "用 $meihua-yishu 分析我的梅花易数卦象。结合我所问的情况直断，已有盘沿用原卦，新起用三数或一字。"
+  short_description: "报三数或一字起卦，也可沿用原盘。展示五卦图，结合实情辨物、解卦与复盘"
+  default_prompt: "用 $meihua-yishu 分析我的梅花易数卦象。已有盘沿用原卦，新起用三数或一字。展示本互变错综五卦图，结合我的问题直断。"

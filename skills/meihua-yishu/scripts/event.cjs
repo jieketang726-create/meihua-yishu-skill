@@ -9,8 +9,9 @@ const paths={
 };
 function routeOfRide(q,requested) {
   if (requested) return requested;
+  if (/(?:不算|不等|不会等|不坐|不换|不包括|不含)(?:到|乘)?(?:下|另)一[班趟]|(?:下|另)一[班趟](?:车)?(?:不算|不考虑|除外)/.test(q)) return /第[一1][班趟]|首班/.test(q)?'first':'onboard';
   if (/(?:如果|假如|要是|若).{0,10}(?:第一|这)[班趟].{0,12}(?:下一|另一)[班趟]/.test(q)) return 'next';
-  if (/哪(?:一)?[班趟](?!都)|二选一|还是.{0,9}(?:等|留|换|坐|这班|下一班)|(?:这班|原车|这趟).{0,10}(?:和|或|比).{0,6}下一[班趟]/.test(q)) return 'compare';
+  if (/(?:第[一1][班趟]|首班).{0,8}(?:和|或|比).{0,6}下一[班趟]|哪(?:一)?[班趟](?!都)|二选一|还是.{0,9}(?:等|留|换|坐|这班|下一班)|(?:这班|原车|这趟).{0,10}(?:和|或|比).{0,6}下一[班趟]/.test(q)) return 'compare';
   if (/换.{0,4}(?:也算|都算|也行)|(?:整个|整趟|这趟)(?:回程|行程|路程)|不管哪班|哪班都行/.test(q)) return 'journey';
   if (/(?:只算|只看|就问)?(?:第[一1]班|首班|第一趟)|换.{0,4}不算/.test(q)) return 'first';
   if (/下一[班趟]|另[一1][班趟]|换一[班趟]/.test(q)) return 'next';
@@ -29,8 +30,13 @@ function isPayout(q) {
 function conditionOf(q) {
   const closure=/(?:比赛|赛事|本场|岗位|职位|招聘|名额|通道|资格|航班|活动|项目).{0,12}(?:已(?:经)?|正式|确定|确认|通知|宣布).{0,5}(?:取消|撤销|关闭|作废|停办|撤掉)|(?:取消|撤销|停办)了(?:这场)?(?:比赛|赛事|岗位|活动)/;
   const hypothetical=/如果|假如|万一|假设|要是|倘若|一旦/.test(q);
-  if (!hypothetical && closure.test(q) && !/没有|并未|未曾|是否|会不会|可能|未必|并非|不会|不再|恢复|重开|重启|改期|退款|退费|补偿|其他|另一|下一场|新岗位/.test(q)
-      && /夺冠|获奖|晋级|录用|入职|取胜|拿冠军|能赢|参[加赛]|能报名|能起飞/.test(q)) return 'closed';
+  const closed=q.split(/[,，。；;！!？?]/).some(clause=>{
+    const match=clause.match(closure);
+    return match && !/没有|并未|未曾|是否|会不会|可能|未必|并非|不会|不再|有没|尚未|还没|没被|不确定/.test(clause.slice(0,match.index+match[0].length)) &&
+      !/^(?:了吗|吗|没有)/.test(clause.slice(match.index+match[0].length));
+  });
+  if (!hypothetical && closed && !/恢复|重开|重启|改期|退款|退费|补偿|其他|另一|下一场|新岗位/.test(q)
+      && /夺冠|获奖|晋级|录用|入职|取胜|拿冠军|能赢|应聘|参[加赛]|能报名|能起飞/.test(q)) return 'closed';
   return hypothetical?'hypothesis':'open';
 }
 // The agent may supply a de-identified label for the *target*, never GPS or
@@ -44,7 +50,7 @@ function placeOf(q,topic,scene,place) {
   if (role==='last-seen' && /最后.{0,10}(?:在|见到|看到|看见)|上次在/.test(q)) return {role,source:'mentioned'};
   if (role==='target') {
     // An explicit target shadows the questioner's own location.
-    const destination=q.split(/(?:想问|请问|问的是|问一下|问)(?!题)/).at(-1) || q;
+    const destination=q.replace(/只(?:想问|关心|问|看|想知道)(?=(?:今|明|后|本|下|这))/g,'').split(/(?:想问|请问|问的是|问一下|问)(?!题)/).at(-1) || q;
     const section=destination.split(/[,，;；。]/).filter(Boolean);
     for (let i=section.length-1;i>=0;i--) {
       const clause=section[i].replace(/^(?:我(?:现在|人)?在|现在在|在|请问|我问|这次问)/,'')
@@ -52,7 +58,7 @@ function placeOf(q,topic,scene,place) {
       const hit=clause.match(/^([\p{Script=Han}]{1,7}(?:市|区|县|城|镇|校园|校区|公园|车站|附近|小区|门口|山顶|湖边))(?=的|今天|明天|明日|今日|今晚|后天|会|下雨|有雨|雨|能|天气|$)/u);
       if (hit && !/雨|天气|晴|问|学校的|附近的/.test(hit[1])) return {role,label:hit[1],source:'inferred'};
       const simple=clause.match(/^([\p{Script=Han}]{2,4}?)(?=今天|明天|明日|今日|今晚|后天|明晚|会(?:不会)?(?:下雨|停雨|放晴|转晴)|有雨|天气)/u);
-      const timeOrQuestion=/今天|明天|明日|可能|我|雨|当地|现在|已经|一直|持续|请问|出去|如果|这里|外面|那里|那边|这边|是否|早上|上午|下午|晚上|到底|未来|应该|下周|周末|最近|什么时候|[时分点月日后前半会不有能]|开始|接下来|一阵|还要|至少|一定|大概|大约|估计|再过/;
+      const timeOrQuestion=/今天|明天|明日|可能|我|雨|猜|射覆|当地|现在|已经|一直|持续|请问|出去|如果|这里|外面|那里|那边|这边|是否|早上|上午|下午|晚上|到底|未来|应该|下周|周末|最近|什么时候|[时分点月日后前半会不有能]|开始|接下来|一阵|还要|至少|一定|大概|大约|估计|再过/;
       if (simple && !timeOrQuestion.test(simple[1])) return {role,label:simple[1],source:'inferred'};
       if (/^(?:这里|当地|我这边|学校|校园|家附近)/.test(clause) && i===0) return {role,source:'mentioned'};
     }
@@ -67,7 +73,7 @@ function eventContext(time,q,topic,context,opts) {
   const condition=conditionOf(q);
   const contact=/联系|联络|找我|发消息/.test(q);
   const absence=contact && /(?:不再|再也不|继续不|一直不|停止|不来|不主动|不会再|会不会不).{0,5}(?:联系|联络|找我|发消息)/.test(q);
-  const payout=topic!=='weather'&&isPayout(q);
+  const payout=topic!=='weather' && !['locate','identify'].includes(context?.goal) && isPayout(q);
   const notes=[];
   if (path) notes.push(paths[path]);
   if (condition==='closed') notes.push('原通道已关闭。先核实是否恢复，卦象不能推翻现实决定。');

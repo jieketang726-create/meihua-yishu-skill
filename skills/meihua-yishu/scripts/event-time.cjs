@@ -28,6 +28,10 @@ function amount(s) {
 // Do not turn a timestamp in a completed background clause into a deadline.
 function timingText(question) {
   const pieces=question.split(/[，,。；;！!？?]/).filter(Boolean);
+  // Use the time of the actual question if it supplies its own boundary.
+  const last=pieces.at(-1);
+  if (last && /能|会|收到|赶上|是否|有雨|下雨|几点|什么时候/.test(last) &&
+      /[今明后][日天早晚]|[本下这]周|[本下这]个?月|月底|未来|接下来/.test(last)) return last;
   return pieces.filter((s,i)=>i===pieces.length-1 ||
     !/提交的申请|收到的通知|参加的考试|已经|已[经于在有发交到过收得下进寄通]|(?:收到|获批|通过|递交|申请|参加|寄出|提交|下车|见到|通知|面试完|下完|交完|下雨|转账|买到|发出|结束|下了.{0,4}雨)了|刚刚/.test(s)).join('，');
 }
@@ -50,6 +54,8 @@ function eventTime(question,clock,opts={}) {
   const rolling=q.match(/(未来|接下来|往后)?(半|\d{1,4}|[一二两三四五六七八九]?十[一二三四五六七八九]?|[一二两三四五六七八九])个?(小时|分钟|天)(内|以内)?/);
   const part=q.match(/凌晨|上午|中午|下午|傍晚|白天|晚上|早上|清晨|[今明后][早晚]/)?.[0] ?? null;
   const week=q.match(/(下|本|这)?(?:周|星期)([一二三四五六日天])([以之]?前|内)?/);
+  const span=q.match(/(?:周|星期)[一二三四五六日天](?:到|至|[-~])(?:周|星期)?([一二三四五六日天])/);
+  const monthDay=q.match(/(?:下个?月|本月|这个月|这月)(\d{1,2}|[一二三]?十[一二三四五六七八九]?|[一二两三四五六七八九])[日号]([之以]?前)?/);
   const namedMonth=q.match(/(?:(\d{4})年)?(\d{1,2}|十[一二]?|[一二三四五六七八九])月(?:份|底|末|内)/);
   const month=q.match(/下(?:个)?月(?:底|末)?|本月|这个月|这月|月底|月末/);
   const date=q.match(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号]([之以]?前)?/);
@@ -78,6 +84,12 @@ function eventTime(question,clock,opts={}) {
   } else if (kind==='weekday') {
     start=monday+('一二三四五六日'.indexOf(week[2].replace('天','日'))+(week[1]==='下'?7:0))*DAY;
     end=start+DAY;
+    if (span) {
+      const days='一二三四五六日';
+      const diff=days.indexOf(span[1].replace('天','日'))-days.indexOf(week[2].replace('天','日'));
+      if (diff<0 || hour) return {...result,note:'请核对跨周或分时的起止范围。'};
+      end+=diff*DAY;
+    }
     if ((/前$/.test(week[3]||'') && !hour) || (!week[1] && start<today)) {
       return {...result,date:fmt(start).slice(0,10),note:'核对所指周次及截止是否包含当天。'};
     }
@@ -87,6 +99,14 @@ function eventTime(question,clock,opts={}) {
     if (namedMonth && (target<0 || target>11)) return {...result,note:'请核对所问月份。'};
     start=Date.UTC(year,target,1);
     end=Date.UTC(year,target+1,1);
+    if (monthDay) {
+      const d=amount(monthDay[1]);
+      if (d<1 || start+(d-1)*DAY>=end) return {...result,note:'请核对所问日期。'};
+      start+=(d-1)*DAY;
+      end=start+DAY;
+      result.kind='date';
+      if (monthDay[2]&&!hour) return {...result,date:fmt(start).slice(0,10),note:'请核对截止是否包含当天。'};
+    }
     if (start>local && /底|末/.test(q) && /前|截止/.test(q)) start=local;
   } else if (kind==='week') {
     start=monday+(/下周|下星期/.test(q)?7*DAY:0);
@@ -95,10 +115,11 @@ function eventTime(question,clock,opts={}) {
     start=today+'今明后'.indexOf(day[0][0])*DAY;
     end=start+DAY;
   }
-  if (hour && ['day','date','weekday','hour','daypart'].includes(kind)) {
+  if (hour && ['day','date','weekday','hour','daypart'].includes(result.kind)) {
     let hh=amount(hour[1]);
     if (hh>23) return {...result,note:'请核对截止时刻。'};
     if (hh===12 && /凌晨/.test(part||'')) hh=0;
+    if (hh===12 && /晚上|今晚|明晚|后晚/.test(part||'')) hh=24;
     if (hh<12 && /下午|傍晚|晚上|今晚|明晚|后晚/.test(part||'')) hh+=12;
     end=start+(hh*60+(hour[0].includes('点半')?30:Number(hour[2]||hour[3]||0)))*MIN;
     start=start>local?start:local;
