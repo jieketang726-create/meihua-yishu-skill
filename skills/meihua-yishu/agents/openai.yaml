@@ -2,5 +2,5 @@ interface:
   display_name: "梅间 · 梅花易数"
   icon_small: "./assets/plum.svg"
   brand_color: "#163D38"
-  short_description: "三数或一字起卦，五卦同图。以李峰注解本为主，结合事发时地、现场和进度分项详解。"
-  default_prompt: "用 $meihua-yishu 解读我的卦，先回答问题并展示五卦图，再结合事发时间、地点和已知条件详解取象、动变与最难确定的一点。"
+  short_description: "三数或一字起卦，五卦同图。默认详解所问时空、逐卦变化、知识库依据与取舍。"
+  default_prompt: "用 $meihua-yishu 解卦，先答所问并展示五卦图，再结合时空与已知事实，逐项说明本互变、知识库依据、相反解释和最终取舍。"

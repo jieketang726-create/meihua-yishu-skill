@@ -35,7 +35,16 @@ function assertSide(value,side,label) {
   if (value===undefined) return;
   if (![side,side==='upper'?'上':'下'].includes(norm(value))) throw new Error(`${label}位置和动爻不符，请核对原图。`);
 }
-function existing(raw) {
+function clockOnlyNote(chart,clock) {
+  if (chart.method!=='existing' || chart.clock || typeof clock!=='string' ||
+      !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(clock) ||
+      (chart.clockOnly!==undefined && clock!==chart.clockOnly)) {
+    throw Error('仅在原盘只知北京时间时使用 --clock-only HH:mm，不与完整日期合用。');
+  }
+  const {branch,hourBranch}=E.hourInfo(Number(clock.slice(0,2)));
+  return '原盘只知北京时间 '+clock+'，属'+branch+'时（'+hourBranch+'）。日期未给，保留原爻，不据钟点推季节。';
+}
+function existing(raw,clockOnly) {
   if (!raw || typeof raw!=='object' || Array.isArray(raw)) throw new Error('只接受一份原盘字段对象。');
   for (const [k,v] of Object.entries(raw)) {
     if (!fields.includes(k)) throw new Error('原盘含未识别字段；只传卦象和原时刻，不传报数、问题或图片路径。');
@@ -82,13 +91,15 @@ function existing(raw) {
     } else throw new Error(`${label}与本卦结构不符，请检查列名与爻画，确认后再解。`);
   }
   const clock=raw.at===undefined?null:E.clockAt(raw.at);
+  const clockText=clockOnly!==undefined?clockOnlyNote({method:'existing',clock},clockOnly):
+    clock?`原盘北京时间 ${clock.beijing.replace('T',' ')}，仅作时令参考。`:'原时刻未提供，不用当前时间补盘。';
   const inferred=raw.moving===undefined;
   const input={source,base:base.name,moving:c.movingName,changed:c.changed.name,mutual:c.mutual.name};
-  return {...c,method:'existing',version:'meijian-existing-v1',clock,input,
+  return {...c,method:'existing',version:'meijian-existing-v1',clock,...(clockOnly===undefined?{}:{clockOnly}),input,
     verification:{source,inferredMoving:inferred,observed:Object.keys(raw).sort(),
       derived:['mutual','changed','opposite','reversed'].filter(k=>raw[k]===undefined)},
     steps:[`${source==='screenshot'?'截图':'文字'}原盘 · 只解卦，不重起、不加时。`,
       `${base.name} ${c.movingName}动 → ${c.changed.name}。${inferred?'动爻由本变唯一差异反推。':''}`,
-      clock?`原盘北京时间 ${clock.beijing.replace('T',' ')}，仅作时令参考。`:'原时刻未提供，不用当前时间补盘。']};
+      clockText]};
 }
-module.exports={existing,fields,resolveHex};
+module.exports={existing,fields,resolveHex,clockOnlyNote};

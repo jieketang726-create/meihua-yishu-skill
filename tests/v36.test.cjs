@@ -167,7 +167,7 @@ test('简读详读共用现实条件。显式选项保留负温度，错误值�
   const base=['existing','离为火','九四','--question',original];
   const details=[...base,'--temperature','-6.5','--activity','ordinary','--setting','outdoor','--event-season','冬'];
   const a=json(...details,'--brief'),b=json(...details,'--compact');
-  assert.equal(a.skillVersion,'3.6.0');
+  assert.equal(a.skillVersion,'3.6.1');
   assert.deepEqual(ctx(a.reading),ctx(b.reading));
   assert.equal(ctx(a.reading).environment.temperatureC,-6.5);
   assert.equal(a.reading.analysis.clarifier,null);

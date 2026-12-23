@@ -10,6 +10,7 @@ const atlas=require('./atlas.cjs');
 const brief=require('./brief.cjs');
 const casebook=require('./casebook.cjs');
 const {describe:describeReading}=require('./interpretation.cjs');
+const {render:explain}=require('./explanation.cjs');
 const {learn,learnText}=require('./learning.cjs');
 const {lineName} = E;
 const {scenes,windows,goals}=require('./context.cjs');
@@ -40,6 +41,7 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
 
 排卦可加 --topic general|weather|planning|transaction|recognition|travel|meeting|lost|marriage|sensitive
 --at 2026-06-01T15:00 指原始北京时间；新卦用时辰，原盘只作时令参考。
+--clock-only 09:20 只在原盘缺日期时标注核实的北京钟点，不重新排卦。
 --asked-at 2026-06-01T18:30+08:00 原问时刻；--event-offset +08:00 事件当地固定时差。
 --event-start 与 --event-end 使用带时差的时间，含开始不含结束。可只指定结束。
 --setting indoor|heated|outdoor|transition|unknown 相遇环境。--activity active|ordinary|unknown 指对方活动。
@@ -74,7 +76,7 @@ function calculate(command, args, at, opts={}, input) {
       const obj=record?.observed && Object.keys(record).every(k=>['observed','movingName','note'].includes(k)) ? record.observed : record;
       if (!obj || typeof obj!=='object' || Array.isArray(obj)) throw new Error('原盘须为一份字段对象。');
       if (obj.at!==undefined && at!==undefined) throw new Error('请只给一次原时间。');
-      const result=existing(at===undefined?obj:{...obj,at});
+      const result=existing(at===undefined?obj:{...obj,at},opts['clock-only']);
       if (record.movingName!==undefined && record.movingName!==result.movingName) throw new Error('识图结果的爻名与原盘不符。');
       return result;
     }
@@ -84,8 +86,9 @@ function calculate(command, args, at, opts={}, input) {
       raw[k]=args[i];
     }
     if (at!==undefined) raw.at=at;
-    return existing(raw);
+    return existing(raw,opts['clock-only']);
   }
+  if (opts['clock-only']!==undefined) throw Error('--clock-only 仅适用于已成卦。');
   if (keys.length || opts.stdin) throw new Error('原盘字段仅供 existing，不能与三数或单字混用。');
   if (command === 'numbers') {
     const input = args.join(' ').normalize('NFKC').trim().split(/[\s,、]+/u);
@@ -152,15 +155,18 @@ function describe(detail,details) {
   return out;
 }
 function textChart({chart:c,reading:r,visual:v,table,notes},details) {
-  const out = [...c.steps,'',v.caption,v.text,'',...notes,...(details?['',table]:[]),'',r.label,r.guidance];
-  if (r.event) {
+  const out = [...c.steps,'',v.caption,v.text,'',...notes,...(details?['',table]:[]),'',r.label];
+  if (!r.weather||!r.explanation||details) out.push(r.guidance);
+  if (r.explanation) out.push(...explain(r.explanation,c.steps));
+  if (r.event && !r.explanation) {
     const {time,place,notes:checks}=r.event;
     if (time.end) out.push('所问时段  '+(time.start||'未指定起点')+' 至 '+time.end+'（不含终点）');
     if (time.note) out.push([time.at||time.date,time.part,time.note].filter(Boolean).join(' '));
     if (place?.label) out.push('核对区域  '+place.label);
     out.push(...checks);
   }
-  if (r.imagery && r.scope!=='imagery') out.push(r.imagery.view,r.imagery.focus);
+  if (r.explanation && r.event) out.push(...r.event.notes);
+  if (r.imagery && r.scope!=='imagery' && (!r.weather||details)) out.push(r.imagery.view,r.imagery.focus);
   if (r.domain) out.push(...r.domain.summary);
   if (r.ruling) out.push(...r.ruling.summary,...r.ruling.cautions);
   if (r.classic) {
@@ -173,15 +179,15 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
     const rel={比和:'与原体比和',生体:'生原体',克体:'克原体',体克:'受原体所克',体生:'由原体所生'};
     out.push(`${phases[item.role]}${positions[item.position]} ${item.trigram}${item.element} · ${rel[item.relationToOriginalBody]}`);
   }
-  for (const item of r.images) out.push(`${phases[item.role]}${positions[item.position]} ${item.trigram} · ${item.image}`);
-  out.push(...r.analysis.signals);
+  if (!r.explanation||details) for (const item of r.images) out.push(`${phases[item.role]}${positions[item.position]} ${item.trigram} · ${item.image}`);
+  if (!r.explanation || !r.weather || details) out.push(...r.analysis.signals);
   if (r.context) out.push(r.context.focus,r.context.changes);
   if (r.detail) out.push(...r.detail.summary,...describe(r.detail,details));
   if (r.weatherSeason) out.push(monthText(r.weatherSeason));
   if (r.study) {
     const {notes,mutual,images,checks,examples,application:a}=r.study;
-    out.push(...describeReading(r.study.interpretation,images,details));
-    if (a) {
+    if (!r.explanation || details || (!r.weather && r.scope!=='imagery')) out.push(...describeReading(r.study.interpretation,images,details));
+    if (a && (!r.weather||details||!r.explanation)) {
       out.push('本盘与专题 · '+a.title+' · '+a.id,a.anchor,'书中方法的应用',a.principle,a.contrast);
       if (a.check) out.push(a.check.title+' · '+a.check.contrast);
       if (details) out.push('专题所据  '+[...new Set([...a.basis,...(a.check?.basis||[])])].join(' '));
@@ -191,7 +197,7 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
       const label=part=>(part.side==='upper'?'上互':'下互')+part.trigram+part.element;
       out.push('体互为'+label(mutual.body)+'，用互为'+label(mutual.use)+'，都看对原体'+mutual.reference+mutual.element+'的作用。');
     }
-    for (const item of checks) out.push(phases[item.role]+' '+item.pair+' · '+item.note);
+    if (!r.explanation||details) for (const item of checks) out.push(phases[item.role]+' '+item.pair+' · '+item.note);
     if (details) {
       for (const x of images) {
         out.push(x.id+' '+x.roles.join('、')+' '+x.trigram+' · '+x.column+' · '+x.cue+'（'+x.source+'）'+(x.supplement||''));
@@ -224,7 +230,7 @@ function cli(argv,input) {
     options: { svg:{type:'boolean'}, diagram:{type:'boolean'}, json:{type:'boolean'}, details:{type:'boolean'}, question:{type:'string'},
       ...Object.fromEntries(fields.map(k=>[k,{type:'string'}])),stdin:{type:'boolean'},
       domain:{type:'string'},'day-branch':{type:'string'},
-      'asked-at':{type:'string'},'event-offset':{type:'string'},'event-start':{type:'string'},'event-end':{type:'string'},
+      'clock-only':{type:'string'},'asked-at':{type:'string'},'event-offset':{type:'string'},'event-start':{type:'string'},'event-end':{type:'string'},
       setting:{type:'string'},activity:{type:'string'},temperature:{type:'string'},'event-season':{type:'string'},hemisphere:{type:'string'},
       place:{type:'string'},path:{type:'string'},weather:{type:'string'},'rain-state':{type:'string'},
       brief:{type:'boolean'},compact:{type:'boolean'},version:{type:'boolean'},'month-branch':{type:'string'},season:{type:'string'},

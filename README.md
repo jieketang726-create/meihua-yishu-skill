@@ -1,16 +1,26 @@
 <p align="center">
   <img width="88" height="88" src="skills/meihua-yishu/assets/plum.svg" alt="梅间">
 </p>
-<h1 align="center">梅间 · 梅花易数 Skill 3.6.0</h1>
+<h1 align="center">梅间 · 梅花易数 Skill 3.6.1</h1>
 <p align="center">三数或一字起卦　·　五卦同图　·　李峰本解读　·　案例复盘</p>
 <p align="center">
-  <a href="#安装到-codex">安装 3.6.0</a>　·　
+  <a href="#安装到-codex">安装 3.6.1</a>　·　
   <a href="skills/meihua-yishu/SKILL.md">使用说明</a>　·　
   <a href="skills/meihua-yishu/references/data/charts.csv">384 盘对照表</a>　·　
   <a href="LICENSE">MITNC-1.0</a>
 </p>
 
 **已经起好卦，直接把截图和问题发给助手。** 梅间先核对图上的本卦、动爻和变卦，不用画面里的报数重新起卦。没有截图也可以打字，例如“巽为风九三动，变风水涣，只看一志愿拟录取”。还没起卦？仍然只需报三个正整数或一个汉字。
+
+## 3.6.1 默认展示判断依据
+
+> $meihua-yishu 水地比六二动。公园里现在只是天阴，接下来两小时会下雨吗？雨会很大吗？只押一个结果。
+
+先回答所问，展示五卦图，再解释事发时地、书中取象、动爻改变的条件、相反线索和取舍。雨势和持续时间分别说明。补充事实或追问时，沿原卦交代哪一项需要改判。见[天时、人物与乘车示例](skills/meihua-yishu/references/interpretation.md)。
+
+“直断”跳过补问。“只押一个”仍说明依据。只有明确要求“只要结论”“不用解释”时才省去解读。命令行 `--brief` 和 `--compact` 控制助手收到的资料量。用户看到的解读形式以本轮原话为准。
+
+缺少日期的截图可用 `--clock-only 09:20` 标注已核实的原盘北京时间。保留原爻，不借今天的日期推断月令。结构化输出中的 `reading.explanation` 供助手核对依据与适用条件，最终表述由助手完成。
 
 ## 3.6.0 把卦放回现场
 
@@ -24,9 +34,9 @@
 - 已知事实用来排除冲突，常识帮助比较，其余由助手结合卦象推理。补充情况只修正受影响的部分。程序不自动定位或联网取天气。
 - 三数和一字加时、五卦、体用和原盘复核沿用原算法。原先的复盘记录可继续使用。
 
-## 首次解卦默认给出详解
+## 用人物与衣色测试详解
 
-首次解卦先回答问题，展示五卦图，再分段讲清主象、两互与动爻如何改变判断。多项问题分开解释。说“直断”会跳过补问，说“只要结论”会收到一句短答。已有卦想多看一层，直接问“沿原卦展开讲，哪一点最难定”。
+同一张卦可以问好几项。人物、衣色和款式都要讲清各自的根据。追问可直接说“沿原卦说明哪一点最难定”。
 
 > $meihua-yishu 离为火九四动。做一次射覆，猜人物与上衣颜色。为什么这样选？哪一项最难确定？
 
@@ -114,16 +124,16 @@ node scripts/meihua.cjs case LF-C03
 - [七组实用专题](skills/meihua-yishu/references/domains.md)：升学、考公、求职、感情、比赛、择校、择业。例如区分初试过线、进入复试、一志愿拟录取和调剂，不把“一志愿”当成“第一轮”。
 - [自愿复盘](skills/meihua-yishu/references/review.md)：继续使用 2.0 原有数据库，支持原盘输入与两条原判的只读比较。不会自动保存截图、卦记或私人反馈。
 
-[3.5.1 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.5.1)　·　[3.4 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.4.0)　·　[3.2 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.2.0)　·　[3.0 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.0.0)　·　[第二版发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v2.0.0)　·　[第一版存档](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v1.0.0)　·　[取象和断语示例](skills/meihua-yishu/references/judgment.md)
+[3.6.1 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.6.1)　·　[3.5.1 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.5.1)　·　[3.4 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.4.0)　·　[3.2 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.2.0)　·　[3.0 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.0.0)　·　[第二版发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v2.0.0)　·　[第一版存档](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v1.0.0)　·　[取象和断语示例](skills/meihua-yishu/references/judgment.md)
 
 ## 安装到 Codex
 
-本版可直接使用整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `3.6.0`。
+下载 [3.6.1 安装包](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v3.6.1/meihua-yishu.zip)和 [SHA-256 校验文件](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v3.6.1/SHA256SUMS)。也可直接使用整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `3.6.1`。
 
-如果需要从 GitHub 安装已发布的 3.5.1，可在 Codex 中发送以下指令。
+从 GitHub 安装 3.6.1 时，可在 Codex 中发送以下指令。
 
 ```text
-请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v3.5.1/skills/meihua-yishu
+请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v3.6.1/skills/meihua-yishu
 ```
 
 ## 对话示例
@@ -221,7 +231,7 @@ python -B -X utf8 tools/pack.py
 
 持有对应版本原压缩包的维护者可在本地运行 `python -B -X utf8 tools/check_study.py <原压缩包路径>`，按原始记录核对版本和定位。加 `--report 新核对表.md` 可生成按页查阅的本地报告，不含原文。该工具只读取指定的两份 JSONL，日常运行和打包均不需要原资料。
 
-技能版本为 `3.6.0`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
+技能版本为 `3.6.1`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
 
 测试验证计算一致性和资料选择，未验证现实预测准确率。涉及医疗、法律、投资和人身安全，请依据可靠的现实信息和专业意见。提交校勘建议时请附书名、版本、页码和分歧，勿上传整本出版物或含个人信息的卦记。
 

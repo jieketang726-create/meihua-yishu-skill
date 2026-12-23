@@ -3,6 +3,7 @@ const engine = require('./engine.cjs');
 const study=require('./study.cjs');
 const {select}=require('./lessons.cjs');
 const {eventTime}=require('./event-time.cjs');
+const {build:explain,presentation}=require('./explanation.cjs');
 const {situation,clarify}=require('./situation.cjs');
 const {eventContext,isPayout,ambiguousAward,documentTarget,shipment}=require('./event.cjs');
 const {structural,lostItem,appearance,imagery,structureAnalysis}=require('./imagery.cjs');
@@ -103,7 +104,7 @@ function route(question = '', override) {
   const driving=/(?:开车|开高速|驾驶|开回|继续开|驾车|骑(?:自行|电动|摩托)?车|开过|开进)/.test(safetyText) &&
     /酒|微醺|醉|困得|打盹|睁不开眼|疲劳|打瞌睡|通宵|没睡|积水|洪水|山洪|漫水/.test(safetyText.replace(/酒店|酒楼|酒吧门口/g,''));
   const risk = driving || /药(?:物)?(?:先|自己|给|暂时)?(?:停|断|减|加量|换)|自行(?:停|减|加|换)(?:服|量|药)|涉水|强行过河|冒险过桥|疲劳驾驶|(?:很困|犯困|想睡|打瞌睡|喝了酒|喝酒|醉了).{0,16}(?:开车|开高速|驾驶)|酒驾|安全到家|股票|基金|期货|证券|投资|理财|贷款|收益|赌博|彩票|诊断|治疗|手术|诉讼|判刑|停药|用药|吃药|加药|剂量|病情|术后|术前|康复|伤口|药物|看病|身体不适|怀孕|生病|就诊|疾病|癌症|就医|诊疗|官司|自杀|轻生|借贷|借钱|虚拟币|比特币|炒股|获利|生死|人身安全|危险|急救|急诊|胸痛|自残|跳楼|自伤|自盡|自尽|是否安全|安全吗|能否安全|开刀|药量|借款|诊治|重病|意外事故/.test(safetyText);
-  const weather = /见到太阳|见太阳|出太阳|见到阳光|天放晴|雨.{0,12}(?:停|止)|(?:已经|连|已)?下了?.{1,4}天的?雨|(?:下|降|落|停|止|有|无|没|大|小|暴|阵|雷|风|连|久)雨|雨(?:大|小|快结束|是不是|刚停|还要|还会|一直|已经|会|能|要|停|下|势|量|天|水|雪|吗|不)|下雪|降雪|雨夹雪|有雪|无雪|飘雪|降水|晴(?:天|朗|雨|好|吗|么|了|？|\?|$)|(?:放|转|天|会|能|是|久)晴|阴天|天[气时]|刮风|起风|风力|雷电|打雷|起雾|散雾|多云|阴晴/.test(q);
+  const weather = /见到太阳|见太阳|出太阳|见到阳光|天放晴|雨.{0,12}(?:停|止)|(?:已经|连|已)?下了?.{1,4}天的?雨|(?:下|降|落|停|止|有|无|没|大|小|暴|阵|雷|风|连|久)雨|雨(?:大|小|快结束|是不是|刚停|还要|还会|一直|已经|会|能|要|停|下|势|量|天|水|雪|吗|不)|下着雨|落着雨|下没下雨|下过(?:了)?(?:一场|一阵|一点)?雨|这场雨|下雪|降雪|雨夹雪|有雪|无雪|飘雪|降水|晴(?:天|朗|雨|好|吗|么|了|？|\?|$)|(?:放|转|天|会|能|是|久)晴|阴天|天[气时]|刮风|起风|风力|雷电|打雷|起雾|散雾|多云|阴晴/.test(q);
   const event = /影响|耽误|延误|取消|延期|停办|成交|抢到|买到|能否出[行门]|能不能出[行门]|适合|适不适合|要不要|该不该|比赛.*(?:举行|进行)|航班.*(?:起飞|延误)|赶上|赚钱|卖出|摆摊|出摊|出发|顺利到达|照常举行|帶傘|带伞/.test(q);
   const transaction = /购买|买到|买下|买上|锁单|[抢买]得[到上]|抢[上下]|买卖|购物|抢到|抢购|下单|订购|交易|成交|卖出|抢票|拍下|买不买得到|买票|订票|选座|(?:买|订到|订上).{0,6}(?:票|座)|预订/.test(q);
   const plan = /开幕前|装好|安装完|求谋|谋划|筹划|计划|规划|申请|审批|批复|批得?下|项目.{0,12}(?:完成|推进|落地|交付|通过|上线)/.test(q);
@@ -167,6 +168,7 @@ function evidence(chart, question = '', override, intent, options={}) {
   const related=weather || restricted ? [] : relations(chart);
   if (!weather && !restricted && (options.weather!==undefined || options.rainState!==undefined)) throw new Error('请在天时问题中使用天气参数。');
   const raw=normalized(question);
+  const response=presentation(raw);
   const time=eventTime(appearance(focused)?raw:focused,chart.clock,options);
   const context=contextFor(chart,method,focused,intent,related,{...options,hasPeriod:!['unspecified','soon','point'].includes(time.kind)});
   const byShape=structural(context?.goal);
@@ -212,7 +214,9 @@ function evidence(chart, question = '', override, intent, options={}) {
   const detail=context && !byShape ? dynamics(chart,context,options,sceneData,new Set(references.map(e=>e.id))) : null;
   if (detail && !detail.guide) missing.push('scenes');
   const season=weather ? calendar(chart.clock,options) : null;
-  const sky=weather?weatherReading(focused,images,options):null;
+  // focusOf strips final punctuation for routing. Preserve an interrogative
+  // ending here so a tentative question cannot become a weather observation.
+  const sky=weather?weatherReading(focused+(/\?\s*$/.test(raw)?'?':''),images,options):null;
   const analysis=byShape?structureAnalysis(view,event.place):analyze(chart,topic,related,sky,focused);
   const document=topic==='planning' && !options.domain ? documentTarget(focused) : null;
   const indirect=document || event?.payout || (method.weatherContext && topic==='general' && /影响|耽误|照常/.test(focused));
@@ -255,7 +259,7 @@ function evidence(chart, question = '', override, intent, options={}) {
   } else if (context && !byShape && (context.goal!=='result' || context.window!=='unspecified' ||
         (context.scene!=='general' && topic==='general'))) analysis.clarifier=null;
   if (sky) {
-    if ((options.window && options.window!=='unspecified') || time.kind!=='unspecified' ||
+    if (sky.present || sky.checkNow || sky.hasLater || sky.blind || (options.window && options.window!=='unspecified') || time.kind!=='unspecified' ||
         ['ongoing','prolonged','conditional'].includes(sky.state) && ['stop','duration','amount'].includes(sky.target)) analysis.clarifier=null;
     if (sky.clarifier) analysis.clarifier=sky.clarifier;
   }
@@ -281,14 +285,16 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (scopeQuestion) analysis.clarifier=scopeQuestion;
   const rounds=options.rounds??0;
   if (![0,1,2].includes(rounds)) throw new Error('补问轮数应为 0、1 或 2。');
-  if (options.direct || rounds===2 || (domain && event?.condition!=='closed' && !['overview','compare'].includes(domain.stage))) analysis.clarifier=null;
-  analysis.questionsLeft=options.direct || restricted ? 0 :
+  const noPrompts=options.direct||response.mode==='conclusion-only';
+  if (noPrompts || rounds===2 || (domain && event?.condition!=='closed' && !['overview','compare'].includes(domain.stage))) analysis.clarifier=null;
+  analysis.questionsLeft=noPrompts || restricted ? 0 :
     context?.goal==='identify' ? Number(!!analysis.clarifier) : 2-rounds;
   if (study?.missing.length) missing.push(...study.missing);
-  return { version,...method,study,imagery:view,context,domain,classic,ruling,event,weather:sky,
+  const reading={ version,...method,study,imagery:view,context,domain,classic,ruling,event,weather:sky,
     scope:restricted?'structure':byShape?'imagery':method.topic==='general'?'general-analogy':'topic-analogy',
     sourceStatus:missing.length?'partial':'available', missing,
     guidance:byShape?view.focus:spec.subject+(method.weatherContext?' 天气是事件背景。':''),
     relations:related, images, references, analysis,detail,weatherSeason:season };
+  return {response,explanation:explain(chart,reading,options),...reading};
 }
 module.exports = { sources, active, lookup, cite, route, relations, evidence };

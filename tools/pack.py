@@ -21,7 +21,7 @@ FILES = (
     "scripts/season.cjs", "scripts/dynamics.cjs", "scripts/review.py",
     "scripts/existing.cjs", "scripts/screenshot.py", "scripts/domains.cjs", "scripts/strength.cjs",
     "scripts/ruling.cjs", "scripts/classic.cjs",
-    "scripts/event-time.cjs", "scripts/situation.cjs", "scripts/event.cjs", "scripts/weather.cjs", "references/event.md",
+    "scripts/event-time.cjs", "scripts/situation.cjs", "scripts/explanation.cjs", "scripts/event.cjs", "scripts/weather.cjs", "references/event.md",
     "references/existing.md", "references/domains.md", "references/strength.md", "references/classic.md",
     "references/data/domains.json", "references/data/zhouyi.json",
     "references/judgment.md", "references/review.md", "references/data/scenes.json",

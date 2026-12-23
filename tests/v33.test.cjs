@@ -22,7 +22,7 @@ const cited=question=>ids(ask(question).study.notes);
 
 test('九份文本按来源统计，页码和记录有别，新旧摘要分层',()=>{
   const info=S.stats();
-  assert.equal(E.SKILL_VERSION,'3.6.0');
+  assert.equal(E.SKILL_VERSION,'3.6.1');
   assert.equal(info.records,1814);
   assert.equal(info.locations,468);
   assert.equal(info.books.find(b=>b.id==='LF').locations,286);

@@ -55,14 +55,15 @@ function eventTime(question,clock,opts={}) {
   const part=q.match(/凌晨|上午|中午|下午|傍晚|白天|晚上|早上|清晨|正午|夜里|[今明后][早晚]/)?.[0] ?? null;
   // A point of observation is different from a deadline. Keep vague times vague.
   if (rolling && !rolling[4] && /^(?:之|以)?后(?!的?几)/.test(q.slice(rolling.index+rolling[0].length))) {
+    const relative=rolling[0]+q.slice(rolling.index+rolling[0].length).match(/^(?:之|以)?后/)[0];
     const before=q.slice(0,rolling.index);
     if (/(?:开售|开车|发车|出发|开始|结束|到达|抵达|下班|上车|下车|到站|见面|进门|登机|入场|付款|发货|提交|比赛|开会|散场)(?:之?后|以后|起)?[,，]?$/.test(before) ||
         /明[日天早晚]|后[日天早晚]|下(?:个?月|周)|(?:点|时)钟?$/.test(before)) {
-      return {...base,kind:'point',at:null,note:'所指时刻还取决于另一时间，不能直接从原问起算。'};
+      return {...base,kind:'point',at:null,relative,note:relative+'的起算点还取决于另一时间，不能直接从原问起算。'};
     }
     const n=amount(rolling[2]);
     const at=local!==null && n>0 ? fmt(local+n*({分钟:MIN,小时:60*MIN,天:DAY})[rolling[3]]) : null;
-    return {...base,kind:'point',at,note:at?'按原问推算所指时刻，不设截止时间。':'缺有效原问时刻或时长，保留相对说法。'};
+    return {...base,kind:'point',at,relative,note:at?'按原问推算所指时刻，不设截止时间。':relative+'为相对时刻，缺有效原问时刻或时长，不推算钟点。'};
   }
   const week=q.match(/(下|本|这)?(?:周|星期)([一二三四五六日天])([以之]?前|内)?/);
   const span=q.match(/(?:周|星期)[一二三四五六日天](?:到|至|[-~])(?:周|星期)?([一二三四五六日天])/);
@@ -84,7 +85,17 @@ function eventTime(question,clock,opts={}) {
     return base;
   }
   const result={...base,kind,part};
-  if (local===null) return {...result,note:'缺原问时刻，保留相对时间，不取当前时间。'};
+  if (local===null) {
+    // Retain only recognized time phrases. Never echo the original question or
+    // turn a clock without a date into a dated timestamp.
+    const relative=kind==='rolling'?rolling[0]:kind==='date'?date[0]:
+      kind==='weekday'?(span||week)[0]:kind==='day'?day[0]:kind==='month'?(monthDay||namedMonth||month)[0]:
+      kind==='week'?q.match(/本周|这周|下周|这星期|本星期|下星期/)[0]:'';
+    const cutoff=hour && ['day','date','weekday','hour','daypart'].includes(kind)?
+      hour[0].slice(hour[0].indexOf(hour[1])):'';
+    const label=(relative+(part&&!relative.includes(part)?part:'')+cutoff);
+    return {...result,relative:label,note:(label?'所问为“'+label+'”。':'')+'缺原问时刻，保留相对时间，不取当前时间。'};
+  }
   const now=new Date(local), y=now.getUTCFullYear(), m=now.getUTCMonth();
   const relativeYear=y+(/明年/.test(q)?1:/后年/.test(q)?2:0);
   const today=Math.floor(local/DAY)*DAY, monday=today-((now.getUTCDay()+6)%7)*DAY;

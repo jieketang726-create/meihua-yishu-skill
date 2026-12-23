@@ -16,7 +16,7 @@ for(let a=1;a<=8;a++)for(let b=1;b<=8;b++)for(let n=1;n<=6;n++) all.push(E.struc
 const guide=(q,c)=>read(q,c).study.interpretation;
 
 test('3.5 为解读扩展，原计算版本仍在，分类、卦应、篇章和字诀分别计数',()=>{
-  assert.equal(cli(['--version']),'3.6.0');
+  assert.equal(cli(['--version']),'3.6.1');
   assert.equal(E.VERSION,'meijian-sancai-hour-v1');
   const {atlas,casebook}=json('study');
   assert.deepEqual(atlas,{primary:'LF',trigrams:8,categories:216,responses:196,

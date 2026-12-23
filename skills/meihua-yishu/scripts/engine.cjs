@@ -1,6 +1,6 @@
 // 梅间的独立排卦实现。爻数组自下而上，卦序按文王六十四卦。
 'use strict';
-const SKILL_VERSION = '3.6.0';
+const SKILL_VERSION = '3.6.1';
 const VERSION = 'meijian-sancai-hour-v1';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -65,6 +65,11 @@ function structure(upper, lower, movingLine) {
 }
 
 const branches = '子丑寅卯辰巳午未申酉戌亥';
+function hourInfo(hour) {
+  if (!Number.isInteger(hour) || hour<0 || hour>23) throw new Error('请核对北京时间的小时。');
+  const hourBranch = Math.floor((hour+1)/2)%12+1;
+  return { hourBranch, branch:branches[hourBranch-1] };
+}
 function clockAt(at = new Date()) {
   let beijing;
   if (at instanceof Date && Number.isFinite(at.getTime())) {
@@ -74,9 +79,7 @@ function clockAt(at = new Date()) {
     if (Number.isFinite(parsed.getTime()) && clockAt(parsed).beijing===at) beijing=at;
   }
   if (!beijing) throw new Error('请使用有效的起卦时间，北京时间 YYYY-MM-DDTHH:mm。');
-  const hour = Number(beijing.slice(11,13));
-  const hourBranch = Math.floor((hour+1)/2)%12+1;
-  return { beijing, utcOffset:'+08:00', hourBranch, branch:branches[hourBranch-1] };
+  return { beijing, utcOffset:'+08:00', ...hourInfo(Number(beijing.slice(11,13))) };
 }
 function cast(a, b, subtotal, input, method, firstStep, at) {
   const clock = clockAt(at);
@@ -121,4 +124,4 @@ function byCharacter(glyph, at) {
   return { ...cast(first,second,total,glyph,'character',
     `“${glyph}”${note}，${a} ${first} 画，${b} ${second} 画，共 ${total} 画。`, at), character:spec };
 }
-module.exports = { VERSION, SKILL_VERSION, lineName, trigrams, hexagrams, hexagram, structure, clockAt, byNumbers, byCharacter, glyphInfo, remainder, relation };
+module.exports = { VERSION, SKILL_VERSION, lineName, trigrams, hexagrams, hexagram, structure, clockAt, hourInfo, byNumbers, byCharacter, glyphInfo, remainder, relation };

@@ -52,7 +52,7 @@ function calendar(clock,opts={}) {
   const note={
     estimated:'按原时刻太阳黄经近似推算节月。仅作参照，严谨复核请用历书。',
     boundary:'接近交节，暂不定月令旺衰。',
-    unavailable:'缺原时刻或超出推算年份，暂不定月令。',
+    unavailable:'缺完整起卦日期时间或超出推算年份，暂不定月令。',
     supplied:'采用已核定的月支，不再按日期推月。',
     omitted:'本次略去月令。',
     'season-only':'只据所给时令，不推具体月支。'

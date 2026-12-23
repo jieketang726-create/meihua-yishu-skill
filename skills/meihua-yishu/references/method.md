@@ -1,6 +1,6 @@
 # 起卦与复算
 
-技能为 `3.6.0`，新起卦仍然只有三数和一字，沿用 `meijian-sancai-hour-v1`。月令与问题类型不改算式。已有盘用[原盘核对](existing.md) `meijian-existing-v1`，不再取数或加时。每次只处理一条动爻。
+技能为 `3.6.1`，新起卦仍然只有三数和一字，沿用 `meijian-sancai-hour-v1`。月令与问题类型不改算式。已有盘用[原盘核对](existing.md) `meijian-existing-v1`，不再取数或加时。每次只处理一条动爻。
 
 ## 八卦的表示
 
