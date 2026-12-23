@@ -134,7 +134,7 @@ function lookup(key) {
 }
 function forTopic(topic,transform) {
   // Old alternate casting methods and anecdotal diagnoses stay in the study index.
-  const dedicated={change:'J36',reply:'J41',color:'J38',count:'J35',shape:'J32',function:'J32',
+  const dedicated={person:'J03',attire:'J41',change:'J36',reply:'J41',color:'J38',count:'J35',shape:'J32',function:'J32',
     identify:'J32',material:'J25',system:'J43',cooperation:'J14',seat:'J18',review:'J18',deadline:'J29',verse:'J34'};
   const g=guides.find(x=>dedicated[topic] ? x.id===dedicated[topic] && (x.id!=='J36'||transform)
     : x.topics.includes(topic)&&!['J20','J22','J36','J40'].includes(x.id));

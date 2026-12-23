@@ -1,6 +1,7 @@
 'use strict';
 const A=require('./atlas.cjs');
 const S=require('./study.cjs');
+const {appearance}=require('./imagery.cjs');
 const roles={upper:'上互',lower:'下互',body:'原体',use:'本用',end:'变用'};
 
 const features=[
@@ -14,9 +15,17 @@ const features=[
   ['function',/器用|什么器|用来|用处|用途|干什么|干嘛|如何用/,'器用','用形状与实际操作互证，分开容器、里面的物件和遮盖物。']
 ];
 function aspect(q) {
-  const hit=features.find(([,re])=>re.test(q));
-  const [kind,,column,check]=hit||['identify',null,'静物','把形、质、动作组合成一件实际放得下、用得通的物件。'];
-  return {kind,column,check};
+  const seen=appearance(q);
+  const list=[];
+  if (seen?.person) list.push({kind:'person',column:'人物',check:'本卦看先见的人物象，再用两互和变用核对。亲属称谓只取象，不推年龄、职业或真实身份。'});
+  if (seen?.attire) list.push({kind:'attire',column:'衣物',parts:seen.parts,color:seen.color,
+    check:'先查衣物栏。只见衣料就不能据此定色。上下装分开核验，卦位不能直接指定哪件衣服。'});
+  for (const [kind,re,column,check] of features) {
+    if (seen?.attire && kind==='color') continue;
+    if (re.test(q)) list.push({kind,column,check});
+  }
+  const [main={kind:'identify',column:'静物',check:'把形、质、动作组合成一件实际放得下、用得通的物件。'},...others]=list;
+  return {...main,others};
 }
 function hint(view,f,role,question) {
   const name=f.trigram;
@@ -30,6 +39,17 @@ function hint(view,f,role,question) {
     if (!c) return null;
     return {cue:f.place+'，可核附近的'+c.取意,column:'器用',source:A.lf(c.扫描页)};
   }
+  if (kind==='attire') {
+    // The attire entries may describe a fabric or an object, without a colour.
+    const item=get('衣物','卦应')||get('衣服','卦应');
+    const dyes=get('五色','类属');
+    if (!item && !dyes) return null;
+    const direct=item && /红|赤|玄|黄|黑|青|紫|白/.test(item.取意);
+    if (!item) return {column:'五色',cue:dyes.取意,source:A.lf(dyes.扫描页),level:'indirect',
+      supplement:'未见衣物专栏。五色仅供比照，不能指定衣服的部位。'};
+    return {column:item.栏,cue:item.取意,source:A.lf(item.扫描页),level:direct?'garment-color':'garment',
+      ...(!direct && question.color?{supplement:'本栏没有给出衣色。'}:{})};
+  }
   if (kind==='color') return {cue:t.射色,column,source:A.lf(t.射色页),...(name==='兑'?{supplement:'手中物专篇未单列兑色，借《卦应》补看。'}:{})};
   if (kind==='material') return {cue:t.质用+'。'+f.shape,column,source:A.lf('43,145-146,152,162-171')};
   if (kind==='sound') {
@@ -42,6 +62,11 @@ function hint(view,f,role,question) {
   return {cue,column,source:A.lf(c.扫描页)};
 }
 function shapeHints(view,question,missing) {
+  if (view.mode==='locate') return columnHints(view,null,missing);
+  return [question,...(question.others||[])].flatMap(field=>
+    columnHints(view,field,missing).map(x=>({...x,aspect:field.kind})));
+}
+function columnHints(view,question,missing) {
   const locate=view.mode==='locate';
   const seen=new Map();
   const order=locate?['end','upper','lower']:question.kind==='count'?['upper','lower']:
@@ -93,4 +118,16 @@ function combine(view,question) {
   }
   return null;
 }
-module.exports={aspect,shapeHints,transform,combine};
+function describe(v,images) {
+  const {line,side,from,to,unchanged}=v.movement;
+  const lines=[line+'动，'+(side==='upper'?'上':'下')+'卦从'+from+'变为'+to+'，'+(side==='upper'?'下':'上')+'卦仍为'+unchanged+'。'];
+  for (const attr of v.aspects) {
+    const matches=images.filter(x=>x.aspect===attr.kind);
+    if (!matches.length) continue;
+    const label=attr.parts?.join('、')||attr.column;
+    const hints=matches.map(x=>x.roles.join('、')+x.trigram+'取'+x.cue+(x.supplement?'（'+x.supplement+'）':''));
+    lines.push(label+'　'+hints.join(' / '));
+  }
+  return lines;
+}
+module.exports={aspect,shapeHints,transform,combine,describe};

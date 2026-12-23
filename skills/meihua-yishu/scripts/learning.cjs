@@ -71,7 +71,7 @@ const firstGuide={
   'LF-047':'lost','LF-036':'home','LF-039':'meal','LF-065':'wear','LF-052':'cooperation',
   'LF-077':'deadline','LF-069':'bridge','LF-057':'aid'
 };
-function chapter(r,q,primary) {
+function chapter(r,q,primary,question) {
   const {context:c,domain,weather:w,imagery}=r;
   if (w) {
     if (/雪|霜|冰雹/.test(q)||w.target==='other') return 'climate';
@@ -79,6 +79,7 @@ function chapter(r,q,primary) {
   }
   if (imagery?.mode==='locate') return 'locate';
   if (imagery?.mode==='identify') {
+    if (['person','attire'].includes(question?.kind)) return 'symbols';
     if (/食物|饭|餐|吃|菜|饮料|喝/.test(q)) return 'meal';
     if (/几个|多少|几件|数量|枚数|层数|几层/.test(q)) return 'count';
     if (/材质|材料|金属|木头|加工|什么做的/.test(q)) return 'material';
@@ -105,7 +106,7 @@ function crossCheck(r,q,options,main) {
     if (main==='rain' && w.state==='prolonged') return 'rainstop';
     return null;
   }
-  if (['identify','locate'].includes(r.imagery?.mode)) return main==='locate'?'place':'symbols';
+  if (['identify','locate'].includes(r.imagery?.mode)) return main==='locate'?'place':main==='symbols'?null:'symbols';
   if (c?.goal==='unclear'||c?.goal==='choice'||event?.condition==='closed') return null;
   if (options.observation) return ({heard:'sound',none:'quiet',seen:'effect',mixed:'observe',thought:'observe'})[options.observation];
   if (c?.window==='deadline' && main!=='deadline') return 'deadline';
@@ -132,7 +133,8 @@ function anchorFor(r,id) {
   }
   if (v?.mode==='identify'||v?.mode==='locate') {
     const part=k=>v.parts.find(x=>x.key===k).name;
-    const rule=v.mode==='locate'?'先查最后确认处附近能容纳它的地方。':'对照整体开合，区分可见特征与猜出的功能。';
+    const rule=v.mode==='locate'?'先查最后确认处附近能容纳它的地方。':
+      id==='symbols'?'分别查所问栏目，区分直指的特征和另外加上的猜测。':'对照整体开合，区分可见特征与猜出的功能。';
     return '动侧'+part('use')+'变'+part('end')+'，上互'+part('upper')+'、下互'+part('lower')+'。'+rule;
   }
   if (event?.condition==='closed') return '原机会已关闭。若另开通道，先核实新条件是否在原问范围内。';
@@ -151,8 +153,8 @@ function anchorFor(r,id) {
     id==='payment'?'以入账为准。':'';
   return '围绕“'+target+'”，原体'+at('body').name+at('body').element+'。'+shown.map(link).join('、')+'。'+boundary;
 }
-function applyLesson(r,q,options,primary,missing) {
-  const key=chapter(r,q,primary);
+function applyLesson(r,q,options,primary,missing,question) {
+  const key=chapter(r,q,primary,question);
   const lesson=lessons.get(key);
   if (!lesson) {missing.add('practice:'+key);return null;}
   // Only live, sourced guides inform a reading. Historical outcomes, practice

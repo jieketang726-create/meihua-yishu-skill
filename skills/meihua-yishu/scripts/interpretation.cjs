@@ -154,10 +154,21 @@ function interpretation(chart,r,q,lesson,mutual,question,missing) {
   else if (mode==='locate') {
     v={mode,summary:'以最后确定的范围为界。变用取地点，两互取近旁特征，先看物品能否放进去。',basis:['LF-048','LF-049']};
   } else if (mode==='identify') {
-    const transform=O.transform(r.imagery,question);
-    const pair=O.combine(r.imagery,question);
-    v={mode,aspect:question.kind,summary:question.check,transform,pair,
-      basis:['LF-080',...(transform?['LF-086']:[]),...(pair?['LF-081']:[])]};
+    // Keep each requested attribute distinct, including contrary cues. A line
+    // can describe a change without naming a particular garment or a person.
+    const {others,...first}=question;
+    const aspects=[first,...others];
+    const transform=aspects.map(x=>O.transform(r.imagery,x)).find(Boolean)||null;
+    const pair=aspects.map(x=>O.combine(r.imagery,x)).find(Boolean)||null;
+    const person=aspects.some(x=>x.kind==='person'||x.kind==='attire');
+    const color=aspects.some(x=>x.kind==='color'||x.color);
+    const {base,mutual,changed}=r.imagery;
+    const side=chart.tiPosition==='upper'?'lower':'upper';
+    const movement={line:chart.movingName,side,from:base[side],to:changed[side],
+      unchanged:base[chart.tiPosition],mutual:[mutual.upper,mutual.lower]};
+    v={mode,aspect:first.kind,aspects,summary:aspects.map(x=>x.check).join(''),movement,transform,pair,
+      basis:['LF-080',...(person?['LF-010','LF-020']:[]),...(color?['LF-017']:[]),
+        ...(transform?['LF-086']:[]),...(pair?['LF-081']:[])]};
   } else v=progress(chart,r,q,lesson,mutual,missing);
   if (!v) return null;
   const invalid=(v.basis||[]).filter(id=>!S.canGuide(S.entry(id)));
@@ -184,7 +195,8 @@ function describe(v,images,details) {
     }
     lines.push('容易混淆　'+v.contrast);
   } else if (['identify','locate'].includes(v.mode)) {
-    if (images.length) lines.push(images.map(x=>x.roles.join('、')+x.trigram+'取'+x.cue).join(' / '));
+    if (v.mode==='identify') lines.push(...O.describe(v,images));
+    else if (images.length) lines.push(images.map(x=>x.roles.join('、')+x.trigram+'取'+x.cue).join(' / '));
     if (v.transform) lines.push(v.transform.change+' · '+v.transform.cue);
     if (v.pair) lines.push('可合看'+v.pair.pair+' · '+v.pair.cue);
   }

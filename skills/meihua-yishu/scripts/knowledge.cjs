@@ -4,7 +4,7 @@ const study=require('./study.cjs');
 const {select}=require('./lessons.cjs');
 const {eventTime}=require('./event-time.cjs');
 const {eventContext,isPayout,ambiguousAward,documentTarget,shipment}=require('./event.cjs');
-const {structural,lostItem,imagery,structureAnalysis}=require('./imagery.cjs');
+const {structural,lostItem,appearance,imagery,structureAnalysis}=require('./imagery.cjs');
 const {weatherReading}=require('./weather.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -122,6 +122,7 @@ function route(question = '', override) {
   const impact=weather && /影响|耽误|延误|取消|延期|停办|照常|按时到|赶到/.test(q);
   const topic = risk ? 'sensitive' : override || (isPayout(q)?'general':
     documentTarget(q) && extra!=='lost' && !aboutWeather?'planning':
+    appearance(q) && extra!=='lost' && !transaction && !aboutWeather?'general':
     /(?:考试|面试|开会)前.{0,6}赶到|赶得及到/.test(q)?'travel':
     impact && /航班|列车|到达|出发|赶到|行程|成行|飞机|机场|车站|出行/.test(q) && !ride ? 'travel' :
     impact && /考试|比赛/.test(q) && !/通过|合格|夺冠|晋级/.test(q) && !ride ? 'general' :
@@ -168,6 +169,10 @@ function evidence(chart, question = '', override, intent, options={}) {
   const context=contextFor(chart,method,focused,intent,related,{...options,hasPeriod:time.kind!=='unspecified'});
   const byShape=structural(context?.goal);
   const view=imagery(chart,context?.goal,topic);
+  if (context?.goal==='identify' && appearance(focused)) {
+    context.focus='按原问分别核对人物与衣着，保留事先约定的观察对象。';
+    view.focus='从类属和卦应查所问属性，用动变检验不同解释，别把上下卦直接分配给上下装。';
+  }
   const event=restricted?null:eventContext(time,focused,topic,context,options);
   if (context) context.condition=event.condition;
   if (weather) {

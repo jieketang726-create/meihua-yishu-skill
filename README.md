@@ -4,7 +4,7 @@
 <h1 align="center">梅间 · 梅花易数 Skill 3.5</h1>
 <p align="center">三数或一字起卦　·　五卦同图　·　李峰本解读　·　案例复盘</p>
 <p align="center">
-  <a href="#安装到-codex">安装 3.5.0</a>　·　
+  <a href="#安装到-codex">安装 3.5.1</a>　·　
   <a href="skills/meihua-yishu/SKILL.md">使用说明</a>　·　
   <a href="skills/meihua-yishu/references/data/charts.csv">384 盘对照表</a>　·　
   <a href="LICENSE">MITNC-1.0</a>
@@ -12,7 +12,15 @@
 
 **已经起好卦，直接把截图和问题发给助手。** 梅间先核对图上的本卦、动爻和变卦，不用画面里的报数重新起卦。没有截图也可以打字，例如“巽为风九三动，变风水涣，只看一志愿拟录取”。还没起卦？仍然只需报三个正整数或一个汉字。
 
-## 3.5 怎样解读同一盘
+## 3.5.1 默认给出详解
+
+首次解卦先回答问题，展示五卦图，再分段讲清主象、两互与动爻如何改变判断。多项问题分开解释。说“直断”会跳过补问，说“只要结论”会收到一句短答。已有卦想多看一层，直接问“沿原卦展开讲，哪一点最难定”。
+
+> $meihua-yishu 离为火九四动。做一次射覆，猜人物与上衣颜色。为什么这样选？哪一项最难确定？
+
+人物按类属看，衣着先查卦应。衣物栏若只提丝料，就不能用这一条指定衣色。看[人物衣色与地铁找座两则详读](skills/meihua-yishu/references/interpretation.md)。
+
+## 同一盘怎样随问题变化
 
 > $meihua-yishu 雷泽归妹初九动，我这班地铁一上车就有座吗？如果途中能坐一段也算呢？
 
@@ -98,7 +106,7 @@ node scripts/meihua.cjs case LF-C03
 
 ## 安装到 Codex
 
-**3.5.0** 可直接使用整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `3.5.0`。
+**3.5.1** 可直接使用整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `3.5.1`。
 
 如需从 GitHub 安装此前发布的 3.4.0，可在 Codex 中发送以下指令。
 
@@ -201,7 +209,7 @@ python -B -X utf8 tools/pack.py
 
 持有对应版本原压缩包的维护者可在本地运行 `python -B -X utf8 tools/check_study.py <原压缩包路径>`，按原始记录核对版本和定位。加 `--report 新核对表.md` 可生成按页查阅的本地报告，不含原文。该工具只读取指定的两份 JSONL，日常运行和打包均不需要原资料。
 
-技能版本为 `3.5.0`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
+技能版本为 `3.5.1`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
 
 测试验证计算一致性和资料选择，未验证现实预测准确率。涉及医疗、法律、投资和人身安全，请依据可靠的现实信息和专业意见。提交校勘建议时请附书名、版本、页码和分歧，勿上传整本出版物或含个人信息的卦记。
 

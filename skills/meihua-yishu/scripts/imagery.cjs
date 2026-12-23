@@ -6,12 +6,35 @@ const {positions}=require('./dynamics.cjs');
 const structural=goal=>goal==='identify'||goal==='locate';
 const lostItem=/(?:钥匙|鑰匙|证件|钱包|身份证|眼镜|耳机|学生证|门卡|公交卡|银行卡|充电器|手表|戒指|雨伞|背包|项链|书包|水杯)(?:现在|到底|可能|一般)?(?:还|都|会|是|能)?(?:放|掉|落|忘|跑)?在(?:哪[儿里边处]?|何处)(?:[啊呢呀吗么?？。!！\s]|$)|丢失|丢了|丢的.{0,12}(?:在哪|去哪里|找回|找到)|掉了.{0,10}(?:哪|何处|找到)|弄丢|遗失|失物|不见了|找不到(?!工作|岗位|对象|原因|办法|方向|机会|答案|座|位子|空位)|忘在|落在哪|放哪[儿里]?了|放到哪|放在了?哪|藏在哪|掉在哪/;
 const location=/哪[里儿边处]|在[哪何]|何处|位置(?:呢|[?。]|$)|什么(?:位置|地方|方向)|哪个(?:地方|方向|位置)|方位|怎么找|往哪|去哪找|从哪找|放哪|哪找/;
+// A question about someone's appearance may mention meeting or leaving home.
+// Keep the concrete attributes separate from a prediction about meeting them.
+const styling=/适合|应该|推荐|该穿|穿搭建议|要不要|选哪|(?:该|要)选|买什么|买哪|能买到|抢到|合适|搭配|优惠|比较好|穿什么.{0,5}好[呢吗?？]?$|建议|我(?:要|该)穿/;
+const palette='[红赤白黑蓝青灰绿黄紫粉]';
+const colourChoice=new RegExp(palette+'色?(?:还是|或是|或)'+palette+'|(?:穿|上衣|外套|裤子|衣服|裙子).{0,4}'+palette+'色?.{0,6}(?:吗|么|[?？])$');
+function appearance(q='') {
+  if (styling.test(q)) return null;
+  const person=/性别|性別|男(?:人|生|的|性)?(?:还是|或是|或|是|[、/])女|女(?:人|生|的|性)?(?:还是|或是|或|是|[、/])男|男女(?:性别|之分|[?？]|$)|(?:猜|射覆).{0,8}男女/.test(q);
+  const clothing=/衣(?:服|物|裳|着|色)|着装|上衣|上装|上身|下装|下身|外套|裤|裙|穿(?:着|的|什么|啥|哪|[红白黑青蓝黄绿紫灰])/.test(q);
+  const color=/颜色|顏色|何色|什么色|啥色|哪种色|色[彩调系]|衣色/.test(q) || colourChoice.test(q);
+  const hidden=!person && /手(?:里|心|上|中)|盒(?:里|内|子)|袋(?:里|内|子)|箱(?:里|内|子)/.test(q) && !/穿|身上/.test(q);
+  const attire=clothing && !hidden && (color || /穿(?:着|的)?(?:什么|啥|哪种)|衣着|着装/.test(q));
+  if (!person && !attire) return null;
+  const parts=[];
+  if (attire) {
+    if (/上衣|上装|上身|外套|衬衫/.test(q)) parts.push('上装');
+    if (/裤|下身|下装|半身裙/.test(q)) parts.push('下装');
+    if (!parts.length) parts.push('衣着');
+  }
+  return {person,attire,parts,color:attire && color};
+}
 function objectGoal(q,topic) {
   if (topic==='lost') {
     if (location.test(q) && !/什么时候|哪天|几点|多久|何时|找回的时间/.test(q)) return 'locate';
     return null;
   }
   if (topic!=='general') return null;
+  if (appearance(q)) return 'identify';
+  if (styling.test(q) && /衣|裤|裙|穿|外套/.test(q)) return null;
   if (/射覆|猜(?:一猜|猜|一下)?(?:物|东西|谜底)|辨物|何物|什么物件/.test(q)) return 'identify';
   const asks=/什么|啥|哪种|哪样|哪个|何种|何样|什么样|长[啥怎]样|形状|颜色|材质|构造|结构|用途|干[什啥嘛]|里面有什么|像什么/;
   if (/什么颜色|什么材质|哪种材质|什么形状|什么构造|什么形态|什么饮料/.test(q) &&
@@ -51,4 +74,4 @@ function structureAnalysis(view,place) {
   return {signals:[view.view,view.compare],contextPrompts:[],
     clarifier:view.mode==='locate'&&!place?'最后一次确定见到它，是在什么范围？':null};
 }
-module.exports={structural,lostItem,objectGoal,imagery,structureAnalysis};
+module.exports={structural,lostItem,objectGoal,appearance,imagery,structureAnalysis};

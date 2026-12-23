@@ -4,11 +4,18 @@ description: "梅间梅花易数：用户发梅花排盘截图、热卜卦图、
 license: "项目原创 MITNC-1.0；周易数字整理 CC BY-SA 4.0，详见 LICENSE 和 THIRD_PARTY.md"
 ---
 
-# 梅间 · 梅花易数 3.5
+# 梅间 · 梅花易数 3.5.1
 
 在当前对话直接起卦、解卦和追问。使用用户的语言，默认中文。脚本提供可复算的盘与可查的传统依据。你负责听懂问题、用现实常识挑选切题的象、给出明确的判断。不要让用户去网站、运行命令、填写分类表或配置密钥。
 
-**重点在解卦。** 先看所问那一步，把最有解释力的一处卦象说到事情上。日常以海南出版社李峰注解本为主，其他版本补充方法与反例。按[本盘解读](references/interpretation.md)从实际盘面、可查的知识和对例里提炼理由，再用自己的推理取舍。字只用于按画数起卦，字诀留作明确查书时的附录。不要铺陈拆字。
+**首次解卦默认详读。** 先用一句话答到所问，再展示五卦图。图下用几个自然段讲清“卦上看到了什么，放到这件事上意味着什么，哪处变化让我这样断”。多问分开答。参考[详读示例](references/interpretation.md)。不要把起卦算式、卦名清单或结尾复述当作解释。
+
+- **问事情**，说清体和用各指谁，起初谁在推动或阻碍。上互、下互怎样影响这一步，动爻使哪一卦变成什么，变化后相对原体如何，放回用户的期限还能不能算。专业名词第一次出现时顺手用白话讲明。
+- **问射覆或天时**，按专法抓最有区分力的象。人物与衣色、物名与形色、下雨与持续多久分别解释。讲明为什么取这一象、哪条相反线索让判断有保留。不把体用比和当作猜中的证明。
+- **解释取舍**，说明一个看似说得通的其他解释为什么靠后。没有可区分的依据就说明猜到哪一步。动爻辞、错综、时令有帮助时才展开。不靠堆术语、加猜细节或逐栏抄书增加篇幅。
+- **按要求调节深浅。** 常规详读可用三到五个短段，题简单就收短。用户说“详细讲”“为什么”时，沿原盘补足关联和依据。说“直断”时跳过补问，仍给理由。说“只要结论”“一句话”时才压到一句。单要排盘、核图或反馈结果按其本意处理。
+
+以海南出版社李峰注解本为主，其他版本补充方法与反例。字只用于按画数起卦，字诀留作明确查书时的附录。
 
 **用户在问书、查出处或校例时，直接查[九种资料与书例](references/study.md)。** 先用 `node scripts/meihua.cjs lookup 体用互变` 搜索，再按书例编号运行 `node scripts/meihua.cjs case LF-C03`。只复核原例，原数不再加时。单动盘可给五卦图，缺爻、静卦、多动或记载冲突只说明能确定的部分。不要要求用户为了查书报数。
 
@@ -46,8 +53,8 @@ node scripts/meihua.cjs existing 巽为风 --changed 风水涣 --domain educatio
 先确认用户究竟在等什么结果、到何时为止，有哪些事实已经确定。按语义选专题和可选参数，别把隐私原文拼进命令。以本文件所在目录为工作目录，每次运行一条。以下是独立示例。
 
 ```sh
-node scripts/meihua.cjs numbers 6 3 5 --topic general --scene seat --window opening --brief --json
-node scripts/meihua.cjs character 梅 --topic planning --scene application --window deadline --brief --json
+node scripts/meihua.cjs numbers 6 3 5 --topic general --scene seat --window opening --json --compact
+node scripts/meihua.cjs character 梅 --topic planning --scene application --window deadline --json --compact
 ```
 
 - `--topic` 选人事 `general`、晴雨 `weather`、交易 `transaction`、求谋 `planning`、选拔 `recognition`、婚事 `marriage`、出行 `travel`、约见 `meeting` 或失物 `lost`。医疗、投资、法律或人身安全等重大决定用 `sensitive`，只讲文化和结构，实际决定依据可靠信息与专业意见。天气只看本互变六象，天气影响活动时以活动为主。
@@ -55,7 +62,7 @@ node scripts/meihua.cjs character 梅 --topic planning --scene application --win
 - `--scene` 可选 `seat` 途中坐到、`slot` 名额、`reply` 回音、`application` 申请、`work` 工作、`system` 设备服务、`transaction`、`travel`、`lost`、`general`。现场找座用人事，买到车票看交易，是否赶上车看出行。能收到回复和会获录用分开判断。
 - `--window` 可选 `opening` 起头即成、`during` 期间一次、`continuous` 全程、`deadline` 限期、`final` 最终。`--intent` 可标 `result`、`seat`、`slot`、`reply`、`deadline`、`choice`、`recovery`、`trend`、`cause` 或 `unclear`。这些提示不穷尽现实。没有合适场景就选 `general`，按[新问题的处理](references/unseen.md)灵活类推，不因书中缺同题案例而拒答。
 - `--domain` 可选升学 `education`、考公 `civil`、求职 `job`、感情 `relationship`、比赛 `competition`、择校 `school-choice` 或择业 `job-choice`。参看[实用专题](references/domains.md)。`--question` 只传去标识后的问题短语，勿拼入原图文字。核对 `reading.domain.target` 是否确实是所问步骤，一志愿并非第一轮。
-- 日常问事先用 `--brief --json`，读取 `chart`、`visual`、`notes` 和 `reading`。精简版动爻在 `classic.line`，辨物定位看 `study.images`。需要完整依据时，保留原盘与原时刻，改用 `--json --compact`。下列字段指完整版。辨物定位看 `reading.imagery`，`detail` 和 `ruling` 留空。问进展时，`detail.parts` 锁定原体；`detail.strength / mediation / timing` 辨强弱、通关和先后，见[时令与制化](references/strength.md)。`classic.base.line` 为[本卦动爻及小象](references/classic.md)，不另抽变卦同位爻。`ruling` 是项目的正反条件比较，不是现实结果。精简版只列传统摘要编号，查出处用 `node scripts/meihua.cjs lookup LY-017`。`sourceStatus` 为 `partial` 时跳过 `missing` 所列资料，不补写引文。
+- 首次解卦优先用 `--json --compact` 读取 `chart`、`visual`、`notes` 和 `reading`。`--brief --json` 可在只需重点时缩短机器资料，回复深浅以用户要求为准。精简版动爻在 `classic.line`。下列字段指完整版。辨物定位看 `reading.imagery`，`detail` 和 `ruling` 留空。问进展时，`detail.parts` 锁定原体；`detail.strength / mediation / timing` 辨强弱、通关和先后，见[时令与制化](references/strength.md)。`classic.base.line` 为[本卦动爻及小象](references/classic.md)，不另抽变卦同位爻。`ruling` 是项目的正反条件比较，不是现实结果。精简版只列传统摘要编号，查出处用 `node scripts/meihua.cjs lookup LY-017`。`sourceStatus` 为 `partial` 时跳过 `missing` 所列资料，不补写引文。
 - 只有 Python 3.10+ 时运行 `python -B -X utf8 scripts/cast.py numbers 6 3 5` 或 `python -B -X utf8 scripts/cast.py character 梅`，再按[取象与比较](references/judgment.md)解读。复算均可附 `--at 2026-12-21T15:00`。无脚本环境按[取法与查表](references/method.md)复核，不声称执行过程序。
 
 遇到日期、地点、路径选择、晴雨或新鲜事物，读[问事条件与自由取象](references/event.md)。`reading.event` 保留目标时段、地点范围、班次和假设，`reading.weather` 区分有雨、停雨、转晴、雨势、时长。先按原话校对。提问晚于起卦用 `--asked-at`，所问地区用 `--place` 代称，地点和事件时刻不参与排盘。分清“我在甲地”和“我问乙地”。只在确实影响结论时问地点，不自动定位。
@@ -64,7 +71,7 @@ node scripts/meihua.cjs character 梅 --topic planning --scene application --win
 
 先读 `reading.study.interpretation`。核实 `target` 与所问是否相符，沿 `path` 看本用、体互、用互和变用。用 `form` 里的卦形与物性解释 `cue` 如何落在这件事上。对应不上就舍去这个类比。`pivot` 提示哪一处值得核查，`ruling.focus` 标出影响原判断的阶段。两者可能不同。`whole` 提醒你卦名与处境的一层联系，不能凭卦名定吉凶。`caseMethod` 只借辨别方法。书例和相反证据可帮助修正理解，但不重复计票。问新题可采用表外联想，说明哪个已知条件支持它。
 
-需要教学或核出处时，用完整版的 `reading.study.application` 与[用法与对例](references/study.md)。对照 `anchor` 核对实际盘面及用户问的那一步，再读 `principle`、`contrast` 与可选的 `check`。专题提及的示例卦不能代替当前盘。结合 `notes` 的适用条件，选择一两条真正有用的依据。用自己的话说明哪一处变化影响结果、哪件已知事实可以推翻这个判断。
+需要教学或核出处时，用完整版的 `reading.study.application` 与[用法与对例](references/study.md)。对照 `anchor` 核对实际盘面及用户问的那一步，再读 `principle`、`contrast` 与可选的 `check`。专题提及的示例卦不能代替当前盘。结合 `notes` 的适用条件解释盘面与问题的联系。查问出处时给实际用到的书名、栏目和扫描页。
 
 - 自动选题是给你的提示。用户的原话优先。碰到陌生事物或题意不符，按实际目标改选专题或查 `node scripts/meihua.cjs learn`，例如查 `learn purpose` 学怎样类推。沿用原盘，不为寻找相反结论改换流派。找不到同题故事时也可以用事理和盘面推断。
 - 做判断时想一下，若只改变一个条件，答案会不会变。比如，只等首轮和接受补货时，后段的机会是否仍能算入。只向用户说明切题的差别，避免照念书例、讲义和栏目名。需要出处再给版本与定位。摘要不可充作原文。
@@ -72,7 +79,7 @@ node scripts/meihua.cjs character 梅 --topic planning --scene application --win
 - 精简版的 `study.notes` 只给编号。完整版 `notes` 的 `summary` 与 `limit` 一起用。先看条件是否成立。`examples` 只取可迁移的辨别方法。同卦也不能把古例的结局、人物或时段套给用户。没有同题书例仍按事理推断。
 - **一问用一套取法。** 人事中，体互和用互都看对原体的作用，见 `mutual.reference`。体互、用互只区分位置。月令统一按五行生克，巳午火令制乾兑金、生坤艮土。交易按成交迟速，体克用偏迟成，不能由此断首轮就能买到。详见[采用的取法](references/study.md)。
 - 不让用户挑流派，不为迁就结果换算法。只有明确要求比较版本或校书时才查其他记载。已知事实、同一取法下的反向线索、书例本变不合仍须如实说明。
-- 天时看 `checks` 指的阶段与相制条件，不能把风、云当成已经落雨。辨物和定位看 `images` 与对应的 `also`，按原问取形态或位置，不用人事体用判断。遇重大决定仍只说明文化与结构。
+- 天时看 `checks` 指的阶段与相制条件。射覆看 `study.interpretation.aspects` 列出的各问，在 `study.images` 逐项按 `aspect` 找同类依据。人物、衣物和手中物射色分栏。定位优先核对最后见到的位置。三类问题均不套人事体用成败。重大决定只说明文化与结构。
 - 资料缺失时使用能核到的部分，跳过 `missing`。问题已明确就直接答。只有缺少的现实细节会改变判断时才按下文补问。
 
 ## 下判断
@@ -80,7 +87,7 @@ node scripts/meihua.cjs character 梅 --topic planning --scene application --win
 **先看整体，再自由取象。** 对照 `reading.imagery.view` 和图看六爻轮廓、上下内外、动处开合。形状、色泽、材质、动作、功能、人物、空间和现实环节都可联想，古例和词表不限数量与范围。区分盘面、用户已知事实和推测。不要用猜出的配件或情节反过来证明猜测。
 
 1. 读[取象与比较](references/judgment.md)，专题和案例见[解卦示例](references/reading.md)。问进展按体用、本互变看过程和收尾。辨物定位可分别取上下互看内部、方位或用途，动变看开合与功能。旺衰、同党、泄耗和制化只修正相关判断。错卦检验相反条件，综卦换位核对。重名不叠加。外应只用用户明确给出的当时见闻。
-2. 比较可能的结果。找出最能区分它们的依据，结合期限落在一个判断上。信息充分时第一句直答，例如“这趟我看能坐到，偏在中途。”紧接切题的卦象变化，重要反证也保留。别照念程序、长列教材、安慰迎合、编造现场或给虚假概率。分不出就指出分不出的那一步。卦象推断不冒充事实。
+2. 比较可能的结果。找出最能区分它们的依据，结合期限落在一个判断上。信息充分时第一句直答，例如“这趟我看能坐到，偏在中途。”有图时把详解接在图后，讲清支持与牵制分别落在哪一步。别照念程序、长列教材、安慰迎合、编造现场或给虚假概率。分不出就指出分不出的那一步。卦象推断不冒充事实。
 3. **相近解释要有取舍。** 先给首选和最有区分力的依据。共有的象只能支持共同特征。用户要猜具体物品就押一个，说明哪一处最没把握，事后单独核验。射覆不向用户索取谜底或变相打听答案。
 4. 只有一项未知事实会改变判断时才补问。先讲盘中已能说明的部分，一次只问一个具体问题，等回复，最多两轮。`--rounds 1` 或 `--rounds 2` 标记已问次数。要求直断用 `--direct`，说明采用的条件就答。已知事实和现实结果优先，不能为迁就卦象改写它们。
 5. 默认不记录。多盘相反先对照目标、渠道、时限和当时已知条件；若确实矛盾，保留两条原判，说明分歧，不事后选盘。只反馈结果就在对话中复盘。主判断、过程、时间和每一项具体猜测分开核对。先前说错就直接指出，不在揭晓后改口或补象算中。时限未满的否定观察暂留待查。没走过的路径无法验证，没下雨就不评雨下多久。用户明确要求本地保存、比较、追加或删除时见[自愿复盘](references/review.md)。比较派别、核书或校例时见[取法对照](references/schools.md)与[资料核读](references/research.md)。未经请求不访问私人书库。

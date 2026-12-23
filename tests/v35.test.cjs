@@ -16,7 +16,7 @@ for(let a=1;a<=8;a++)for(let b=1;b<=8;b++)for(let n=1;n<=6;n++) all.push(E.struc
 const guide=(q,c)=>read(q,c).study.interpretation;
 
 test('3.5 为解读扩展，原计算版本仍在，分类、卦应、篇章和字诀分别计数',()=>{
-  assert.equal(cli(['--version']),'3.5.0');
+  assert.equal(cli(['--version']),'3.5.1');
   assert.equal(E.VERSION,'meijian-sancai-hour-v1');
   const {atlas,casebook}=json('study');
   assert.deepEqual(atlas,{primary:'LF',trigrams:8,categories:216,responses:196,
@@ -388,4 +388,100 @@ test('天气区别已降雨、尚未降雨、未来假设和未知状态，后�
     } else assert.doesNotMatch(summary,/已知正在下雨|已有久雨条件/);
     if (state==='conditional') assert.match(summary,/假设/);
   }
+});
+
+test('原盘详解把人物、衣色、上下装分清，保留九四的相反线索',()=>{
+  const input=['existing','离为火','九四','--changed','山火贲','--mutual','泽风大过',
+    '--opposite','坎为水','--reversed','离为火','--body','下','--source','screenshot'];
+  const q='出门见到的第一位路人是男是女，上衣和裤子分别什么颜色？';
+  const args=[...input,'--question',q];
+  const full=json(...args,'--compact');
+  const slim=json(...args,'--brief','--direct');
+  assert.equal(full.chart.clock,null);
+  assert.equal(full.chart.relation,'比和');
+  assert.deepEqual(full.visual.rows.map(x=>x.bits),['10101','01010','11001','11101','01010','10101']);
+  assert.deepEqual(full.chart,slim.chart);
+  for (const {reading:r} of [full,slim]) {
+    assert.equal(r.context.goal,'identify');
+    assert.equal(r.sourceStatus,'available');
+    assert.equal(r.ruling,null);
+    assert.equal(r.analysis.questionsLeft,0);
+    assert.equal(r.analysis.clarifier,null);
+    const {interpretation:v,images,application}=r.study;
+    assert.equal(application.id,'symbols');
+    assert.deepEqual(v.aspects.map(x=>x.kind),['person','attire']);
+    assert.deepEqual(v.aspects[1].parts,['上装','下装']);
+    assert.deepEqual(v.movement,{line:'九四',side:'upper',from:'离',to:'艮',unchanged:'离',mutual:['兑','巽']});
+    const cues=kind=>Object.fromEntries(images.filter(x=>x.aspect===kind).map(x=>[x.trigram,x]));
+    const person=cues('person'),clothes=cues('attire');
+    assert.deepEqual(person.离.roles,['原体','本用']);
+    assert.match(person.离.cue,/中女/);
+    assert.match(person.兑.cue,/少女/);
+    assert.match(person.巽.cue,/长女/);
+    assert.match(person.艮.cue,/少男/);
+    assert.equal(clothes.离.cue,A.image('离','衣物','卦应').取意);
+    assert.deepEqual(clothes.艮.roles,['变用']);
+    assert.equal(clothes.离.level,'garment-color');
+    assert.equal(clothes.兑.level,'garment');
+    assert.equal(clothes.巽.level,'garment');
+    assert.match(clothes.艮.source,/170/);
+    assert.ok(!images.some(x=>x.trigram==='坎'||x.column==='射色'));
+    assert.ok(!JSON.stringify(v).includes('黑裤'));
+  }
+  for (const view of [[],['--details'],['--brief']]){
+    const txt=cli([...args,...view]);
+    assert.ok(txt.includes('中女')&&txt.includes('红紫')&&txt.includes('少男'));
+  }
+});
+
+test('人物和衣着不串栏，384 盘的动侧和角色都能还原，不预置路人答案',()=>{
+  const names=new Set();
+  for(const c of all){
+    const r=read('第一位路人性别、上衣颜色是什么',c);
+    const {interpretation:v,images}=r.study;
+    assert.equal(r.sourceStatus,'available');
+    assert.deepEqual(v.aspects[1].parts,['上装']);
+    const step=v.movement;
+    assert.equal(step.side,c.tiPosition==='upper'?'lower':'upper');
+    assert.equal(step.line,c.movingName);
+    assert.equal(step.from,c.yong.name);
+    assert.equal(step.unchanged,c.ti.name);
+    assert.equal(step.to,E.trigrams[c.changed[step.side]-1].name);
+    for(const kind of ['person','attire']){
+      const group=images.filter(x=>x.aspect===kind);
+      assert.equal(new Set(group.map(x=>x.trigram)).size,group.length);
+      assert.deepEqual(group.flatMap(x=>x.roles).sort(),['原体','本用','上互','下互','变用'].sort());
+      for(const x of group) {
+        names.add(x.trigram);
+        const raw=kind==='person'?A.image(x.trigram,'人物'):
+          A.image(x.trigram,'衣物','卦应')||A.image(x.trigram,'衣服','卦应')||A.image(x.trigram,'五色');
+        assert.equal(x.cue,raw.取意);
+        assert.equal(x.source,A.lf(raw.扫描页));
+        if(kind==='attire' && raw.栏==='五色')assert.equal(x.level,'indirect');
+      }
+    }
+  }
+  assert.equal(names.size,8);
+});
+
+test('只问一项不添其他项，手中物按射色，多个物性可一起查，其他问题沿用原范围',()=>{
+  const kinds=q=>guide(q).aspects.map(x=>x.kind);
+  assert.deepEqual(kinds('遇见的第一个人是男生还是女生'),['person']);
+  assert.deepEqual(kinds('那人的上衣是红色吗'),['attire']);
+  assert.deepEqual(kinds('那个人穿红色还是黑色的上衣'),['attire']);
+  assert.deepEqual(kinds('射覆，路人外套颜色'),['attire']);
+  assert.deepEqual(kinds('我手里的东西是什么颜色'),['color']);
+  assert.deepEqual(kinds('猜猜手里这件衣服是什么颜色'),['color']);
+  assert.deepEqual(kinds('射覆，盒里的东西是什么颜色、什么材质和形状'),['color','material','shape']);
+  const multi=read('射覆，猜颜色和材质',E.structure(1,3,5));
+  assert.ok(multi.study.interpretation.transform);
+  assert.ok(multi.study.notes.some(n=>n.id==='LF-086'));
+  assert.deepEqual(new Set(multi.study.images.map(x=>x.column)),new Set(['射色','质用']));
+  assert.notEqual(read('我该选什么颜色的裙子').context.goal,'identify');
+  assert.notEqual(read('我出门要穿什么颜色的衣服比较好').context.goal,'identify');
+  assert.equal(read('我能抢到那件红色上衣吗').topic,'transaction');
+  assert.equal(read('我的上衣丢了，在哪里').context.goal,'locate');
+  assert.equal(read('今晚的地铁一上车会有座吗').context.window,'opening');
+  assert.equal(read('明天会下雨吗').topic,'weather');
+  assert.equal(read('射覆，穿什么颜色衣服能治病，能否停药').topic,'sensitive');
 });

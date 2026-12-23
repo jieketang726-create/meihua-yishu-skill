@@ -1,4 +1,5 @@
 'use strict';
+const O=require('./object-reading.cjs');
 // Render two short views of the same evidence. No new casting, voting or scoring.
 function shorten(full) {
   const {reading:r,skillVersion,chart,visual,notes}=full;
@@ -22,8 +23,8 @@ function shorten(full) {
       reading.study.checks=study.checks;
     }
     if (r.scope==='imagery') {
-      reading.study.images=study.images.map(({roles,trigram,column,cue,source,supplement})=>
-        ({roles,trigram,column,cue,source,supplement}));
+      reading.study.images=study.images.map(({aspect,roles,trigram,column,cue,source,supplement,level})=>
+        ({aspect,roles,trigram,column,cue,source,supplement,level}));
       reading.view=r.imagery.view;
     }
     reading.ruling=ruling&&{orientation:ruling.orientation,focus:ruling.focus,contrary:ruling.contrary,
@@ -62,7 +63,8 @@ function concise(full) {
   } else if (v) {
     lines.push(v.summary);
     if (r.weather) lines.push(r.weather.stages.map(s=>s.upper+s.lower).join(' → '),...r.study.checks.map(x=>x.note));
-    for (const x of r.study.images) lines.push(x.roles.join('、')+x.trigram+' · '+x.cue);
+    if (v.mode==='identify') lines.push(...O.describe(v,r.study.images));
+    else for (const x of r.study.images) lines.push(x.roles.join('、')+x.trigram+' · '+x.cue);
     if (v.transform) lines.push(v.transform.change+' · '+v.transform.cue);
     if (v.pair) lines.push('合看'+v.pair.pair+' · '+v.pair.cue);
   } else lines.push(r.guidance);

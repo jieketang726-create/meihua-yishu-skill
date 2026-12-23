@@ -123,17 +123,24 @@ function select(chart,r,q='',options={}) {
       sample(56,54);
     } else {
       const {kind}=question;
-      if (kind==='count') advice(lf(89));
-      if (kind==='food'||kind==='taste') advice(lf(39),hx(14),hx(60));
-      if (kind==='color') advice(lf(17),lf(80),lf(87));
-      if (kind==='sound') advice(lf(15),lf(74));
-      if (kind==='material') advice(lf(84),hx(46));
+      const attrs=[question,...question.others];
+      const has=k=>attrs.some(x=>x.kind===k);
+      const appearance=has('person')||has('attire');
+      // The four-note budget favours an actual transition over general reading tips.
+      if (attrs.some(x=>O.transform(r.imagery,x))) advice(lf(86));
+      if (attrs.some(x=>O.combine(r.imagery,x))) advice(lf(81));
+      if (appearance) advice(lf(10),lf(20));
+      if (has('count')) advice(lf(89));
+      if (has('color')||attrs.some(x=>x.color)) advice(lf(17));
+      if (has('material')) advice(lf(84));
+      if (has('food')||has('taste')) advice(lf(39),hx(14),hx(60));
+      if (has('sound')) advice(lf(15),lf(74));
+      if (has('material')) advice(hx(46));
       advice(lf(80));
-      if (O.transform(r.imagery,question)) advice(lf(86));
-      if (O.combine(r.imagery,question)) advice(lf(81));
-      if (kind==='shape') advice(hx(54));
-      if (['identify','shape','material','function'].includes(kind)) advice(lf(88));
-      if (!['food','taste','sound','color','count'].includes(kind)) sample(81,92,3,76,77);
+      if (has('color')) advice(lf(87));
+      if (has('shape')) advice(hx(54));
+      if (['identify','shape','material','function'].some(has)) advice(lf(88));
+      if (!appearance && !['food','taste','sound','color','count'].includes(kind)) sample(81,92,3,76,77);
       else if (kind==='count') sample(90,91);
     }
   } else {
@@ -157,7 +164,7 @@ function select(chart,r,q='',options={}) {
     mutual=mutualReading(chart,d?.parts);
     if (!mutual) missing.add(lf(70));
   }
-  const application=applyLesson(r,q,options,primary,missing);
+  const application=applyLesson(r,q,options,primary,missing,question);
   const guide=interpretation(chart,r,q,application,mutual,question,missing);
   const caseMethod=casebook.method(chart,r,application,guide,missing);
   return {version:version||null,mode,notes,mutual,images,checks,examples,application,interpretation:guide,caseMethod,missing:[...missing]};
