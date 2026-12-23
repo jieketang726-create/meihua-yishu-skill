@@ -68,6 +68,8 @@ function concise(full) {
     if (v.transform) lines.push(v.transform.change+' · '+v.transform.cue);
     if (v.pair) lines.push('合看'+v.pair.pair+' · '+v.pair.cue);
   } else lines.push(r.guidance);
+  if (v?.situation) lines.push(...v.situation.notes);
+  if (r.event?.time.at) lines.push('所指时刻　'+r.event.time.at);
   if (r.event?.path || r.event?.condition!=='open' || r.event?.polarity==='absence') lines.push(...(r.event?.notes||[]));
   if (r.analysis.clarifier) lines.push(r.analysis.clarifier);
   if (r.missing.length) lines.push('资料缺项　'+r.missing.join('、'));

@@ -30,8 +30,8 @@ function timingText(question) {
   const pieces=question.split(/[，,。；;！!？?]/).filter(Boolean);
   // Use the time of the actual question if it supplies its own boundary.
   const last=pieces.at(-1);
-  if (last && /能|会|收到|赶上|是否|有雨|下雨|几点|什么时候/.test(last) &&
-      /[今明后][日天早晚]|[本下这]周|[本下这]个?月|月底|未来|接下来/.test(last)) return last;
+  if (last && /能|会|收到|赶上|是否|有雨|下雨|下雪|几点|什么时候|穿什么|穿啥|衣着|衣服|短袖|长袖|男[人性生的]?还是女/.test(last) &&
+      /[今明后][日天早晚]|[本下这]周|[本下这]个?月|月底|未来|接下来|\d{1,2}月/.test(last)) return last;
   return pieces.filter((s,i)=>i===pieces.length-1 ||
     !/(?:首轮|第一轮|首批|第一批).{0,6}(?:没(?:有)?抢到|抢完了|没(?:有)?买到|未买到|结束了|售罄)|提交的申请|收到的通知|参加的考试|已经|已[经于在有发交到过收得下进寄通]|(?:收到|获批|通过|递交|申请|参加|寄出|提交|下车|见到|通知|面试完|下完|交完|下雨|转账|买到|发出|结束|下了.{0,4}雨)了|刚刚/.test(s)).join('，');
 }
@@ -52,18 +52,37 @@ function eventTime(question,clock,opts={}) {
     return {...base,kind:'explicit',start,end};
   }
   const rolling=q.match(/(未来|接下来|往后)?(半|\d{1,4}|[一二两三四五六七八九]?十[一二三四五六七八九]?|[一二两三四五六七八九])个?(小时|分钟|天)(内|以内)?/);
-  const part=q.match(/凌晨|上午|中午|下午|傍晚|白天|晚上|早上|清晨|[今明后][早晚]/)?.[0] ?? null;
+  const part=q.match(/凌晨|上午|中午|下午|傍晚|白天|晚上|早上|清晨|正午|夜里|[今明后][早晚]/)?.[0] ?? null;
+  // A point of observation is different from a deadline. Keep vague times vague.
+  if (rolling && !rolling[4] && /^(?:之|以)?后(?!的?几)/.test(q.slice(rolling.index+rolling[0].length))) {
+    const before=q.slice(0,rolling.index);
+    if (/(?:开售|开车|发车|出发|开始|结束|到达|抵达|下班|上车|下车|到站|见面|进门|登机|入场|付款|发货|提交|比赛|开会|散场)(?:之?后|以后|起)?[,，]?$/.test(before) ||
+        /明[日天早晚]|后[日天早晚]|下(?:个?月|周)|(?:点|时)钟?$/.test(before)) {
+      return {...base,kind:'point',at:null,note:'所指时刻还取决于另一时间，不能直接从原问起算。'};
+    }
+    const n=amount(rolling[2]);
+    const at=local!==null && n>0 ? fmt(local+n*({分钟:MIN,小时:60*MIN,天:DAY})[rolling[3]]) : null;
+    return {...base,kind:'point',at,note:at?'按原问推算所指时刻，不设截止时间。':'缺有效原问时刻或时长，保留相对说法。'};
+  }
   const week=q.match(/(下|本|这)?(?:周|星期)([一二三四五六日天])([以之]?前|内)?/);
   const span=q.match(/(?:周|星期)[一二三四五六日天](?:到|至|[-~])(?:周|星期)?([一二三四五六日天])/);
   const monthDay=q.match(/(?:下个?月|本月|这个月|这月)(\d{1,2}|[一二三]?十[一二三四五六七八九]?|[一二两三四五六七八九])[日号]([之以]?前)?/);
-  const namedMonth=q.match(/(?:(\d{4})年)?(\d{1,2}|十[一二]?|[一二三四五六七八九])月(?:份|底|末|内)/);
+  const namedMonth=q.match(/(?:(\d{4})年)?(\d{1,2}|十[一二]?|[一二三四五六七八九])月(?:份|底|末|内|(?=在|去|到|出门|遇到|见到))/);
   const month=q.match(/下(?:个)?月(?:底|末)?|本月|这个月|这月|月底|月末/);
   const date=q.match(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号]([之以]?前)?/);
   const day=q.match(/今[日天早晚]|明[日天早晚]|后[日天早晚]/);
   const hour=q.match(/(?:^|[^\d])([01]?\d|2[0-3]|[一二]?十[一二三四五六七八九]?|[一二两三四五六七八九])(?:点(?:([0-5]?\d)分?|半)?|:([0-5]\d))(?:[之以]?前|截止)/);
-  const kind=rolling && (rolling[1]||rolling[4])?'rolling':date?'date':week?'weekday':day?'day':
+  const daySelected=day && (!month || day.index>month.index);
+  const kind=rolling && (rolling[1]||rolling[4])?'rolling':date?'date':week?'weekday':daySelected?'day':
     /本周|这周|下周|这星期|本星期|下星期/.test(q)?'week':namedMonth||month?'month':hour?'hour':part?'daypart':'unspecified';
-  if (kind==='unspecified') return base;
+  if (kind==='unspecified') {
+    const near=q.match(/等一?下(?![一1个]?[班趟车])|(?:等|待|过)一?会儿?|(?<![^,，。])一会儿?(?:后)?|稍后|马上|待會/)?.[0];
+    if (near) {
+      return {...base,kind:'soon',part:near,reference:local===null?null:fmt(local),
+        note:'相对原问的近时段，未指定具体时刻。'};
+    }
+    return base;
+  }
   const result={...base,kind,part};
   if (local===null) return {...result,note:'缺原问时刻，保留相对时间，不取当前时间。'};
   const now=new Date(local), y=now.getUTCFullYear(), m=now.getUTCMonth();

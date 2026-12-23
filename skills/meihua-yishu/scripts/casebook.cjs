@@ -59,10 +59,16 @@ function render(xs,details) {
   }
   return lines.join('\n');
 }
-function method(chart,r,application,guide,missing) {
+function method(chart,r,application,guide,missing,q='') {
   if (!items.length) {missing.add('reading-cases');return null;}
   if (!application || !guide || ['unclear','closed','choice'].includes(guide.mode)) return null;
   const key=guide.aspect || guide.topic || application.id;
+  // Borrow only the distinction between two plausible images. No old result.
+  const transfer=guide.aspects?.some(x=>x.kind==='attire')?'P03':key==='climate'&&/雪/.test(q)?'P09':null;
+  if (transfer) {
+    const x=items.find(i=>i.id===transfer && i.usable);
+    if (x) return {id:x.id,match:'analogy',lesson:x.lesson};
+  }
   // LF p.149 compares names with actual forces. These illustrations have
   // no linked historical witness. Only use them at the matching transition.
   const pair={'泽水困:6':'P30','地天泰:3':'P31'}[chart.base.name+':'+chart.movingLine];

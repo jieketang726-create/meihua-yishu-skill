@@ -181,7 +181,7 @@ function interpretation(chart,r,q,lesson,mutual,question,missing) {
 }
 function describe(v,images,details) {
   if (!v) return [];
-  const lines=[v.summary];
+  const lines=[v.summary,...(v.situation?.notes||[])];
   if (details && v.method) lines.push(v.method.title+' · '+v.method.rule+v.method.check+'（'+v.method.source+'）');
   if (v.mode==='progress') {
     const {base,changed}=v.whole;

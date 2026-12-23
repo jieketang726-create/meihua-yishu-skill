@@ -42,6 +42,8 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
 --at 2026-06-01T15:00 指原始北京时间；新卦用时辰，原盘只作时令参考。
 --asked-at 2026-06-01T18:30+08:00 原问时刻；--event-offset +08:00 事件当地固定时差。
 --event-start 与 --event-end 使用带时差的时间，含开始不含结束。可只指定结束。
+--setting indoor|heated|outdoor|transition|unknown 相遇环境。--activity active|ordinary|unknown 指对方活动。
+--temperature 3 指目标环境摄氏度。--event-season 春|夏|秋|冬 指事件当地季节，或用 --hemisphere north|south 由事件月份粗辨。
 --place 甲区 只用区域代称；--path first|onboard|next|journey|compare 座位问题的班次范围。
 --weather rain|stop|clear|amount|duration|other；--rain-state unknown|dry|ongoing|prolonged|conditional
 --intent ${Object.keys(goals).join('|')}
@@ -154,7 +156,7 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
   if (r.event) {
     const {time,place,notes:checks}=r.event;
     if (time.end) out.push('所问时段  '+(time.start||'未指定起点')+' 至 '+time.end+'（不含终点）');
-    if (time.note) out.push([time.date,time.part,time.note].filter(Boolean).join(' '));
+    if (time.note) out.push([time.at||time.date,time.part,time.note].filter(Boolean).join(' '));
     if (place?.label) out.push('核对区域  '+place.label);
     out.push(...checks);
   }
@@ -207,15 +209,23 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
 }
 const statuses = { reading: '按专题选用', editor_note: '编者说明', school_only: '流派对照', pending:'待核', comparison:'对照', historic:'旧法参考', supplement:'仅限拆字补充' };
 function cli(argv,input) {
-  // node:util treats a separate negative time offset as an option by default.
-  argv=argv.flatMap((arg,i)=>
-    arg==='--event-offset' && /^-\d\d:\d\d$/.test(argv[i+1]) ? ['--event-offset='+argv[i+1]] :
-    argv[i-1]==='--event-offset' && /^-\d\d:\d\d$/.test(arg) ? [] : [arg]);
+  // node:util otherwise interprets a separate negative number as an option.
+  const normalized=[];
+  for (let i=0;i<argv.length;i++) {
+    const flag=argv[i],value=argv[i+1];
+    if ((flag==='--event-offset' && /^-\d\d:\d\d$/.test(value)) ||
+        (flag==='--temperature' && /^-\d+(?:\.\d+)?$/.test(value))) {
+      normalized.push(flag+'='+value);
+      i++;
+    } else normalized.push(flag);
+  }
+  argv=normalized;
   const {values,tokens,positionals: [command,...args]} = parseArgs({ args: argv, allowPositionals: true,tokens:true,
     options: { svg:{type:'boolean'}, diagram:{type:'boolean'}, json:{type:'boolean'}, details:{type:'boolean'}, question:{type:'string'},
       ...Object.fromEntries(fields.map(k=>[k,{type:'string'}])),stdin:{type:'boolean'},
       domain:{type:'string'},'day-branch':{type:'string'},
       'asked-at':{type:'string'},'event-offset':{type:'string'},'event-start':{type:'string'},'event-end':{type:'string'},
+      setting:{type:'string'},activity:{type:'string'},temperature:{type:'string'},'event-season':{type:'string'},hemisphere:{type:'string'},
       place:{type:'string'},path:{type:'string'},weather:{type:'string'},'rain-state':{type:'string'},
       brief:{type:'boolean'},compact:{type:'boolean'},version:{type:'boolean'},'month-branch':{type:'string'},season:{type:'string'},
       scene:{type:'string'},window:{type:'string'},observation:{type:'string'},rounds:{type:'string'},direct:{type:'boolean'},
@@ -288,6 +298,7 @@ function cli(argv,input) {
     const opts={scene:values.scene,window:values.window,monthBranch:values['month-branch'],season:values.season,
       dayBranch:values['day-branch'],domain:values.domain,
       askedAt:values['asked-at'],eventOffset:values['event-offset'],eventStart:values['event-start'],eventEnd:values['event-end'],
+      setting:values.setting,activity:values.activity,temperature:values.temperature,eventSeason:values['event-season'],hemisphere:values.hemisphere,
       place:values.place,path:values.path,weather:values.weather,rainState:values['rain-state'],
       observation:values.observation,rounds:Number(values.rounds??0),direct:values.direct};
     const reading = K.evidence(chart, values.question, values.topic, values.intent,opts);

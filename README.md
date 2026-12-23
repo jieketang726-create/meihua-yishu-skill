@@ -1,10 +1,10 @@
 <p align="center">
   <img width="88" height="88" src="skills/meihua-yishu/assets/plum.svg" alt="梅间">
 </p>
-<h1 align="center">梅间 · 梅花易数 Skill 3.5.1</h1>
+<h1 align="center">梅间 · 梅花易数 Skill 3.6.0</h1>
 <p align="center">三数或一字起卦　·　五卦同图　·　李峰本解读　·　案例复盘</p>
 <p align="center">
-  <a href="#安装到-codex">安装 3.5.1</a>　·　
+  <a href="#安装到-codex">安装 3.6.0</a>　·　
   <a href="skills/meihua-yishu/SKILL.md">使用说明</a>　·　
   <a href="skills/meihua-yishu/references/data/charts.csv">384 盘对照表</a>　·　
   <a href="LICENSE">MITNC-1.0</a>
@@ -12,7 +12,19 @@
 
 **已经起好卦，直接把截图和问题发给助手。** 梅间先核对图上的本卦、动爻和变卦，不用画面里的报数重新起卦。没有截图也可以打字，例如“巽为风九三动，变风水涣，只看一志愿拟录取”。还没起卦？仍然只需报三个正整数或一个汉字。
 
-## 3.5.1 默认给出详解
+## 3.6.0 把卦放回现场
+
+> $meihua-yishu 离为火九四动，出门去健身。只算出楼后遇到的第一个人。户外只有 3℃，猜人物和上衣，为什么？
+
+> 沿原卦换个条件。进有暖气的训练区后才算，只看第一位正在运动的人，你会改变哪一项？
+
+相同的离象，人物与衣色仍各查各的依据。低温街上先看保暖外层，暖房运动中更像轻便上衣。去健身是问者的安排，路人未必也去。只认第一眼可见的衣服，揭晓后逐项核对。详见[相遇场景对照](skills/meihua-yishu/references/interpretation.md)和[时间、地点与现场条件](skills/meihua-yishu/references/event.md)。
+
+- 原起卦时间、提问时间、事件当地时间分别保留。“等一下”不补具体时刻，“半小时后”与“半小时内”分开处理。跨地时使用所问地点的条件。
+- 已知事实用来排除冲突，常识帮助比较，其余由助手结合卦象推理。补充情况只修正受影响的部分。程序不自动定位或联网取天气。
+- 三数和一字加时、五卦、体用和原盘复核沿用原算法。原先的复盘记录可继续使用。
+
+## 首次解卦默认给出详解
 
 首次解卦先回答问题，展示五卦图，再分段讲清主象、两互与动爻如何改变判断。多项问题分开解释。说“直断”会跳过补问，说“只要结论”会收到一句短答。已有卦想多看一层，直接问“沿原卦展开讲，哪一点最难定”。
 
@@ -106,9 +118,9 @@ node scripts/meihua.cjs case LF-C03
 
 ## 安装到 Codex
 
-下载 [3.5.1 安装包](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v3.5.1/meihua-yishu.zip)和 [SHA-256 校验文件](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v3.5.1/SHA256SUMS)。也可直接使用整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `3.5.1`。
+本版可直接使用整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `3.6.0`。
 
-从 GitHub 安装 3.5.1 时，可在 Codex 中发送以下指令。
+如果需要从 GitHub 安装已发布的 3.5.1，可在 Codex 中发送以下指令。
 
 ```text
 请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v3.5.1/skills/meihua-yishu
@@ -209,7 +221,7 @@ python -B -X utf8 tools/pack.py
 
 持有对应版本原压缩包的维护者可在本地运行 `python -B -X utf8 tools/check_study.py <原压缩包路径>`，按原始记录核对版本和定位。加 `--report 新核对表.md` 可生成按页查阅的本地报告，不含原文。该工具只读取指定的两份 JSONL，日常运行和打包均不需要原资料。
 
-技能版本为 `3.5.1`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
+技能版本为 `3.6.0`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
 
 测试验证计算一致性和资料选择，未验证现实预测准确率。涉及医疗、法律、投资和人身安全，请依据可靠的现实信息和专业意见。提交校勘建议时请附书名、版本、页码和分歧，勿上传整本出版物或含个人信息的卦记。
 

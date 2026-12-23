@@ -166,7 +166,7 @@ function select(chart,r,q='',options={}) {
   }
   const application=applyLesson(r,q,options,primary,missing,question);
   const guide=interpretation(chart,r,q,application,mutual,question,missing);
-  const caseMethod=casebook.method(chart,r,application,guide,missing);
+  const caseMethod=casebook.method(chart,r,application,guide,missing,q);
   return {version:version||null,mode,notes,mutual,images,checks,examples,application,interpretation:guide,caseMethod,missing:[...missing]};
 }
 module.exports={select};
