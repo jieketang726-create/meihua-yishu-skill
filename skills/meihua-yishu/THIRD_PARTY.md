@@ -54,3 +54,7 @@ SPDX-License-Identifier: Unicode-3.0
 ## 《周易》经传
 
 [经传表](references/data/zhouyi.json)摘自 [《周易（正文）》KR1a0001，TLS 底本，固定版本](https://github.com/kanripo/KR1a0001/tree/8284adbf9e3435d713180e24f05bf75f8b7d1d96)。古籍原文属公有领域。数字整理：© [Kanseki Repository](https://www.kanripo.org/)；© [TLS Project（Thesaurus Linguae Sericae）](https://hxwd.org/)。梅间摘录、去排版标记并分卦分爻，未收译文。该独立数据文件按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享，不适用项目 MITNC-1.0 的附加限制。再分发须保留署名、来源、许可及修改说明，改编按相同许可共享。详见[版本、异文与核对](references/classic.md)。
+
+## 梅花易数各本与案例
+
+[九种文本清单](references/data/editions.json)和[核读说明](references/study.md)注明所用版本与定位单位。知识条目、类象提示与案例分析由项目重新组织和表述，卦名、动爻、原数等用于复核。未附现代注解全文、原书影像、整库识别文本或私人资料。原作与各版整理成果的权利仍属各自权利人。上述项目许可只适用于项目独立创作部分。

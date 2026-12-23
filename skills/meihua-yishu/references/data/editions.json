@@ -1,0 +1,117 @@
+{
+  "edition": "ai-readable-20261223-r1",
+  "files": {
+    "chunks": "e160c41eef589d5f4ad186f44f5083a7258b148a772ce277120fc35ee02f45bf",
+    "corpus": "1d87d90e3aa006944ec978d80c7766742ef646663622852eb60875e34f8b04b7"
+  },
+  "sources": {
+    "TW": {
+      "source": "zhouyishu_taiwan",
+      "title": "周易數 · 臺灣國家圖書館 · 七卷八冊",
+      "kind": "竖排 OCR",
+      "tier": "collation",
+      "chunks": 365,
+      "records": 369,
+      "unit": "扫描页",
+      "pages": "1-322,324-370"
+    },
+    "JP": {
+      "source": "xinjuan_zhouyishu_japan",
+      "title": "新鐫周易數 · 日本国立公文书馆",
+      "kind": "竖排 OCR",
+      "tier": "collation",
+      "chunks": 371,
+      "records": 378,
+      "unit": "扫描页",
+      "volumes": [
+        "卷一",
+        "卷二",
+        "卷三",
+        "卷四",
+        "卷五",
+        "卷六"
+      ],
+      "pages": {
+        "卷一": "1-73",
+        "卷二": "1-71",
+        "卷三": "1-64",
+        "卷四": "1-57",
+        "卷五": "1-57",
+        "卷六": "1-55,57"
+      }
+    },
+    "MG": {
+      "source": "meihua_minguo",
+      "title": "梅花易數 · 民國十四年文明書局 · 五卷",
+      "kind": "竖排 OCR",
+      "tier": "collation",
+      "chunks": 224,
+      "records": 231,
+      "unit": "扫描页",
+      "pages": "1-231"
+    },
+    "KR": {
+      "source": "guanmei_korea",
+      "title": "梅花觀梅拆字數全集 · 韓國國立中央圖書館 · 五卷",
+      "kind": "竖排 OCR",
+      "tier": "collation",
+      "chunks": 264,
+      "records": 279,
+      "unit": "扫描页",
+      "pages": "1-185,187-274,276-281"
+    },
+    "K7": {
+      "source": "guanmei_korea73",
+      "title": "梅花觀梅拆字數全集 · 韓國藏本73張",
+      "kind": "竖排 OCR",
+      "tier": "weak",
+      "chunks": 106,
+      "records": 132,
+      "unit": "扫描页",
+      "pages": "1,3-14,16-36,38-39,44,46,48-85,88-101,103-108,110-138,140-141,145-146,148-150"
+    },
+    "LF": {
+      "source": "meihua_lifeng",
+      "title": "梅花易数 · 李峰注解 · 海南出版社",
+      "kind": "横排 OCR",
+      "tier": "core",
+      "chunks": 325,
+      "records": 323,
+      "unit": "扫描页",
+      "pages": "1-323"
+    },
+    "WK": {
+      "source": "meihua_wikisource",
+      "title": "梅花易數 · 维基文库整理本",
+      "kind": "整理文本",
+      "tier": "core",
+      "chunks": 62,
+      "records": 32,
+      "unit": "记录"
+    },
+    "WW": {
+      "source": "wanwu_leixiang",
+      "title": "梅花易数 · 万物类象",
+      "kind": "类象汇编",
+      "tier": "core",
+      "chunks": 8,
+      "records": 5,
+      "unit": "记录"
+    },
+    "GJ": {
+      "source": "gugong_jiuzhou",
+      "title": "故宫珍藏善本 · 梅花易数 · 九州出版社",
+      "kind": "电子书提取",
+      "tier": "core",
+      "chunks": 128,
+      "records": 65,
+      "unit": "记录"
+    }
+  },
+  "note": "扫描版按资料中的扫描页标记，日本本还要指定卷。其余以源内记录顺序编号，从 1 起。索引不作正文，重叠文字、不同载体或转述的同一例不重复计为证据。",
+  "scope": {
+    "core": "按题提供整理后的读法与条件",
+    "collation": "旧本识别稿，仅用于平行段比较",
+    "weak": "识别质量较低，仅供定位，不能单独立论"
+  }
+}

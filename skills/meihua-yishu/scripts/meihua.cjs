@@ -5,6 +5,7 @@ const E = require('./engine.cjs');
 const K = require('./knowledge.cjs');
 
 const { sources } = K;
+const study=require('./study.cjs');
 const {lineName} = E;
 const {scenes,windows,goals}=require('./context.cjs');
 const {topics}=require('./interpret.cjs');
@@ -20,7 +21,11 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
   可用 --base 卦名 或 --upper 上卦 --lower 下卦，--moving 爻名或自下 1–6；
   --changed 可反推动爻。可校验 --mutual、--opposite、--reversed、--body 上、--use 下。
   node scripts/meihua.cjs lookup 天时          查条目、条件和页码
-  node scripts/meihua.cjs sources             列出书目和覆盖范围
+  node scripts/meihua.cjs sources             列出原有 PDF 书目
+  node scripts/meihua.cjs study               列出九种资料和整理范围
+  node scripts/meihua.cjs lookup LF:134       按来源查页，分卷用 JP:卷四:55，李峰本可查 LF:卷三
+  node scripts/meihua.cjs lookup LF-071       也可查 HX-021、JP 或关键词
+  node scripts/meihua.cjs case LF-C03         对读古例与五卦图，不重新起卦
 
 排卦可加 --topic general|weather|planning|transaction|recognition|travel|meeting|lost|marriage|sensitive
 --at 2026-06-01T15:00 指原始北京时间；新卦用时辰，原盘只作时令参考。
@@ -161,6 +166,19 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
   if (r.context) out.push(r.context.focus,r.context.changes);
   if (r.detail) out.push(...r.detail.summary,...describe(r.detail,details));
   if (r.weatherSeason) out.push(monthText(r.weatherSeason));
+  if (r.study) {
+    const {notes,comparisons,mutual,images,checks,examples}=r.study;
+    if (mutual && (mutual.different || details)) out.push('互卦对读  '+mutual.note);
+    for (const item of checks) out.push(phases[item.role]+' '+item.pair+' · '+item.note);
+    if (details) {
+      for (const x of images) {
+        out.push(x.id+' '+x.roles.join('、')+' '+x.trigram+' · '+x.cue);
+        for (const other of x.also) out.push(other.id+' '+other.cue);
+      }
+      for (const x of [...notes,...comparisons]) out.push(x.id+' '+x.title,x.summary,x.limit,study.cite(study.entry(x.id)));
+      for (const e of examples) out.push('参考书例 '+e.id+' · '+e.method);
+    }
+  }
   if (r.sourceStatus==='partial') out.push('部分资料缺失，只引用已核到的内容。');
   if (r.analysis.clarifier) out.push('仅在这个条件未知且会改变判断时问一句', r.analysis.clarifier);
   if (r.references.length) out.push('可查依据  ' + r.references.map(e=>e.id).join(' '));
@@ -186,14 +204,36 @@ function cli(argv,input) {
   if (new Set(options).size!==options.length) throw new Error('同一参数只能指定一次，请核对输入。');
   if (values.version) return E.SKILL_VERSION;
   if (values.help || !command) return HELP;
-  if (['lookup','sources'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
+  if (['lookup','sources','study','case'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
     throw new Error('查资料无需指定问题或专题。');
   }
   let result, render;
-  if (command === 'lookup') {
+  if (command==='study') {
+    if (args.length) throw new Error('study 不接受参数，按书查询请用 lookup 和资料代号。');
+    result=study.stats();
+    render=()=>['随包知识 · '+result.books.length+' 种资料 · '+result.cards+' 条知识 · '+result.images+' 组类象 · '+result.cases+' 个书例',
+      ...result.books.map(b=>b.id+'  '+b.title+' · '+b.records+' 条正文记录 · '+b.links+' 条关联 · '+
+        (values.details?'涉及 '+b.locations+' 个位置 · ':'')+b.scope),
+      ...(values.details?[
+        result.records+' 条正文记录，引用范围涉及 '+result.locations+' 个不同位置。'+result.guides+' 条知识可提示解读，'+result.caseStatus.single+' 个书例可复核单动盘。',
+        ...result.checked.map(p=>'李峰本《'+p.section+'》扫描页 '+p.scan+'，印刷页 '+p.print+'，'+p.version+' PDF 第 '+p.pdf+' 页。')
+      ]:[]),
+      '用 lookup 检索题名、编号或关键词，用 case 和编号查看书例。'].join('\n');
+  } else if (command==='case') {
+    if (args.length!==1) throw new Error('请提供一个书例编号，如 LF-C03。');
+    result=study.getCase(args[0]);
+    render=()=>study.caseText(result);
+  } else if (command === 'lookup') {
     if (args.length !== 1) throw new Error('请输入一个关键词或规则编号。');
     result = K.lookup(args[0]);
-    render = () => result.map(e => [`${e.id} · ${e.title}（${statuses[e.use]}）`, e.summary, ...e.conditions, e.citation].join('\n')).join('\n\n')
+    render = () => result.map(e => {
+      const label=[statuses[e.use]||e.use,e.layer,e.caseStatus].filter(Boolean).join(' · ');
+      const lines=[e.id+' · '+e.title+'（'+label+'）',e.summary,...e.conditions,e.citation];
+      if (e.related?.length) lines.push('相关条目　'+e.related.join(' '));
+      if (e.caseStatus) lines.push('原记与复核　case '+e.id);
+      if (values.details && e.section?.heading) lines.push('李峰本附近章节　'+e.section.heading);
+      return lines.join('\n');
+    }).join('\n\n')
       || '本版摘要未命中，可换关键词或查阅原书。';
   } else if (command === 'sources') {
     if (args.length) throw new Error('sources 不接受参数。');

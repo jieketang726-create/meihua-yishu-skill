@@ -8,6 +8,9 @@ SKILL = ROOT / "skills" / "meihua-yishu"
 FILES = (
     "SKILL.md", "LICENSE", "THIRD_PARTY.md", "agents/openai.yaml", "assets/plum.svg",
     "scripts/context.cjs", "scripts/cast.py", "scripts/interpret.cjs", "scripts/engine.cjs", "scripts/knowledge.cjs", "scripts/meihua.cjs", "scripts/corpus.py",
+    "scripts/study.cjs", "scripts/lessons.cjs", "references/study.md",
+    "references/data/study.json", "references/data/examples.json",
+    "references/data/editions.json", "references/data/lifeng.json",
     "scripts/diagram.cjs", "scripts/imagery.cjs", "references/imagery.md",
     "scripts/season.cjs", "scripts/dynamics.cjs", "scripts/review.py",
     "scripts/existing.cjs", "scripts/screenshot.py", "scripts/domains.cjs", "scripts/strength.cjs",

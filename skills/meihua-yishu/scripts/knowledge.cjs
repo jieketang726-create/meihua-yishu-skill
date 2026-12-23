@@ -1,5 +1,7 @@
 'use strict';
 const engine = require('./engine.cjs');
+const study=require('./study.cjs');
+const {select}=require('./lessons.cjs');
 const {eventTime}=require('./event-time.cjs');
 const {eventContext,isPayout}=require('./event.cjs');
 const {structural,lostItem,imagery,structureAnalysis}=require('./imagery.cjs');
@@ -63,7 +65,7 @@ function lookup(term) {
   const matches = entries.filter(e => [e.id, e.title, e.section, e.source_id, e.summary,
     ...e.tags, ...e.conditions].some(k => k.toLowerCase().includes(q)));
   return matches.map(e => ({ ...e, eligible: active(e), citation: cite(e),
-    locators: locators.filter(l => l.supports.includes(e.id)) }));
+    locators: locators.filter(l => l.supports.includes(e.id)) })).concat(study.lookup(q));
 }
 const normalized = q => String(q || '').normalize('NFKC')
   .replace(/[鐵車搶買訂選補位座轉機錄取聯絡復業學問約審還發賣過開關險]/gu,
@@ -241,7 +243,9 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (options.direct || rounds===2 || (domain && event?.condition!=='closed' && !['overview','compare'].includes(domain.stage))) analysis.clarifier=null;
   analysis.questionsLeft=options.direct || restricted || context?.goal==='identify' ? 0 : 2-rounds;
   if (byShape) method.label=context.goal==='identify'?'辨物与射覆':'失物定位';
-  return { version,...method,imagery:view,context,domain,classic,ruling,event,weather:sky,
+  const study=select(chart,{topic,context,domain,detail,event,weather:sky,imagery:view},focused,options);
+  if (study?.missing.length) missing.push(...study.missing);
+  return { version,...method,study,imagery:view,context,domain,classic,ruling,event,weather:sky,
     scope:restricted?'structure':byShape?'imagery':method.topic==='general'?'general-analogy':'topic-analogy',
     sourceStatus:missing.length?'partial':'available', missing,
     guidance:byShape?view.focus:spec.subject+(method.weatherContext?' 天气是事件背景。':''),
