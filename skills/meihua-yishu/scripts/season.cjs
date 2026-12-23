@@ -70,17 +70,12 @@ function dayContext(parts,branch) {
 function seasonalContext(clock,parts,opts={}) {
   const month=calendar(clock,opts);
   const states=parts.map(({key,name,element})=>{
-    // Keep the narrower v2 reading in state; phase is a separate five-phase inference.
     const phase=month.dominant ? phases[relation(month.dominant,element)] : '未定';
-    const disputed=month.dominant==='火' && ['乾','艮'].includes(name);
-    const state=disputed?'夏衰异文，保留':phase==='未定'?'未定':
-      phase==='旺'?'当旺':phase==='死'?'受月令所克':'未列旺衰';
-    return {key,name,element,state,phase,disputed};
+    const state=phase==='未定'?'未定':phase==='旺'?'当旺':phase==='死'?'受月令所克':'未列旺衰';
+    return {key,name,element,state,phase};
   });
-  const variant=month.dominant==='火' ?
-    '夏衰有乾兑、艮兑两读。兑为共见，乾与艮有分歧，不靠争议项定断。' : null;
   const hour=isBranch(clock?.branch) ? {branch:clock.branch,element:element(clock.branch),
     use:'时支五行仅列背景；按时取爻时已用时辰数，不再加权。'} : null;
-  return {month,day:dayContext(parts,opts.dayBranch),hour,states,variant};
+  return {month,day:dayContext(parts,opts.dayBranch),hour,states};
 }
 module.exports={solarMonth,calendar,seasonalContext,dayContext,peakBranches};

@@ -6,6 +6,7 @@ const K = require('./knowledge.cjs');
 
 const { sources } = K;
 const study=require('./study.cjs');
+const {learn,learnText}=require('./learning.cjs');
 const {lineName} = E;
 const {scenes,windows,goals}=require('./context.cjs');
 const {topics}=require('./interpret.cjs');
@@ -23,6 +24,9 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
   node scripts/meihua.cjs lookup 天时          查条目、条件和页码
   node scripts/meihua.cjs sources             列出原有 PDF 书目
   node scripts/meihua.cjs study               列出九种资料和整理范围
+  node scripts/meihua.cjs learn               列出专题和分批阅读入口
+  node scripts/meihua.cjs learn payment       读到账专题、方法、对照书例与练习
+  node scripts/meihua.cjs learn 1             读第 1 批整理内容，按编号分批通读
   node scripts/meihua.cjs lookup LF:134       按来源查页，分卷用 JP:卷四:55，李峰本可查 LF:卷三
   node scripts/meihua.cjs lookup LF-071       也可查 HX-021、JP 或关键词
   node scripts/meihua.cjs case LF-C03         对读古例与五卦图，不重新起卦
@@ -102,7 +106,7 @@ const positions = { upper:'上',lower:'下' };
 function metadata(c) {
   const notes = [
     `${lineName(c.movingLine-1, c.base.lines[c.movingLine-1])}动（自下第 ${c.movingLine} 爻） · 体在${positions[c.tiPosition]} ${sign(c.ti.number)} · 用 ${sign(c.yong.number)} · ${c.relation}`,
-    c.mutualSource === 'changed' ? '纯乾或纯坤，依异说从变卦取互。' : '按本卦二至四爻取下互，三至五爻取上互。'
+    c.mutualSource === 'changed' ? '纯乾或纯坤，从变卦取互。' : '按本卦二至四爻取下互，三至五爻取上互。'
   ];
   if (c.reversed.number===c.base.number) notes.push('本卦倒序不变，故综卦与本卦同名。');
   if (c.opposite.number===c.reversed.number) notes.push('本卦倒序恰与逐爻反转相同，故错、综同名。');
@@ -117,9 +121,8 @@ function describe(detail,details) {
   const labels=keys=>keys.map(byKey).join('、');
   const out=[`${m.line}${m.change}，${positions[m.side]}卦由${m.from}变${m.to}。可看${m.stage}。`,
     '对照目标  '+c.target, c.transition+'。'+c.timing, monthText(season.month)];
-  if (season.variant) out.push(season.variant);
   const states=season.states.filter(s=>s.phase!=='未定');
-  if (states.length) out.push(states.map(s=>byKey(s.key)+s.name+s.element+' '+(s.disputed?s.state:s.phase)).join('，'));
+  if (states.length) out.push(states.map(s=>byKey(s.key)+s.name+s.element+' '+s.phase).join('，'));
   if (guide) {
     out.push('候选取象  '+guide.options.map(i=>i.trigram+'可取'+i.analogy).join('，')+'。',guide.limit+'。');
     out.push(`错卦${guide.opposite.name} · ${guide.opposite.check}`,`综卦${guide.reversed.name} · ${guide.reversed.check}`);
@@ -167,15 +170,23 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
   if (r.detail) out.push(...r.detail.summary,...describe(r.detail,details));
   if (r.weatherSeason) out.push(monthText(r.weatherSeason));
   if (r.study) {
-    const {notes,comparisons,mutual,images,checks,examples}=r.study;
-    if (mutual && (mutual.different || details)) out.push('互卦对读  '+mutual.note);
+    const {notes,mutual,images,checks,examples,application:a}=r.study;
+    if (a) {
+      out.push('本盘与专题 · '+a.title+' · '+a.id,a.anchor,'书中方法的应用',a.principle,a.contrast);
+      if (a.check) out.push(a.check.title+' · '+a.check.contrast);
+      if (details) out.push('专题所据  '+[...new Set([...a.basis,...(a.check?.basis||[])])].join(' '));
+    }
+    if (mutual && details) {
+      const label=part=>(part.side==='upper'?'上互':'下互')+part.trigram+part.element;
+      out.push('体互为'+label(mutual.body)+'，用互为'+label(mutual.use)+'，都看对原体'+mutual.reference+mutual.element+'的作用。');
+    }
     for (const item of checks) out.push(phases[item.role]+' '+item.pair+' · '+item.note);
     if (details) {
       for (const x of images) {
         out.push(x.id+' '+x.roles.join('、')+' '+x.trigram+' · '+x.cue);
         for (const other of x.also) out.push(other.id+' '+other.cue);
       }
-      for (const x of [...notes,...comparisons]) out.push(x.id+' '+x.title,x.summary,x.limit,study.cite(study.entry(x.id)));
+      for (const x of notes) out.push(x.id+' '+x.title,x.summary,x.limit,study.cite(study.entry(x.id)));
       for (const e of examples) out.push('参考书例 '+e.id+' · '+e.method);
     }
   }
@@ -204,18 +215,23 @@ function cli(argv,input) {
   if (new Set(options).size!==options.length) throw new Error('同一参数只能指定一次，请核对输入。');
   if (values.version) return E.SKILL_VERSION;
   if (values.help || !command) return HELP;
-  if (['lookup','sources','study','case'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
+  if (['lookup','sources','study','case','learn'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
     throw new Error('查资料无需指定问题或专题。');
   }
   let result, render;
-  if (command==='study') {
+  if (command==='learn') {
+    if (args.length>1) throw new Error('请一次选择一个专题或阅读批次。');
+    result=learn(args[0]);
+    render=()=>learnText(result);
+  } else if (command==='study') {
     if (args.length) throw new Error('study 不接受参数，按书查询请用 lookup 和资料代号。');
     result=study.stats();
     render=()=>['随包知识 · '+result.books.length+' 种资料 · '+result.cards+' 条知识 · '+result.images+' 组类象 · '+result.cases+' 个书例',
-      ...result.books.map(b=>b.id+'  '+b.title+' · '+b.records+' 条正文记录 · '+b.links+' 条关联 · '+
+      '本批资料的原文未随包提供。解卦时按需选用整理条目。',
+      ...result.books.map(b=>b.id+'  '+b.title+' · 原资料 '+b.records+' 条 · 随包关联 '+b.links+' 条 · '+
         (values.details?'涉及 '+b.locations+' 个位置 · ':'')+b.scope),
       ...(values.details?[
-        result.records+' 条正文记录，引用范围涉及 '+result.locations+' 个不同位置。'+result.guides+' 条知识可提示解读，'+result.caseStatus.single+' 个书例可复核单动盘。',
+        '原资料共 '+result.records+' 条正文记录，随包整理 '+result.collection.entries+' 项，引用范围涉及 '+result.locations+' 个不同位置。'+result.guides+' 条知识可提示解读，'+result.caseStatus.single+' 个书例可复核单动盘。',
         ...result.checked.map(p=>'李峰本《'+p.section+'》扫描页 '+p.scan+'，印刷页 '+p.print+'，'+p.version+' PDF 第 '+p.pdf+' 页。')
       ]:[]),
       '用 lookup 检索题名、编号或关键词，用 case 和编号查看书例。'].join('\n');

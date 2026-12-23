@@ -33,7 +33,7 @@ test('十二月支的五态与逐日扶克独立；日支不产生分数或日�
   assert.throws(()=>seasonalContext(null,five,{monthBranch:'丑',season:'冬'}),/只指定一个/);
 });
 
-test('交节及缺时盘留空；明确月、日支各自生效；夏衰异文保留',()=>{
+test('交节及缺时盘留空；明确月、日支各自生效；夏火制金生土',()=>{
   const base=E.structure(1,2,3);
   for(const clock of [null,undefined]) {
     const chart={...base,method:'existing',clock};
@@ -50,13 +50,13 @@ test('交节及缺时盘留空；明确月、日支各自生效；夏衰异文�
     assert.equal(daily.strength.states[0].day,'日克卦');
     assert.deepEqual(daily.mediation,inspect(chart).mediation);
     const summer=assess(chart,detail,focus(),{season:'夏'});
-    assert.deepEqual(summer.strength.states.slice(0,2).map(s=>s.level),['异文待核','偏弱']);
+    assert.deepEqual(summer.strength.states.slice(0,2).map(s=>s.level),['偏弱','偏弱']);
     assert.deepEqual(summer.timing.candidates,[]);
   }
-  const disputed=seasonalContext(null,[1,2,7].map(n=>E.trigrams[n-1]),{monthBranch:'午'});
-  assert.deepEqual(disputed.states.map(s=>s.phase),['死','死','相']);
-  assert.deepEqual(disputed.states.map(s=>s.state),['夏衰异文，保留','受月令所克','夏衰异文，保留']);
-  assert.match(disputed.variant,/乾兑、艮兑/);
+  const summerOrder=seasonalContext(null,[1,2,7].map(n=>E.trigrams[n-1]),{monthBranch:'午'});
+  assert.deepEqual(summerOrder.states.map(s=>s.phase),['死','死','相']);
+  assert.deepEqual(summerOrder.states.map(s=>s.state),['受月令所克','受月令所克','未列旺衰']);
+  assert.ok(!('variant' in summerOrder));
   for (const date of [null,undefined,0,'2026-02-29T12:00','1900-03-18T12:00','2100-03-18T12:00']) {
     assert.equal(solarMonth(date).status,'unavailable');
   }

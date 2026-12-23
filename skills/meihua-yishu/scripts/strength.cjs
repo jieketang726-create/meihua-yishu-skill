@@ -21,8 +21,8 @@ function strengthOf(chart,{parts,season},opts) {
     seasonalContext(chart.clock,parts,{...opts,dayBranch:opts.dayBranch??season?.day?.branch}) : season;
   const day=opts.dayBranch!=null && opts.dayBranch!==observed.day?.branch ?
     dayContext(parts,opts.dayBranch) : observed.day;
-  const states=observed.states.map(({key,phase,disputed})=>({
-    key,phase,level:disputed?'异文待核':levels[phase],
+  const states=observed.states.map(({key,phase})=>({
+    key,phase,level:levels[phase],
     day:day?.states.find(s=>s.key===key)?.relation??null
   }));
   return {month:observed.month.dominant,status:observed.month.status,day:day?.branch??null,states,
@@ -35,7 +35,6 @@ function mediationOf({parts,forces,comparison},strength,window) {
   const level=key=>strength.states.find(s=>s.key===key).level;
   function condition(source,affected,bridge) {
     const actor=level(source),target=level(affected);
-    if ([actor,target,level('body')].includes('异文待核')) return '夏衰异文，暂不比较强弱';
     if (actor==='未定') return '月令未定，力度待核';
     if (bridge) return actor==='较强'?'中介得令或得生，仍需两端接通':
       actor==='偏弱'?'中介偏弱，未必接得住':'中介退气，需另核承接条件';
@@ -78,7 +77,6 @@ function timingOf(chart,{parts,comparison},context,strength,opts) {
     for (const p of parts) {
       if (p.key!=='body' && (!['生体','克体'].includes(p.relation) ||
           (comparison?.focus && !comparison.focus.includes(p.key)))) continue;
-      if (strength.states.find(s=>s.key===p.key).level==='异文待核') continue;
       const existing=candidates.find(c=>c.element===p.element);
       if (existing) existing.roles.push(p.key);
       else candidates.push({roles:[p.key],element:p.element,monthBranches:peakBranches(p.element),
@@ -97,8 +95,7 @@ function assess(chart,detail,context,opts={}) {
   const mediation=mediationOf(detail,strength,context.window);
   const timing=timingOf(chart,detail,context,strength,opts);
   const [body,use]=strength.states;
-  const phase=s=>s.level==='异文待核'?'异文待核':s.phase;
-  const month=strength.month?`体${phase(body)}、用${phase(use)}`:'时令未定';
+  const month=strength.month?`体${body.phase}、用${use.phase}`:'时令未定';
   const day=strength.day?`；${strength.day}日另参：体（${body.day}）、用（${use.day}）`:'';
   const links=[...mediation.chains,...mediation.bridges].filter(c=>c.inFocus);
   const clue=links.find(c=>!c.delayed)||links[0];

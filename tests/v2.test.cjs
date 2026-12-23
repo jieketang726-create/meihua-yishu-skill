@@ -17,10 +17,10 @@ const json=(...args)=>JSON.parse(cli(['numbers','6','3','5','--at',at,'--json',.
 test('公开版本、计算版本和资料版本分别标记，精简输出可复算',()=>{
   const form=json('--topic','general','--scene','work','--window','deadline');
   const brief=json('--compact','--topic','general','--scene','work','--window','deadline');
-  assert.equal(cli(['--version']),'3.3.0');
-  assert.equal(form.skillVersion,'3.3.0');
+  assert.equal(cli(['--version']),'3.4.0');
+  assert.equal(form.skillVersion,'3.4.0');
   assert.equal(form.chart.version,'meijian-sancai-hour-v1');
-  assert.equal(form.reading.version,'meijian-references-v2');
+  assert.equal(form.reading.version,'meijian-references-v3');
   assert.deepEqual(brief.chart,form.chart);
   assert.deepEqual(brief.reading.references,form.reading.references.map(e=>e.id));
   assert.deepEqual(brief.reading.detail,form.reading.detail);
@@ -187,11 +187,11 @@ test('十二节月、守界、年界和手工核定，时间与原盘分别处�
   assert.deepEqual(winter.chart,summer.chart);
   assert.equal(winter.reading.detail.season.month.dominant,'水');
   assert.equal(summer.reading.detail.season.month.dominant,'火');
-  assert.match(summer.reading.detail.season.variant,/乾兑、艮兑/);
+  assert.ok(!('variant' in summer.reading.detail.season));
   assert.equal(json('--season','夏').reading.detail.season.month.branch,null);
   assert.equal(json('--month-branch','unknown').reading.detail.season.month.dominant,null);
   const r=K.evidence(E.structure(1,2,3),'','general',undefined,{season:'夏'});
-  assert.equal(r.detail.season.states[0].state,'夏衰异文，保留');
+  assert.equal(r.detail.season.states[0].state,'受月令所克');
   assert.equal(r.detail.season.states[1].state,'受月令所克');
 });
 

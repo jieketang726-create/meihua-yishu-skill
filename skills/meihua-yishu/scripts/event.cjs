@@ -22,21 +22,31 @@ function isPayout(q) {
   const goal=q.split(/[,，。；;！!？?]/).filter(Boolean).at(-1)||'';
   // “已入选…能到账吗” and “已经到账…能收到通知吗” have opposite goals.
   const requested=goal.split(/(?:能否|能不能|会不会|是否|何时|什么时候|会|能)/).at(-1);
-  if (/通知|消息|评上|获批|入围|审批|入选|名单/.test(requested)) return false;
+  if (/通知|回复|回音|回应|答复|消息|评上|获批|入围|审批|入选|名单/.test(requested)) return false;
+  if (/(?:已(?:经)?|确定|刚)(?:评上|获评|入选|获批)/.test(q) &&
+      /(?:拿到|领到|收到|发放|入账|到账)/.test(q) && /奖学金|补助|补贴/.test(q)) return true;
   if (/到账|到帐|入账|打款|发下来/.test(requested)) return true;
+  if (/(?:收到|发到卡|打到卡).{0,10}(?:奖学金|工资|补贴|补助|款项|奖金)/.test(requested) ||
+      /(?:奖学金|工资|补贴|补助|款项|奖金).{0,14}(?:收到|入卡|发到卡|打到卡)/.test(goal)) return true;
   if (/通知|消息|评上|获批|入围|审批|入选|名单/.test(goal) && !/到账|入账/.test(goal)) return false;
   return /到账|到帐|打到卡|入账|打款|钱.{0,8}(?:发下来|能到|会到)|(?:奖学金|工资|款项|补助|补贴).{0,12}(?:发放|发下来|能到)/.test(q);
 }
-function conditionOf(q) {
-  const closure=/(?:比赛|赛事|本场|岗位|职位|招聘|名额|通道|资格|航班|活动|项目).{0,12}(?:已(?:经)?|正式|确定|确认|通知|宣布).{0,5}(?:取消|撤销|关闭|作废|停办|撤掉)|(?:取消|撤销|停办)了(?:这场)?(?:比赛|赛事|岗位|活动)/;
+function conditionOf(q,topic) {
+  const sale=topic==='transaction';
+  // A cancelled flight or unrelated event need not close a later purchase.
+  const closure=sale ?
+    /(?:抢购|开售|发售|预售|售票|开票|下单|购买)(?:活动|通道|资格)?.{0,8}(?:已(?:经)?|正式|确定|确认|通知|宣布).{0,5}(?:取消|撤销|关闭|作废|停办)|(?:取消|撤销|停办)了(?:这场|这次)?(?:抢购|开售|发售|预售|售票)/ :
+    /(?:比赛|赛事|本场|岗位|职位|招聘|名额|通道|资格|航班|活动|项目).{0,12}(?:已(?:经)?|正式|确定|确认|通知|宣布).{0,5}(?:取消|撤销|关闭|作废|停办|撤掉)|(?:取消|撤销|停办)了(?:这场)?(?:比赛|赛事|岗位|活动)/;
   const hypothetical=/如果|假如|万一|假设|要是|倘若|一旦/.test(q);
   const closed=q.split(/[,，。；;！!？?]/).some(clause=>{
     const match=clause.match(closure);
     return match && !/没有|并未|未曾|是否|会不会|可能|未必|并非|不会|不再|有没|尚未|还没|没被|不确定/.test(clause.slice(0,match.index+match[0].length)) &&
       !/^(?:了吗|吗|没有)/.test(clause.slice(match.index+match[0].length));
   });
-  if (!hypothetical && closed && !/恢复|重开|重启|改期|退款|退费|补偿|其他|另一|下一场|新岗位/.test(q)
-      && /夺冠|获奖|晋级|录用|入职|取胜|拿冠军|能赢|应聘|参[加赛]|能报名|能起飞/.test(q)) return 'closed';
+  const reopen=/恢复|重开|重启|改期|退款|退费|补偿|其他|另一|下一场|新岗位/.test(q);
+  const later=sale && /(?:首轮|第一轮|首批).{0,16}(?:取消|关闭).{0,20}(?:第[二三2-9]轮|下一轮|补货|下一批)/.test(q);
+  if (!hypothetical && closed && !reopen && !later &&
+      (sale || /夺冠|获奖|晋级|录用|入职|取胜|拿冠军|能赢|应聘|参[加赛]|能报名|能起飞/.test(q))) return 'closed';
   return hypothetical?'hypothesis':'open';
 }
 // The agent may supply a de-identified label for the *target*, never GPS or
@@ -70,7 +80,7 @@ function eventContext(time,q,topic,context,opts) {
   if (opts.path!==undefined && (!Object.hasOwn(paths,opts.path) || scene!=='seat')) throw new Error('班次范围仅适用于找座，请核对 --scene seat 与 --path。');
   const place=placeOf(q,topic,scene,opts.place);
   const path=scene==='seat'?routeOfRide(q,opts.path):null;
-  const condition=conditionOf(q);
+  const condition=conditionOf(q,topic);
   const contact=/联系|联络|找我|发消息/.test(q);
   const absence=contact && /(?:不再|再也不|继续不|一直不|停止|不来|不主动|不会再|会不会不).{0,5}(?:联系|联络|找我|发消息)/.test(q);
   const payout=topic!=='weather' && !['locate','identify'].includes(context?.goal) && isPayout(q);
@@ -83,4 +93,8 @@ function eventContext(time,q,topic,context,opts) {
   if (place) notes.push('只在原问范围内核实。地点名不取五行，也不等于现场外应。');
   return {time,place,path,condition,polarity:absence?'absence':'occurrence',payout,notes};
 }
-module.exports={eventContext,routeOfRide,isPayout,paths};
+function ambiguousAward(q) {
+  return /奖学金|补助|补贴/.test(q) && /拿到|领到|得到|获得/.test(q) &&
+    !/通知|名单|获评|评上|公示|通过|入选|落选|批准|资格|审核|打款|到账|入账|发放/.test(q) && !isPayout(q);
+}
+module.exports={eventContext,routeOfRide,isPayout,ambiguousAward,paths};

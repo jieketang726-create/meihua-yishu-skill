@@ -1,6 +1,6 @@
 'use strict';
 const { domains, eventOf, choice } = require('./domains.cjs');
-const { routeOfRide,isPayout } = require('./event.cjs');
+const { routeOfRide,isPayout,ambiguousAward } = require('./event.cjs');
 const { structural, objectGoal }=require('./imagery.cjs');
 const { timingText } = require('./event-time.cjs');
 // Answers depend on the event being asked about. These are comparison axes,
@@ -31,9 +31,11 @@ const goals={
 function isSeat(q='') {
   // Venue words in station names do not turn a walk-on ride into a ticket purchase.
   q=q.replace(/(?:体育馆|图书馆|剧院|教室|自习室|餐厅)(?:地铁|公交)?站/g,'站');
+  if (/(?:已(?:经)?|刚刚?)(?:买|抢|订)(?:好|了|到)?(?:车)?票|买(?:好|了)?(?:车)?票(?:之)?后|(?:车)?票(?:已(?:经)?)?买好了/.test(q) &&
+      /(?:上车|车上|[班趟]车|还能|能|会|有没).{0,6}(?:有座|座位|坐到|坐下)/.test(q) && !/选座|订座|座位票|再买/.test(q)) return true;
   if (/买.{0,6}(?:票|座)|抢票|选座|订座|购票|预订|预约|订票|票务|列车票|车票|座位票|硬座票|二等座|剧院|演出|体育馆|餐厅|图书馆|教室|自习室/.test(q)) return false;
   if (/(?:这|下一|第一|另[一1])[班趟].{0,14}(?:座|坐下|坐到)/.test(q)) return true;
-  return /(?:地铁|轻轨|公交|巴士|车上|上车|通勤|动车|火车|公车|列车|大巴).{0,18}(?:座|坐下|坐到|位子|位置|有位|位坐)|(?:有没有座|抢到座|能有座|全程有座)/.test(q);
+  return /(?:地铁|轻轨|公交|巴士|车上|上车|原车|通勤|动车|火车|公车|列车|大巴).{0,18}(?:座|坐下|坐到|位子|位置|有位|位坐)|(?:有没有座|抢到座|能有座|全程有座)/.test(q);
 }
 function windowFor(q,goal,requested,hasPeriod) {
   if (requested) return requested;
@@ -57,7 +59,7 @@ function sceneFor(q,goal,topic,requested) {
   if (goal==='recovery') return 'system';
   if (['transaction','travel','lost'].includes(topic)) return topic;
   if (/申请|审核|审批|批复|批得?下|递交|通过初审/.test(q) || topic==='recognition') return 'application';
-  if (/设备|服务端|系统|程序|渲染|掉线|机器|服务器|推流|联机|网络|账号|软件/.test(q)) return 'system';
+  if (/设备|服务端|网站|门禁|系统|程序|渲染|掉线|机器|服务器|推流|联机|网络|账号|软件/.test(q)) return 'system';
   if (/项目|工作(?!室)|交付|上线|验收|团队|发货|签收/.test(q)) return 'work';
   return 'general';
 }
@@ -67,7 +69,8 @@ function goalFor(question,topic,requested,scene,domain) {
   if (Object.hasOwn(goals,requested)) return requested;
   const object=objectGoal(q,topic);
   if (object) return object;
-  if (isPayout(q)) return /什么时候|几时|多久|几点|哪天|何时|按时/.test(q)?'deadline':'result';
+  if (isPayout(q)) return /什么时候|几时|多久|几点|哪天|何时|按时|按期/.test(q)?'deadline':'result';
+  if (topic==='general' && !scene && !domain && ambiguousAward(q)) return 'unclear';
   if (scene==='seat' || (topic==='general' && isSeat(q))) return routeOfRide(q)==='compare'?'choice':'seat';
   if (['slot','reply'].includes(scene)) return scene;
   if (domain?.endsWith('-choice') || choice.test(q) || /择校|选校|选专业|工作选择|岗位选择|选工作|两份offer|两个offer/i.test(q)) return 'choice';
@@ -96,16 +99,28 @@ function contextFor(chart,method,question,requested,relations,options={}) {
   const path=scene==='seat'?routeOfRide(q,options.path):null;
   let window=windowFor(q,goal,options.window,options.hasPeriod);
   if (!options.window && window==='unspecified' && ['journey','onboard'].includes(path)) window='during';
+  if (!options.window && method.topic==='transaction') {
+    const asked=timingText(q);
+    if (/(?:补货|第[二三2-9]轮|后面|之后|再开售|后续).{0,8}(?:也算|都算|也行|都行|都可以)/.test(asked)) window='during';
+    else if (/不算补货|补货不算|不含补货|不等补货/.test(asked)) window='opening';
+    else if (!['during','continuous'].includes(window) &&
+      /第一批|首批|首发|(?:开售|开抢|开卖|发售).{0,4}(?:马上|立刻|就|即|那一刻|瞬间)|(?:一|刚)(?:开售|开抢|开卖)/.test(asked)) window='opening';
+  }
   const end=relations.find(r=>r.role==='changed' && r.position!==chart.tiPosition);
   const mid=relations.filter(r=>r.role==='mutual').map(r=>r.relationToOriginalBody);
   const supportive=['比和','生体','体克'];
   const opening=chart.relation.replace('用','');
   const lifted = supportive.includes(end.relationToOriginalBody);
+  const slowTrade=method.topic==='transaction' && opening==='体克';
+  const openingDelay=slowTrade && ['opening','continuous'].includes(window);
   const contrasting = lifted!==supportive.includes(opening);
-  const changes = contrasting ? (lifted?'开局受制或耗力，后段出现缓和。':'开局有利条件到后段转弱。') :
+  const changes = openingDelay ? '成交偏迟，赶上开局有阻力。后段才成交不能补算首轮。' :
+    slowTrade && window==='deadline' ? '有机会成交，能否赶在截止前还要看所需时间。' :
+    contrasting ? (lifted?'开局受制或耗力，后段出现缓和。':'开局有利条件到后段转弱。') :
     mid.some(m=>supportive.includes(m)!==lifted) ? '中途有相反线索，不能把过程当结局。' :
     '阶段方向接近，注意未动的一侧不能重复算作助力。';
   return {goal,scene,window,windowFocus:windows[window],focus:goals[goal],changes,
+    ...(slowTrade?{slowTrade,openingDelay}:{}),
     deadlineRelevant:!!options.hasPeriod||['deadline','opening','continuous'].includes(window)||goal==='deadline' || /之前|前[吗能可]|本周|今天|今晚|明天|截止|小时内|首轮/.test(timingText(q)),
     principle:'先用真实条件确定所问的结果。只在答案会改变时补问一次。可用常识理解场景，不得伪造原书案例、机制或现实事实。'};
 }

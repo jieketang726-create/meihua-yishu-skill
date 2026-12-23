@@ -30,9 +30,9 @@ const topics = {
     question:'你具体要判断哪件事能否发生？'
   },
   transaction: {
-    id:'XL-004',label:'交易',
+    studyId:'LF-043',label:'交易',
     subject:'以交易是否做成为准，区分取得资格、下单和付款。不能凭卦推定库存。',
-    cues:['偏能取得','偏难成交','成交费力，留意损耗','偏易成交并有所得','双方条件相合，偏易成交'],
+    cues:['有机会谈成，但成交偏迟','偏难成交','有投入，成交仍费力','成交偏顺','双方条件相合，偏易成交'],
     question:'只算第一次就买到，还是之后补货买到也算？'
   },
   planning: {
@@ -115,4 +115,9 @@ function analyze(chart,topic,relations,sky,question='') {
   return {signals,clarifier,contextPrompts:topic==='weather'?[]:prompts(chart)};
 }
 
-module.exports={topics,analyze};
+// LF-043: a delayed transaction can still complete, but delay counts against an immediate order.
+function favorable(part,context) {
+  if (part.key==='use' && context.openingDelay) return false;
+  return ['生体','比和','体克'].includes(part.relation);
+}
+module.exports={topics,analyze,favorable};

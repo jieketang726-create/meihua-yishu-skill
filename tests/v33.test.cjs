@@ -22,7 +22,7 @@ const cited=question=>ids(ask(question).study.notes);
 
 test('九份文本按来源统计，页码和记录有别，新旧摘要分层',()=>{
   const info=S.stats();
-  assert.equal(E.SKILL_VERSION,'3.3.0');
+  assert.equal(E.SKILL_VERSION,'3.4.0');
   assert.equal(info.records,1814);
   assert.equal(info.locations,468);
   assert.equal(info.books.find(b=>b.id==='LF').locations,286);
@@ -154,40 +154,40 @@ test('观梅、牡丹、叩门借物与旧三个案例逐项比对，原数不�
   assert.match(cli(['case','LF-C03']),/1、5、16（不再加时）/);
 });
 
-test('逐一检查 384 个原盘的位置和两种参照，主判断只按原算法计算',()=>{
-  const map={'体克用':'controls','用克体':'controlled','体生用':'gives','用生体':'receives','比和':'equal'};
-  let diff=0,total=0;
+test('384 盘的体互、用互都以原体为参照，主判断使用相同的关系',()=>{
+  let total=0;
   for (let a=1;a<=8;a++) for (let b=1;b<=8;b++) for (let m=1;m<=6;m++) {
     const c=E.structure(a,b,m);
     const original=structuredClone(c);
     const reading=K.evidence(c,'这个申请能获批吗');
-    const {body,use,different}=reading.study.mutual;
+    const {body,use,reference,element}=reading.study.mutual;
     assert.equal(body.side,m<=3?'upper':'lower');
     assert.notEqual(use.side,body.side);
+    assert.equal(reference,c.ti.name);
+    assert.equal(element,c.ti.element);
     assert.deepEqual(reading.ruling,resolve(reading.detail,reading.context,reading.topic,reading.domain));
     assert.deepEqual(c,original);
-    for (const [part,key,ref] of [[body,'both',c.ti],[use,'default',c.ti],[use,'lifeng',c.yong]]) {
+    for (const part of [body,use]) {
       const t=E.trigrams[c.mutual[part.side]-1];
       assert.equal(part.trigram,t.name);
-      assert.equal(part[key].reference,ref.name);
-      assert.equal(part[key].effect,map[E.relation(ref.element,t.element)]);
+      assert.equal(part.relation,E.relation(c.ti.element,t.element).replace('用',''));
+      assert.equal(part.relation,reading.ruling.path.find(r=>r.key===part.side).relation);
     }
-    assert.equal(different,c.ti.element!==c.yong.element);
     assert.equal(reading.sourceStatus,'available');
     assert.ok(reading.study.notes.length<=4);
     assert.ok(reading.study.notes.every(n=>S.canGuide(S.entry(n.id))));
-    if(different) diff++;
+    assert.doesNotMatch(JSON.stringify(reading),/LF-071|互卦对读|异文待核|两种参照/);
+    assert.ok(!('comparisons' in reading.study));
     total++;
   }
-  // 乾兑、震巽、坤艮各有 2×2 组同五行，坎、离各有 1 组，共 14 组。
-  assert.deepEqual([total,diff,total-diff],[384,300,14*6]);
-  const args=['existing','泽火革','初九'];
-  assert.match(cli(args),/兑金克巽木.+巽木生离火/);
+  assert.equal(total,384);
+  const args=['existing','泽火革','初九','--details'];
+  assert.match(cli(args),/上互乾金.*下互巽木.*原体兑金/);
+  assert.doesNotMatch(cli(args),/巽木生离火|互卦对读/);
   const c=JSON.parse(cli(['existing','乾','九三','--mutual','乾','--compact','--json']));
   assert.equal(c.chart.mutualSource,'base');
-  assert.equal(c.reading.study.mutual.different,false);
   assert.equal(c.reading.study.mutual.use.trigram,'乾');
-  assert.ok(ids(c.reading.study.comparisons).includes('LF-004'));
+  assert.equal(c.reading.study.mutual.use.relation,'比和');
 });
 
 test('天气看本互变六象和制约，同一恒卦按不同动爻比对，无人事判断',()=>{
@@ -222,11 +222,11 @@ test('按真实问题选择获评、入账、限时抢购、班次、约见和�
   assert.ok(!cited('这个月学业奖学金能发下来吗').includes('LF-041'));
   assert.ok(['LF-041','LF-042'].every(i=>cited('我能拿到奖学金吗').includes(i)));
   const sale=ask('今晚首轮能抢到裙子吗');
-  assert.ok(ids(sale.study.comparisons).includes('HX-021'));
-  assert.ok(ids(sale.study.comparisons).includes('LF-007'));
+  assert.ok(ids(sale.study.notes).includes('LF-043'));
+  assert.doesNotMatch(JSON.stringify(sale),/HX-021|LF-007|XL-004|有财|有所得/);
   assert.equal(sale.study.examples[0].id,'LF-C45');
   assert.match(sale.study.notes[0].limit,/锁单/);
-  assert.ok(!ids(K.evidence(E.structure(2,3,1),'能抢到裙子吗').study.comparisons).includes('HX-021'));
+  assert.ok(ids(K.evidence(E.structure(2,3,1),'能抢到裙子吗').study.notes).includes('LF-043'));
   const ride=ask('地铁第一班能抢到座吗',{window:'opening'});
   assert.equal(ride.context.scene,'seat');
   assert.ok(ids(ride.study.notes).includes('LF-061'));
@@ -242,7 +242,7 @@ test('按真实问题选择获评、入账、限时抢购、班次、约见和�
   assert.ok(!cited('我应该选哪个学校').includes('LF-041'));
   assert.ok(ids(ask('确认这周的申请能否获批',{observation:'heard'}).study.notes).includes('HX-010'));
   assert.ok(ids(ask('申请能获批吗',{observation:'none'}).study.notes).includes('HX-016'));
-  assert.ok(ids(ask('今天坐船能出发吗').study.comparisons).includes('HX-039'));
+  assert.ok(cited('今天坐船能出发吗').includes('LF-044'));
   assert.equal(ask('我现在能停药吗').study,null);
   assert.equal(ask('能投资这只股票吗').study,null);
 });
@@ -266,7 +266,7 @@ test('射覆、寻物地点和找回结果分别提示，类象按部位去重�
     assert.ok(x.cue.includes(S.entry(x.id).features.shape));
     assert.equal(x.also[0].cue,S.entry(x.also[0].id).imageHints.identify);
   }
-  assert.ok(ids(ask('射覆，猜有几个',{},'identify').study.comparisons).includes('HX-047'));
+  assert.ok(ids(ask('射覆，猜有几个',{},'identify').study.notes).includes('LF-089'));
   const food=ask('午餐吃什么',{},'identify');
   assert.ok(ids(food.study.notes).includes('HX-014'));
   assert.equal(food.study.examples.length,0);
@@ -301,7 +301,7 @@ test('缺少知识或页码越界时标明缺项，保留可核盘面和既有�
       if (String(file).endsWith('examples.json')) return 'bad-json';
       if (String(file).endsWith('study.json')) {
         const d=JSON.parse(data);
-        d.cards.find(x=>x.id==='LF-071').at[0].span='450';
+        d.cards.find(x=>x.id==='LF-070').at[0].span='450';
         d.cards.find(x=>x.id==='LF-043').at[0].span='9999';
         return JSON.stringify(d);
       }
@@ -314,7 +314,7 @@ test('缺少知识或页码越界时标明缺项，保留可核盘面和既有�
   assert.equal(c.changed.name,'泽山咸');
   assert.equal(r.sourceStatus,'partial');
   assert.equal(r.study.mutual,null);
-  assert.ok(['LF-071','LF-043','LF-C45'].every(id=>r.missing.includes(id)));
+  assert.ok(['LF-070','LF-043','LF-C45'].every(id=>r.missing.includes(id)));
   assert.ok(r.ruling);
   assert.ok(r.references.includes('JZ-002'));
 });

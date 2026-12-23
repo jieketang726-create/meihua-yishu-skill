@@ -3,7 +3,7 @@ const engine = require('./engine.cjs');
 const study=require('./study.cjs');
 const {select}=require('./lessons.cjs');
 const {eventTime}=require('./event-time.cjs');
-const {eventContext,isPayout}=require('./event.cjs');
+const {eventContext,isPayout,ambiguousAward}=require('./event.cjs');
 const {structural,lostItem,imagery,structureAnalysis}=require('./imagery.cjs');
 const {weatherReading}=require('./weather.cjs');
 const fs = require('node:fs');
@@ -37,8 +37,7 @@ const entries=list(index.entries).filter(e=>{
 const rules = new Map(entries.map(e=>[e.id,e]));
 const supplement = {
   'XL-002': 'xuelin-2003-contextual-reasoning',
-  'XL-003': 'xuelin-2003-planning',
-  'XL-004': 'xuelin-2003-transaction-traditional'
+  'XL-003': 'xuelin-2003-planning'
 };
 const { topics,analyze } = require('./interpret.cjs');
 
@@ -62,10 +61,14 @@ function cite(e) {
 function lookup(term) {
   const q = term.trim().normalize('NFKC').toLowerCase();
   if (!q) throw new Error('请输入规则编号或关键词。');
-  const matches = entries.filter(e => [e.id, e.title, e.section, e.source_id, e.summary,
+  // A citation in another note is not an exact lookup of that note.
+  const key=q.toUpperCase();
+  if (/^(?:LF|HX)-(?:[CX])?\d+$/.test(key) || study.sourceList.some(s=>s.id===key)) return study.lookup(q);
+  const exact=rules.get(key);
+  const matches = exact ? [exact] : entries.filter(e => [e.id, e.title, e.section, e.source_id, e.summary,
     ...e.tags, ...e.conditions].some(k => k.toLowerCase().includes(q)));
   return matches.map(e => ({ ...e, eligible: active(e), citation: cite(e),
-    locators: locators.filter(l => l.supports.includes(e.id)) })).concat(study.lookup(q));
+    locators: locators.filter(l => l.supports.includes(e.id)) })).concat(exact?[]:study.lookup(q));
 }
 const normalized = q => String(q || '').normalize('NFKC')
   .replace(/[鐵車搶買訂選補位座轉機錄取聯絡復業學問約審還發賣過開關險]/gu,
@@ -80,6 +83,9 @@ function focusOf(question) {
     .replace(/^[,。;!?\s]+|[,。;!?\s]+$/g,'').trim();
   const explicit=full.split(/只(?:关心|看|问|想问|想知道)|问的是/).at(-1).trim();
   if (explicit===full || explicit.length<2) return full;
+  if (/购买|买到|抢到|抢购|下单|锁单|开售|开抢/.test(full) &&
+      /^(?:在)?(?:开售|开抢|发售|首轮|第一批|第一轮|第[二三2-9]轮|补货|抢购|开卖)/.test(explicit) &&
+      !/发货|送达|到账|退款|退货|签收/.test(explicit)) return full;
   if (lostItem.test(full) && /位置|在哪里|在哪儿|什么地方|方位|从哪找|找回|找到/.test(explicit)) return full;
   if (/雨/.test(full) && /雨|放晴|转晴|天晴|(?:能|会)停|雨势|多久/.test(explicit) &&
       !/影响|耽误|改期|取消|延期|航班|能赶上|出行/.test(explicit)) return full;
@@ -96,7 +102,7 @@ function route(question = '', override) {
   const risk = driving || /药(?:物)?(?:先|自己|给|暂时)?(?:停|断|减|加量|换)|自行(?:停|减|加|换)(?:服|量|药)|涉水|强行过河|冒险过桥|疲劳驾驶|(?:很困|犯困|想睡|打瞌睡|喝了酒|喝酒|醉了).{0,16}(?:开车|开高速|驾驶)|酒驾|安全到家|股票|基金|期货|证券|投资|理财|贷款|收益|赌博|彩票|诊断|治疗|手术|诉讼|判刑|停药|用药|吃药|加药|剂量|病情|术后|术前|康复|伤口|药物|看病|身体不适|怀孕|生病|就诊|疾病|癌症|就医|诊疗|官司|自杀|轻生|借贷|借钱|虚拟币|比特币|炒股|获利|生死|人身安全|危险|急救|急诊|胸痛|自残|跳楼|自伤|自盡|自尽|是否安全|安全吗|能否安全|开刀|药量|借款|诊治|重病|意外事故/.test(safetyText);
   const weather = /见到太阳|见太阳|出太阳|见到阳光|天放晴|雨.{0,12}(?:停|止)|(?:已经|连|已)?下了?.{1,4}天的?雨|(?:下|降|落|停|止|有|无|没|大|小|暴|阵|雷|风|连|久)雨|雨(?:大|小|快结束|是不是|刚停|还要|还会|一直|已经|会|能|要|停|下|势|量|天|水|雪|吗|不)|下雪|降雪|降水|晴(?:天|朗|雨|好|吗|么|了|？|\?|$)|(?:放|转|天|会|能|是|久)晴|阴天|天[气时]|刮风|起风|风力|雷电|打雷|起雾|散雾|多云|阴晴/.test(q);
   const event = /影响|耽误|延误|取消|延期|停办|成交|抢到|买到|能否出[行门]|能不能出[行门]|适合|适不适合|要不要|该不该|比赛.*(?:举行|进行)|航班.*(?:起飞|延误)|赶上|赚钱|卖出|摆摊|出摊|出发|顺利到达|照常举行|帶傘|带伞/.test(q);
-  const transaction = /购买|买到|买下|买卖|购物|抢到|抢购|下单|订购|交易|成交|卖出|抢票|拍下|买不买得到|买票|订票|选座|买.{0,6}(?:票|座)|预订/.test(q);
+  const transaction = /购买|买到|买下|买上|锁单|[抢买]得[到上]|抢[上下]|买卖|购物|抢到|抢购|下单|订购|交易|成交|卖出|抢票|拍下|买不买得到|买票|订票|选座|买.{0,6}(?:票|座)|预订/.test(q);
   const plan = /开幕前|装好|安装完|求谋|谋划|筹划|计划|规划|申请|审批|批复|批得?下|项目.{0,12}(?:完成|推进|落地|交付|通过|上线)/.test(q);
   const extra = (lostItem.test(q)?'lost':inferTopic(q)) || [
     ['lost',/丢了|遗失|失物|能找回|找得到|找回|落在哪|不见了/],
@@ -107,13 +113,14 @@ function route(question = '', override) {
   ].find(([,re])=>re.test(q))?.[0];
   const indirect=/会不会影响|耽误|取消|赶上|是否照常|要不要|回消息|回复|回音|递补|转正|收到通知|恢复|修复|名额|解封|补位/.test(q);
   const aboutWeather=/(?:会不会|是否|几时|几点|多久|会|能|还有|有可能)(?:下雨|下雪|放晴|降雨|刮风|转晴|停雨|雨停)[呢呀吗么？?]*$/.test(q);
-  const alreadyBought=/已.{0,5}(?:买|付款|订票|下单)|买到票了|订好了/.test(q);
+  const alreadyBought=/(?:已(?:经)?|刚刚?)(?:成功|在网上|提前|顺利|在线)?(?:购买|买到|抢到|买了|买票|买下|付款|订票|下单)|(?:买|抢)到票了|订好了/.test(q) ||
+    /(?:买到|买来|买回|刚买)的.{0,10}(?:坏|耐用|寿命|能用多久|丢了|不见)/.test(q);
   const nextEvent=/发货|到货|收货|快递|配送|送到|签收|回消息|回我|回信|回电话|给我.{0,5}答复|回复|回音|收到.{0,8}通知|有消息|面试通知|回覆|补位|递补|候补转正|恢复|修复|解封|白名单/.test(eventOf(q));
   const ride=isSeat(q) && extra!=='lost';
   const impact=weather && /影响|耽误|延误|取消|延期|停办|照常|按时到|赶到/.test(q);
   const topic = risk ? 'sensitive' : override || (isPayout(q)?'general':
     /(?:考试|面试|开会)前.{0,6}赶到|赶得及到/.test(q)?'travel':
-    impact && /航班|列车|到达|出发|赶到|行程|成行|飞机|出行/.test(q) && !ride ? 'travel' :
+    impact && /航班|列车|到达|出发|赶到|行程|成行|飞机|机场|车站|出行/.test(q) && !ride ? 'travel' :
     impact && /考试|比赛/.test(q) && !/通过|合格|夺冠|晋级/.test(q) && !ride ? 'general' :
     aboutWeather || (weather && !event && !indirect && !ride && (!extra || /见到太阳|见到阳光/.test(q))) ? 'weather' :
     nextEvent || ride || /抢到.{0,5}(?:名额|资格|白名单|使用权)/.test(q) ? 'general' :
@@ -167,7 +174,10 @@ function evidence(chart, question = '', override, intent, options={}) {
     if (topic==='lost') ids.add('LY-007');
     for (const part of view.parts) ids.add(imageId(part.number));
   } else if (!restricted) {
-    for (const id of [spec.id,'JZ-002','JZ-003','JZ-004','JZ-005','JZ-010','XL-002']) ids.add(id);
+    // Transactions have one dedicated guide in study.notes. No fallback to the
+    // incompatible acquisition rule if that guide is absent.
+    if (spec.id) ids.add(spec.id);
+    for (const id of ['JZ-002','JZ-003','JZ-004','JZ-005','JZ-010','XL-002']) ids.add(id);
     for (const id of ['JZ-006','JZ-007','JZ-011','LY-017','LY-018','LY-019','LY-020','LY-021']) ids.add(id);
     for (const part of positions(chart)) ids.add(imageId(part.number));
     if (/先天|后天|爻辞|取法/.test(question)) ids.add('LY-001');
@@ -198,6 +208,7 @@ function evidence(chart, question = '', override, intent, options={}) {
   const domain=byShape || (indirect && !options.domain) ? null : describeDomain(chart,focused,topic,context,options);
   if (detail && /装上|安装|装好/.test(focused) && !/假装|安装包/.test(focused)) detail.comparison.target='按要求完成安装';
   if (detail && event.payout) detail.comparison.target='实际到账';
+  if (detail && topic==='recognition' && /奖学金/.test(focused)) detail.comparison.target='获评奖学金';
   if (detail && event.polarity==='absence') detail.comparison.decision='判断联系是否出现，再按原问的否定方向回答。';
   if (domain && detail) detail.comparison.target=domain.target;
   if (options.domain && detail && !domain) missing.push('domains');
@@ -216,7 +227,8 @@ function evidence(chart, question = '', override, intent, options={}) {
         use:'核对本卦动爻与小象的适用条件；变卦仅参卦辞与大象，不再另取一条动爻。'};
     } catch { missing.push('zhouyi'); }
   }
-  if (context?.goal==='unclear') analysis.clarifier='你最想确认的是哪一件事会不会发生？';
+  if (context?.goal==='unclear') analysis.clarifier=ambiguousAward(focused)
+    ?'你问的是能否获评，还是钱能不能实际到账？':'你最想确认的是哪一件事会不会发生？';
   else if (context?.scene==='seat') {
     analysis.clarifier=context.window==='unspecified' &&
       chart.relation.replace('用','')!==detail.parts.at(-1).relation ?
@@ -233,9 +245,12 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (event?.path==='compare' || (context?.scene==='seat' && context?.goal==='choice') ||
       (/问合作|合作能/.test(focused) && topic==='general')) analysis.clarifier=null;
   if (event?.payout && !byShape) {
-    analysis.clarifier=ruling?.orientation==='undetermined' && context.window==='deadline' && !/财务|打款中|已汇|已发放|已转账/.test(focused)
+    analysis.clarifier=ruling?.orientation==='undetermined' && context.window==='deadline' && !/财务|打款中|打款流程|已(?:经)?(?:汇|发放|转账|打款)|等待打款/.test(focused)
       ?'这笔款现在已经交给财务打款了吗？':null;
   }
+  if (topic==='recognition' && /奖学金/.test(focused) && /评上|获评|入选/.test(focused)) analysis.clarifier=null;
+  if (topic==='transaction' && (['opening','during'].includes(context?.window) ||
+      /(?:第[二三2-9]轮|补货|下一轮).{0,8}(?:能|会|能否|有没有)/.test(focused))) analysis.clarifier=null;
   if (method.weatherContext && topic==='general' && /影响|耽误/.test(focused)) analysis.clarifier=null;
   if (!byShape && event?.condition==='closed') analysis.clarifier='这次原有的机会后来重新开放了吗？';
   const rounds=options.rounds??0;
@@ -243,7 +258,7 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (options.direct || rounds===2 || (domain && event?.condition!=='closed' && !['overview','compare'].includes(domain.stage))) analysis.clarifier=null;
   analysis.questionsLeft=options.direct || restricted || context?.goal==='identify' ? 0 : 2-rounds;
   if (byShape) method.label=context.goal==='identify'?'辨物与射覆':'失物定位';
-  const study=select(chart,{topic,context,domain,detail,event,weather:sky,imagery:view},focused,options);
+  const study=select(chart,{topic,context,domain,detail,event,ruling,weather:sky,imagery:view,studyId:spec.studyId},focused,options);
   if (study?.missing.length) missing.push(...study.missing);
   return { version,...method,study,imagery:view,context,domain,classic,ruling,event,weather:sky,
     scope:restricted?'structure':byShape?'imagery':method.topic==='general'?'general-analogy':'topic-analogy',

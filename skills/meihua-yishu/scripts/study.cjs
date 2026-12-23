@@ -120,6 +120,10 @@ function lookup(term) {
   return search(term).map(r=>({...r,eligible:false,conditions:[r.limit],
     source_id:[...new Set(r.at.map(l=>l.book))].join('/'),source_layer:r.layer}));
 }
+// Keep one stable order for the reader. Multiple source locations do not duplicate a lesson.
+function recordIds() {
+  return records.map(row=>row.id);
+}
 function stats() {
   const locations=new Map(sourceList.map(b=>[b.id,new Set()]));
   for (const row of records) for (const {book,volume='',span} of row.at) {
@@ -127,7 +131,9 @@ function stats() {
       for (let n=lo;n<=hi;n++) locations.get(book).add(volume+'/'+n);
     }
   }
+  // Keep records as the original corpus size for earlier integrations.
   return {version,edition:manifest.edition,records:sourceList.reduce((n,b)=>n+b.records,0),
+    collection:{includesSourceTexts:false,entries:records.length,access:'on-demand'},
     locations:[...locations.values()].reduce((n,items)=>n+items.size,0),
     checked:Array.isArray(lifeng.checked)?lifeng.checked:[],
     books:sourceList.map(b=>({...b,locations:locations.get(b.id).size,
@@ -179,12 +185,12 @@ function caseText({item:r,chart,visual:v,label,differences}) {
   if (r.sums) lines.push('原例上数、下数、取爻总数　'+r.sums.join('、')+'（不再加时）');
   if (chart) {
     lines.push(v.caption,v.text,'体 '+chart.ti.name+chart.ti.element+' · 用 '+chart.yong.name+chart.yong.element+' · '+chart.relation,
-      '按梅间单动法核盘，错综为程序补列。'+(chart.mutualSource==='changed'?'纯乾坤依异说从变取互。':''));
+      '按梅间单动法核盘，错综为程序补列。'+(chart.mutualSource==='changed'?'纯乾坤从变取互。':''));
     if (chart.verification.inferredMoving) lines.push('动爻由本变唯一差异反推。');
     if (!r.given.changed) lines.push('变卦由本卦与动爻推得。');
   } else lines.push((differences?.length?'本变相差第 '+differences.join('、')+' 爻。':'')+'无可确认的单动盘，保留原记。');
   return [...lines,r.summary,r.limit,r.citation,'相关条目　'+r.related.join(' ')].join('\n');
 }
 
-module.exports={entry,sourceList,stats,lookup,canGuide,verifyCase,getCase,caseText,
+module.exports={entry,sourceList,stats,recordIds,lookup,canGuide,verifyCase,getCase,caseText,
   idName,exampleName,compareName,imgName,version,cite};

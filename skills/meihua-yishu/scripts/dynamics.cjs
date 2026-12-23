@@ -1,5 +1,6 @@
 'use strict';
 const { trigrams, relation } = require('./engine.cjs');
+const { favorable }=require('./interpret.cjs');
 const { seasonalContext } = require('./season.cjs');
 
 const linePhases = [
@@ -57,8 +58,9 @@ const windows = {
   deadline:['use','upper','lower'],final:['end'],unspecified:['use','upper','lower','end']
 };
 function compare(parts,context) {
-  const phases = parts.slice(1).map(p=>({key:p.key,cue:cues[p.relation],
-    kind:['生体','体克','比和'].includes(p.relation)?'opportunity':'constraint'}));
+  const phases = parts.slice(1).map(p=>({key:p.key,
+    cue:context.slowTrade && p.key==='use' ? '成交偏迟' : cues[p.relation],
+    kind:favorable(p,context)?'opportunity':'constraint'}));
   const positive=phases.filter(p=>p.kind==='opportunity').map(p=>p.key);
   const friction=phases.filter(p=>p.kind==='constraint').map(p=>p.key);
   const focus=windows[context.window];
@@ -66,7 +68,9 @@ function compare(parts,context) {
   const start=easy('use'),end=easy('end');
   const mixed=easy('upper')!==easy('lower');
   const startRole=parts[1].relation, endRole=parts.at(-1).relation;
-  const transition=!start && end ? '先受制或耗力，后来才有可用条件' :
+  const transition=context.openingDelay?'开局有迟滞，不能把稍后成交提前算入':
+    context.slowTrade && context.window==='deadline'?'先核对成约时间，晚成未必赶得上期限':
+    !start && end ? '先受制或耗力，后来才有可用条件' :
     start && !end ? '起头有条件，末段反而受制或耗力' :
     mixed ? '两互方向不同，过程有条件也有阻力' :
     easy('upper')!==start ? '中途与首尾方向有别' :
@@ -77,7 +81,7 @@ function compare(parts,context) {
     seat:{opening:'上车即有座',continuous:'从上车到下车都有座',during:'途中能坐到',final:'下车前能坐到'},
     reply:{opening:'一开始就有明确回音'},
     system:{continuous:'全程保持可用',during:'期间至少恢复一次'},
-    transaction:{opening:'首轮即成交'}
+    transaction:{opening:'首轮即成交',during:'所允许的轮次内至少成交一次',deadline:'在指定期限内成交',final:'最终达成交易'}
   })[context.scene]?.[context.window];
   return {target:target||null,focus,transition,
     attainable:{evidence:positive,check:'有利条件能否在所问时段实际兑现？'},

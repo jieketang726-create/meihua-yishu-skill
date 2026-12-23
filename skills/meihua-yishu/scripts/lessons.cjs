@@ -1,36 +1,18 @@
 'use strict';
-const {trigrams,relation}=require('./engine.cjs');
+const {applyLesson}=require('./learning.cjs');
 const {entry,version,idName:lf,imgName,compareName:hx,exampleName:eg,canGuide}=require('./study.cjs');
 
-// relation(a,b) is defined for a=体. Here the reference changes, so use explicit subjects.
-function compare(ref,other) {
-  const kind=relation(ref.element,other.element);
-  const terms={
-    比和: ['equal',ref.name===other.name?'两者皆为'+ref.name+ref.element:ref.name+'与'+other.name+'同属'+ref.element],
-    体克用:['controls',ref.name+ref.element+'克'+other.name+other.element],
-    用克体:['controlled',other.name+other.element+'克'+ref.name+ref.element],
-    体生用:['gives',ref.name+ref.element+'生'+other.name+other.element],
-    用生体:['receives',other.name+other.element+'生'+ref.name+ref.element]
-  };
-  const [effect,text]=terms[kind];
-  return {reference:ref.name,element:ref.element,effect,text};
-}
-function compareMutual(chart) {
-  const links=[lf(70),lf(71)];
-  if (!canGuide(entry(lf(70))) || entry(lf(71))?.use!=='对读') return null;
+// Position tells us which side a mutual trigram belongs to. Keep the original subject
+// for the relationship, just as in dynamics.positions() and ruling.resolve().
+function mutualReading(chart,parts) {
+  if (!canGuide(entry(lf(70))) || !parts) return null;
   const bodySide=chart.tiPosition;
-  const useSide=bodySide==='upper'?'lower':'upper';
-  const body=trigrams[chart.mutual[bodySide]-1];
-  const use=trigrams[chart.mutual[useSide]-1];
-  const old=compare(chart.ti,use);
-  const alt=compare(chart.yong,use);
-  const different=old.effect!==alt.effect;
-  const label=useSide==='upper'?'上互':'下互';
-  const note=different
-    ? label+use.name+'是用互。梅间对原体看，'+old.text+'。李峰本对本用看，'+alt.text+'。后者说的是所问一方的处境。'
-    : '体用同属'+chart.ti.element+'，用互的生克方向一致，李峰本仍将它归在本用一侧。';
-  return {sources:links,body:{side:bodySide,trigram:body.name,both:compare(chart.ti,body)},
-    use:{side:useSide,trigram:use.name,default:old,lifeng:alt},different,note};
+  function pick(side) {
+    const part=parts.find(p=>p.key===side);
+    return {side,trigram:part.name,element:part.element,relation:part.relation};
+  }
+  return {source:lf(70),reference:chart.ti.name,element:chart.ti.element,
+    body:pick(bodySide),use:pick(bodySide==='upper'?'lower':'upper')};
 }
 
 function weatherNotes(sky) {
@@ -78,14 +60,14 @@ function shapeHints(view,missing){
 }
 function topicPlan(r,q) {
   const {topic,context:c,domain,event,detail}=r;
-  if (event?.payout) return [[lf(42),hx(50)],[]];
+  if (topic==='transaction') return [[r.studyId,hx(25)],[45]];
+  if (event?.payout) return [[lf(42),hx(50)],[53]];
   if (c?.scene==='system'||c?.goal==='recovery') return [[lf(20),hx(57),hx(50)],[]];
   if (c?.scene==='seat') return [[lf(29),hx(13),lf(61)],[]];
   if (domain?.id==='school-choice'||domain?.id==='job-choice') return [[lf(20),hx(4),lf(52)],[]];
   if (c?.goal==='reply' || c?.scene==='reply' || domain?.stage==='reply') return [[lf(45),lf(20)],[53]];
   if (domain?.id==='competition') return [[lf(75),lf(30)],[72,74,75]];
   if (domain?.id==='relationship' || topic==='marriage') return [[lf(37),lf(52)],[38,37]];
-  if (topic==='transaction') return [[lf(43),hx(25)],[45]];
   if (topic==='recognition' || ['education','civil','job'].includes(domain?.id) || c?.scene==='slot') return [[lf(41),hx(25)],[41]];
   if (/奖学金|补助|补贴/.test(q) && /拿到|领到|得到|获得/.test(q)) return [[lf(20),lf(41),lf(42)],[]];
   if (topic==='planning') return [[lf(40),hx(25)],[]];
@@ -99,7 +81,7 @@ function topicPlan(r,q) {
   if (/宴会|饭局|聚餐|请客|吃饭|赴宴|请我吃|饮食/.test(q)) return [[lf(39),hx(14),lf(79)],[8]];
   if (/器物|会坏|耐用|能用多久|使用寿命/.test(q)) return [[lf(65),lf(77)],[]];
   if (/回家|归来|回来|返程|行人|归期/.test(q)) return [[lf(45),hx(36),hx(43)],[53]];
-  if (/合作|合伙|配合|谁帮|依靠/.test(q)) return [[lf(52),lf(27)],[]];
+  if (/合作|合伙|配合|谁帮|帮我|能帮|依靠/.test(q)) return [[lf(52),lf(27)],[]];
   if (c?.scene==='application'||c?.scene==='work'||/签合同|签约|订合约/.test(q)) return [[lf(40),hx(25)],[]];
   if (c?.goal==='deadline') return [[lf(77),lf(68)],[]];
   if (c?.goal==='choice') return [[lf(20),hx(4),lf(52)],[]];
@@ -110,7 +92,7 @@ function topicPlan(r,q) {
 function select(chart,r,q='',options={}) {
   if (r.topic==='sensitive') return null;
   const missing=new Set();
-  const notes=[],examples=[],images=[],comparisons=[];
+  const notes=[],examples=[],images=[];
   const advice=(...keys)=>{
     for (const id of keys) {
       if (!id || notes.some(note=>note.id===id) || notes.length>=4) continue;
@@ -118,12 +100,6 @@ function select(chart,r,q='',options={}) {
       if (!canGuide(card)) { missing.add(id); continue; }
       notes.push({id,title:card.title,summary:card.summary,limit:card.limit});
     }
-  };
-  const contrast=no=>{
-    const id=typeof no==='number'?lf(no):no;
-    const row=entry(id);
-    if (!row || row.use!=='对读') {missing.add(id);return;}
-    comparisons.push({id,title:row.title,summary:row.summary,limit:row.limit});
   };
   const sample=(...ids)=>{
     // Compare a method only within the intended topic. The old answer does not enter any score.
@@ -138,7 +114,7 @@ function select(chart,r,q='',options={}) {
     const item=match||rows.find(row=>row.given.base===chart.base.name)||rows[0];
     if (item) examples.push({id:item.id,match:match?'same-chart':'analogy',method:item.transfer});
   };
-  let mutual=null,checks=[];
+  let mutual=null,checks=[],primary;
   const mode=r.imagery?.mode;
   if (mode==='weather') {
     const sky=r.weather;
@@ -163,19 +139,19 @@ function select(chart,r,q='',options={}) {
     if (mode==='locate') {
       advice(lf(48),lf(49),hx(15));
       if (r.event?.place) advice(hx(44));
-      if (/夹在|缝隙|夹缝|缝里|夹层/.test(q)) contrast(hx(40));
       sample(56,54);
     } else {
       const food=/食物|饭|餐|吃|菜|饮料|喝/.test(q);
       if (food) advice(lf(39),hx(14),hx(60));
       const material=/材质|材料|金属|木头|加工|什么做的/.test(q);
-      if (/几个|几件|多少个|数量|层数|几层|枚数/.test(q)) contrast(hx(47));
+      if (/几个|几件|多少个|数量|层数|几层|枚数/.test(q)) advice(lf(89));
       const form=/朝向|开口|仰|倒扣|形状|外形/.test(q);
       advice(lf(80),lf(88),lf(86),material?hx(46):form?hx(54):hx(7));
       if (!food) sample(81,92,3,76,77);
     }
   } else {
     const [base,similar]=topicPlan(r,q);
+    primary=base[0];
     advice(...base);
     if (options.observation==='none') advice(hx(16));
     if (options.observation && options.observation!=='none') {
@@ -183,24 +159,18 @@ function select(chart,r,q='',options={}) {
         options.observation==='seen'?hx(45):lf(51));
     }
     const d=r.detail, effect=chart.relation.replace('用','');
-    if (r.topic==='transaction'&&effect==='体克') contrast(hx(21));
-    if (r.topic==='travel' && /上船|登船|轮渡|坐船|坐渡轮/.test(q)) contrast(hx(39));
     if (r.context?.goal==='deadline'||r.context?.window==='deadline') advice(lf(77));
     if (d?.mediation.bridges.some(b=>b.inFocus)) advice(lf(69));
     else if (d?.mediation.chains.some(b=>b.inFocus)) advice(lf(57));
     if (d?.parts.at(-1).relation!==effect) advice(lf(29));
-    if (effect==='体克') advice(lf(119));
+    if (effect==='体克' && ['planning','travel','lost','meeting'].includes(r.topic)) advice(lf(119));
     if (r.event?.place) advice(lf(54),hx(8));
-    if (d?.season.month.dominant) advice(lf(59));
+    if (d?.season.month.dominant) advice(d.season.month.dominant==='火'?lf(19):lf(59));
     if (similar.length) sample(...similar);
-    mutual=compareMutual(chart);
-    if (!mutual) {
-      if (!canGuide(entry(lf(70)))) missing.add(lf(70));
-      if (entry(lf(71))?.use!=='对读') missing.add(lf(71));
-    }
+    mutual=mutualReading(chart,d?.parts);
+    if (!mutual) missing.add(lf(70));
   }
-  if (chart.method==='character' && mode!=='weather') contrast(7);
-  if (chart.base.number<=2 && r.topic!=='weather') contrast(4);
-  return {version:version||null,mode,notes,comparisons,mutual,images,checks,examples,missing:[...missing]};
+  const application=applyLesson(r,q,options,primary,missing);
+  return {version:version||null,mode,notes,mutual,images,checks,examples,application,missing:[...missing]};
 }
-module.exports={select,compareMutual};
+module.exports={select};

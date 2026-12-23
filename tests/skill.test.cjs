@@ -166,12 +166,13 @@ test('书目、图像定位、摘要、案例引用互相对应', () => {
     }
   }
   for (const c of cases.cases) valid(cases.source_id,c.citation);
-  assert.equal(entries.filter(K.active).length,45);
+  assert.equal(entries.filter(K.active).length,44);
   assert.equal(entries.filter(r=>r.status==='image_checked').length,55);
   for (const id of ['JZ-009','JZ-P01','JZ-P02','XL-C01','TJ-001','TS-C01']) {
     assert.equal(K.lookup(id)[0].eligible,false);
   }
   const xl = entries.find(e=>e.id==='XL-004');
+  assert.equal(K.active({...xl,use:'reading'}),false);
   for (const patch of [{id:'XL-005'},{method:'other'},{source_layer:'translation'},{status:'needs_review'}]) {
     assert.equal(K.active({...xl,...patch}),false);
   }
@@ -202,7 +203,8 @@ test('天气只看六象。专题、计算和选用范围互不混用', () => {
   for (const t of ['transaction','planning','general','sensitive','weather','recognition','lost','meeting','marriage','travel']) {
     const r=K.evidence(c,'体党 生体 先天 外应 事理',t);
     assert.equal(r.sourceStatus,'available');
-    assert.equal(ids(r).includes('XL-004'),t==='transaction');
+    assert.equal(ids(r).includes('XL-004'),false);
+    assert.equal(r.study?.notes.some(n=>n.id==='LF-043')??false,t==='transaction');
     assert.equal(ids(r).includes('XL-003'),t==='planning');
     assert.equal(ids(r).includes('JZ-013'),t==='weather');
     assert.equal(r.relations.length,['sensitive','weather'].includes(t)?0:4);
