@@ -1,5 +1,7 @@
 # 从五卦图读到所问
 
+用 [按事解卦](interpretation.md) 的专门问法查阅形色、材质、声音、数量与定位。查某一栏可运行 `node scripts/meihua.cjs xiang 乾 射色` 或 `node scripts/meihua.cjs xiang 震 器皿`。生克方向不能取代形状。上互与下互分别看位置，同一个卦出现两次先保留两个角色，再看是一个部位、两层结构或两件东西。
+
 ## 让人和助手看同一幅图
 
 默认贴 `visual.caption` 和 `visual.text`，保留空格。卦名前的本、互、变、错、综与图中五列一一对应。爻位从下向上数，`>` 仅指本卦的动爻。阴线中间有空隙，阳线相连。图上横看本变只差一爻，竖看上三与下三。`visual.rows` 的 `position` 是爻位，`baseName` 只属于本卦，`bits` 是同一高度五列的阴阳。与 `chart.base.lines` 对读时要翻转上下顺序。`table` 仍可用于支持宽表的客户端。

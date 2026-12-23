@@ -1,6 +1,6 @@
 // 梅间的独立排卦实现。爻数组自下而上，卦序按文王六十四卦。
 'use strict';
-const SKILL_VERSION = '3.4.0';
+const SKILL_VERSION = '3.5.0';
 const VERSION = 'meijian-sancai-hour-v1';
 const fs = require('node:fs');
 const path = require('node:path');

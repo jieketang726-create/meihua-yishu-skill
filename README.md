@@ -1,10 +1,10 @@
 <p align="center">
   <img width="88" height="88" src="skills/meihua-yishu/assets/plum.svg" alt="梅间">
 </p>
-<h1 align="center">梅间 · 梅花易数 Skill 3.4</h1>
-<p align="center">三数或一字起卦　·　五卦同图　·　随卦查书　·　41 个专题</p>
+<h1 align="center">梅间 · 梅花易数 Skill 3.5</h1>
+<p align="center">三数或一字起卦　·　五卦同图　·　李峰本解读　·　案例复盘</p>
 <p align="center">
-  <a href="https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v3.4.0/meihua-yishu.zip">下载 3.4.0 安装包</a>　·　
+  <a href="#安装到-codex">安装 3.5.0</a>　·　
   <a href="skills/meihua-yishu/SKILL.md">使用说明</a>　·　
   <a href="skills/meihua-yishu/references/data/charts.csv">384 盘对照表</a>　·　
   <a href="LICENSE">MITNC-1.0</a>
@@ -12,7 +12,20 @@
 
 **已经起好卦，直接把截图和问题发给助手。** 梅间先核对图上的本卦、动爻和变卦，不用画面里的报数重新起卦。没有截图也可以打字，例如“巽为风九三动，变风水涣，只看一志愿拟录取”。还没起卦？仍然只需报三个正整数或一个汉字。
 
-## 3.4 的变化
+## 3.5 怎样解读同一盘
+
+> $meihua-yishu 雷泽归妹初九动，我这班地铁一上车就有座吗？如果途中能坐一段也算呢？
+
+**问上车那一刻，我看多半要先站。问途中有没有机会，我偏向能坐到。** 本用兑金克震木，刚上车时空位不容易轮到你。初爻动后，兑变坎，水转而生木，像是中途有人下车后才有机会。若换了车，下一班的座位就另算。
+
+这是一个读盘示例。使用时助手会展示原盘的五卦图。具体乘客起身只是情境推测。
+
+- **核盘**　三数和一字沿用原有加时法，体互、用互均对原体。问事时限、现场位置和追问不改原卦。
+- **查法**　以李峰注解本为主，按所问选用 44 条篇章读法、412 栏类象、八卦作用来源和 64 卦取象。另有 21 类现代问题的应用提示。字诀收进附录。
+- **对例**　[48 条判断过程](skills/meihua-yishu/references/data/reading-cases.tsv)区分当时条件、原断、后续记载和误判原因。日常只提示能借鉴的辨别方法。旧本残文只供定位。
+- **推断**　助手按实际条件自主取象。重点解释最关键的变化和最容易误判的另一种可能。见[从同一盘读出三种区别](skills/meihua-yishu/references/interpretation.md)。
+
+## 原有专题与对例
 
 **同一个“拿到”，问的是哪一步？** 问奖学金能否评上，先看选拔。已经获评，问这个月能不能收到钱，就要看打款和到账。这一版按用户的问题取用[专题与书例](skills/meihua-yishu/references/study.md)，没有同题故事也可以按实际条件推理。
 
@@ -29,13 +42,14 @@
 
 完整安装后，助手可以在本机运行排卦程序，按问题查阅整理好的知识、类象、卦例和来源。比如问“这个月奖学金能到账吗”，会取出有关实际入账和时限的提示。问“我能评上吗”则改查选拔条件。同一卦照常复用。
 
-9 种资料的 1,814 条正文留在原始资料库。随包有 190 条摘要、8 组类象和 95 个书例，共 293 项，附来源位置。安装不会训练模型，换个会话依旧可以从文件里查阅。请安装完整目录，只复制 `SKILL.md` 会缺少程序和知识库。
+9 种资料的 1,814 条正文留在原始资料库。随包有 190 条摘要、8 组类象和 95 个书例，基础库共 293 项，另有本次扩展的查表与读书笔记。资料均附来源位置。安装不会训练模型，换个会话依旧可以从文件里查阅。请安装完整目录，只复制 `SKILL.md` 会缺少程序和知识库。
 
 | 用法 | Agent 能读到的内容 |
 |---|---|
 | 直接问卦 | 自动选取一个主专题，联系当前盘面，必要时再补一项检查。另有至多 4 条知识提示、1 个书例的用法及相应类象。历史结果与练习答案不参与新卦判定 |
 | 按主题学 | 用 `learn payment` 等命令查方法、两则对照书例和一道新情境练习，核实哪一项条件会改变判断 |
-| 读完随包整理 | 用 `learn 1` 到 `learn 30` 依次读取，每批最多 10 项。通过编号核对进度。实际能同时读多少取决于助手的上下文长度 |
+| 查本次扩展 | 用 `book LF:149`、`xiang 兑 信音`、`xiang 泽水困`、`lookup J34` 或 `cases 误断` 看出处和误断 |
+| 通读基础库 | 用 `learn 1` 到 `learn 30` 依次读取，每批最多 10 项。通过编号核对进度。实际能同时读多少取决于助手的上下文长度 |
 
 > $meihua-yishu 教我用书中的方法区分“能评上奖学金”和“钱能到账”。先讲一个例子，再换道题让我试一下。
 
@@ -84,9 +98,9 @@ node scripts/meihua.cjs case LF-C03
 
 ## 安装到 Codex
 
-**3.4.0** 可直接使用整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `3.4.0`。
+**3.5.0** 可直接使用整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `3.5.0`。
 
-在 Codex 里也可以直接发送这句，安装固定版本。
+如需从 GitHub 安装此前发布的 3.4.0，可在 Codex 中发送以下指令。
 
 ```text
 请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v3.4.0/skills/meihua-yishu
@@ -145,6 +159,10 @@ node scripts/meihua.cjs case LF-C03
 
 | 随包内容 | 用途 |
 |---|---|
+| [篇章读法](skills/meihua-yishu/references/data/lifeng-guides.tsv)与[通读笔记](skills/meihua-yishu/references/data/lifeng-reading.tsv) | 44 条读法和 91 组段落笔记。主本 323 条扫描记录均有段落索引，含卷首与附页。未逐字校勘 |
+| [八卦取象](skills/meihua-yishu/references/data/lifeng-trigrams.tsv)与[类象分栏](skills/meihua-yishu/references/data/lifeng-images.tsv) | 卷一类属 216 栏，卷三卦应 196 栏。按题查寻物、射色、声音、器用等内容 |
+| [六十四卦辨义](skills/meihua-yishu/references/data/hexagram-sense.tsv)与[所问事项](skills/meihua-yishu/references/data/reading-topics.tsv) | 64 卦各有取象与相反条件。21 类问题各给出 8 个现代类比 |
+| [判断过程与核验](skills/meihua-yishu/references/data/reading-cases.tsv) | 38 条以李峰本为首要来源，10 条以其他版本为首要来源。与原有书例有重叠，不能合计为独立样本 |
 | [九种资料](skills/meihua-yishu/references/data/editions.json)与[知识条目](skills/meihua-yishu/references/data/study.json) | 李峰本 125 条，另有 65 条补充与对读，其中共 108 条可提示解读。另列八卦类象 |
 | [解读专题与练习](skills/meihua-yishu/references/data/practice.json) | 41 个专题按现有条目编写，附来源编号、对例和练习。未重复计入 293 项 |
 | [书例与复核](skills/meihua-yishu/references/data/examples.json) | 共 95 个，含下方三个古例在李峰本的对应记载，同一故事不重复计证 |
@@ -165,6 +183,9 @@ node scripts/meihua.cjs case LF-C03
 普通用户在对话中提问即可。开发者可以在仓库根目录运行这些命令。`--at` 是原始北京时间，省略时仅新起卦使用当前时辰。原盘没有时间仍可解卦。
 
 ```sh
+node skills/meihua-yishu/scripts/meihua.cjs existing 雷泽归妹 初九 --scene seat --window opening --brief --json
+node skills/meihua-yishu/scripts/meihua.cjs xiang 乾 射色
+node skills/meihua-yishu/scripts/meihua.cjs cases P17
 node skills/meihua-yishu/scripts/meihua.cjs existing 雷火丰 初九 --changed 雷山小过 --source screenshot
 node skills/meihua-yishu/scripts/meihua.cjs existing 巽为风 --changed 风水涣 --month-branch 子 --domain education --question '一志愿能拟录取吗' --json --compact
 node skills/meihua-yishu/scripts/meihua.cjs character 梅 --at 2026-12-21T15:00 --topic planning
@@ -178,9 +199,9 @@ python -B -X utf8 -m unittest discover -s tests
 python -B -X utf8 tools/pack.py
 ```
 
-持有对应版本原压缩包的维护者可在本地运行 `python -B -X utf8 tools/check_study.py <原压缩包路径>`，按原始记录核对版本和定位。该工具只读取指定的两份 JSONL，日常运行和打包均不需要原资料。
+持有对应版本原压缩包的维护者可在本地运行 `python -B -X utf8 tools/check_study.py <原压缩包路径>`，按原始记录核对版本和定位。加 `--report 新核对表.md` 可生成按页查阅的本地报告，不含原文。该工具只读取指定的两份 JSONL，日常运行和打包均不需要原资料。
 
-技能版本为 `3.4.0`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
+技能版本为 `3.5.0`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
 
 测试验证计算一致性和资料选择，未验证现实预测准确率。涉及医疗、法律、投资和人身安全，请依据可靠的现实信息和专业意见。提交校勘建议时请附书名、版本、页码和分歧，勿上传整本出版物或含个人信息的卦记。
 

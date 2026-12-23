@@ -1,6 +1,6 @@
 'use strict';
 const {applyLesson}=require('./learning.cjs');
-const {entry,version,idName:lf,imgName,compareName:hx,exampleName:eg,canGuide}=require('./study.cjs');
+const {entry,version,idName:lf,compareName:hx,exampleName:eg,canGuide}=require('./study.cjs');
 
 // Position tells us which side a mutual trigram belongs to. Keep the original subject
 // for the relationship, just as in dynamics.positions() and ruling.resolve().
@@ -33,34 +33,14 @@ function weatherNotes(sky) {
   return checks;
 }
 
-const shapeNames={upper:'上互',lower:'下互',body:'原体',use:'本用',end:'变用'};
-function shapeHints(view,missing){
-  const locate=view.mode==='locate';
-  const seen=new Map();
-  const roles=locate?['end','upper','lower']:['body','use','upper','lower','end'];
-  for (const role of roles) {
-    const part=view.parts.find(p=>p.key===role);
-    if (!part) continue;
-    const id=imgName(part.number);
-    const r=entry(id);
-    if (!r?.features || r.features.trigram!==part.name) {missing.add(id);continue;}
-    if (seen.has(id)) {seen.get(id).roles.push(shapeNames[role]);continue;}
-    const f=r.features;
-    const cue=locate ? (role==='end'?f.direction+'，':'')+f.place+'，'+f.shape :
-      f.shape+'。'+f.action;
-    const also=[];
-    for (const k of r.related||[]) {
-      const item=entry(k);
-      if (canGuide(item) && item.imageHints?.[view.mode]) also.push({id:k,cue:item.imageHints[view.mode]});
-      else missing.add(k);
-    }
-    seen.set(id,{id,roles:[shapeNames[role]],trigram:f.trigram,cue,also});
-  }
-  return [...seen.values()];
-}
+const O=require('./object-reading.cjs');
+const {interpretation}=require('./interpretation.cjs');
+const casebook=require('./casebook.cjs');
 function topicPlan(r,q) {
   const {topic,context:c,domain,event,detail}=r;
   if (topic==='transaction') return [[r.studyId,hx(25)],[45]];
+  if (event?.parcel==='delivery') return [[lf(45),lf(20),hx(36)],[53]];
+  if (event?.parcel==='dispatch') return [[lf(44),lf(20),hx(36)],[51]];
   if (event?.payout) return [[lf(42),hx(50)],[53]];
   if (c?.scene==='system'||c?.goal==='recovery') return [[lf(20),hx(57),hx(50)],[]];
   if (c?.scene==='seat') return [[lf(29),hx(13),lf(61)],[]];
@@ -116,6 +96,7 @@ function select(chart,r,q='',options={}) {
   };
   let mutual=null,checks=[],primary;
   const mode=r.imagery?.mode;
+  const question=mode==='identify'?O.aspect(q):null;
   if (mode==='weather') {
     const sky=r.weather;
     advice(lf(31));
@@ -135,19 +116,25 @@ function select(chart,r,q='',options={}) {
     else if (chart.base.name==='雷风恒'&&['rain','clear'].includes(sky.target)) sample(29,30);
     else if (chart.base.name==='地天泰' && sky.rain.length) sample(31);
   } else if (mode==='identify' || mode==='locate') {
-    images.push(...shapeHints(r.imagery,missing));
+    images.push(...O.shapeHints(r.imagery,question,missing));
     if (mode==='locate') {
       advice(lf(48),lf(49),hx(15));
       if (r.event?.place) advice(hx(44));
       sample(56,54);
     } else {
-      const food=/食物|饭|餐|吃|菜|饮料|喝/.test(q);
-      if (food) advice(lf(39),hx(14),hx(60));
-      const material=/材质|材料|金属|木头|加工|什么做的/.test(q);
-      if (/几个|几件|多少个|数量|层数|几层|枚数/.test(q)) advice(lf(89));
-      const form=/朝向|开口|仰|倒扣|形状|外形/.test(q);
-      advice(lf(80),lf(88),lf(86),material?hx(46):form?hx(54):hx(7));
-      if (!food) sample(81,92,3,76,77);
+      const {kind}=question;
+      if (kind==='count') advice(lf(89));
+      if (kind==='food'||kind==='taste') advice(lf(39),hx(14),hx(60));
+      if (kind==='color') advice(lf(17),lf(80),lf(87));
+      if (kind==='sound') advice(lf(15),lf(74));
+      if (kind==='material') advice(lf(84),hx(46));
+      advice(lf(80));
+      if (O.transform(r.imagery,question)) advice(lf(86));
+      if (O.combine(r.imagery,question)) advice(lf(81));
+      if (kind==='shape') advice(hx(54));
+      if (['identify','shape','material','function'].includes(kind)) advice(lf(88));
+      if (!['food','taste','sound','color','count'].includes(kind)) sample(81,92,3,76,77);
+      else if (kind==='count') sample(90,91);
     }
   } else {
     const [base,similar]=topicPlan(r,q);
@@ -171,6 +158,8 @@ function select(chart,r,q='',options={}) {
     if (!mutual) missing.add(lf(70));
   }
   const application=applyLesson(r,q,options,primary,missing);
-  return {version:version||null,mode,notes,mutual,images,checks,examples,application,missing:[...missing]};
+  const guide=interpretation(chart,r,q,application,mutual,question,missing);
+  const caseMethod=casebook.method(chart,r,application,guide,missing);
+  return {version:version||null,mode,notes,mutual,images,checks,examples,application,interpretation:guide,caseMethod,missing:[...missing]};
 }
 module.exports={select};

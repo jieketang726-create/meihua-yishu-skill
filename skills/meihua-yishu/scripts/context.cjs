@@ -44,7 +44,7 @@ function windowFor(q,goal,requested,hasPeriod) {
   if (/到站前.{0,8}坐|到下车前.{0,8}坐|中途|途中|半路|路上能|坐一段|后来也算|补货也算|至少.{0,4}一次|哪怕.{0,5}一站/.test(q)) return 'during';
   // 志愿 is the requested route, not a round. A round that has already
   // finished is background, not the deadline for a later decision.
-  if (/上车.{0,4}(?:就|即|马上|立刻|直接)|刚上车|第一时间|首轮|第一轮|开售即|一开始/.test(q)) return 'opening';
+  if (/上车.{0,4}(?:就|即|马上|立刻|直接)|刚上车|一上车|第一时间|首轮|第一轮|开售即|一开始/.test(q)) return 'opening';
   if (goal==='seat'||goal==='choice') return 'unspecified';
   if (hasPeriod) return 'deadline';
   if (goal==='deadline'|| /今晚|本周|今天|明早|明晚|明天|后天|月底|之?前[能可吗]|截止|小时内|点前|周[一二三四五六日天]前/.test(q)) return 'deadline';
@@ -74,15 +74,21 @@ function goalFor(question,topic,requested,scene,domain) {
   if (scene==='seat' || (topic==='general' && isSeat(q))) return routeOfRide(q)==='compare'?'choice':'seat';
   if (['slot','reply'].includes(scene)) return scene;
   if (domain?.endsWith('-choice') || choice.test(q) || /择校|选校|选专业|工作选择|岗位选择|选工作|两份offer|两个offer/i.test(q)) return 'choice';
-  if (/^(咋样|如何|怎么样|这事|这个|他呢|能成吗|行不行|帮我看看)[？?。]*$/.test(q)) return 'unclear';
+  // A bare pronoun or an empty request is insufficient. Leave an actual
+  // object intact even if it ends with exactly the same question.
+  if (q && topic==='general' && !scene && !domain) {
+    const subject=q.replace(/^(?:请问|想问一下|帮我看看)?(?:我(?:们)?的?)?/,'')
+      .replace(/(?:咋样|如何|怎么样|(?:能不能|能否|能|会不会)(?:行|成|办成|成功)|成不成|行不行)?[吗呢呀？?。]*$/,'');
+    if (/^(?:这(?:件|个)?事(?:情)?|这个|那件事|他)?$/.test(subject)) return 'unclear';
+  }
   if (/为什么|原因|卡在哪里|哪儿出了问题/.test(q)) return 'cause';
   if (/(?:如果|假如|要是).{0,8}通知.{0,10}入围/.test(q)) return 'slot';
-  if (/回复|回信|回我|回音|回消息|回电话|收到.{0,8}通知|会通知|答复|面试通知|通知.{0,5}(?:什么时候|几点|何时|多久|哪天|会发)|有消息|回覆/.test(q)) return 'reply';
+  if (/回复|回信|回我|回音|回消息|回电话|收到.{0,8}通知|会通知|(?:会|能|要)发通知|(?:发货|物流|快递|付款|入账|打款|到账|获奖|转账|发放|获评|发钱)(?:消息|通知)|(?:他|她|对方|朋友).{0,8}(?:会|能|主动)(?:不再|不|再|主动)?(?:联系|联络|找)我|答复|面试通知|通知.{0,5}(?:什么时候|几点|何时|多久|哪天|会发)|有消息|回覆/.test(q)) return 'reply';
   if (/候补|递补|排上|中签|补位|白名单|候选池/.test(q) ||
       (topic!=='recognition' && /转正|名额|入围/.test(q) && domain!=='job')) return 'slot';
   if (/恢复(?!联系|关系|联络|感情)|解封|重连|修好|修复(?!关系|感情)|复原|救回|复播|稳定运行/.test(q)) return 'recovery';
   if (topic==='lost' && /什么时候|何时|哪天|几时|多久|几点/.test(q)) return 'deadline';
-  if (/按时|准点|来得及|赶得上|截止|之前|周[一二三四五六日天]前|点前|号前|今晚内|今天内|多久|几点|哪天|如期|准时/.test(q)) return 'deadline';
+  if (/什么时候|何时|几时|按时|准点|来得及|赶得上|截止|之前|周[一二三四五六日天]前|点前|号前|今晚内|今天内|多久|几点|哪天|如期|准时/.test(q)) return 'deadline';
   if (/趋势|走势|走向|接下来怎样|发展如何/.test(q)) return 'trend';
   return 'result';
 }

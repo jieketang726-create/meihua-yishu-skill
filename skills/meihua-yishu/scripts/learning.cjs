@@ -33,7 +33,7 @@ function learn(key) {
     const chapters=Array.from(lessons.values(),l=>({id:l.id,title:l.title,missing:checkLesson(l)}));
     const guides=new Set([...lessons.values()].flatMap(l=>l.basis).filter(id=>S.canGuide(S.entry(id)))).size;
     return {mode:'index',version:data?.version||null,chapters,guides,total,pages,pageSize:PAGE_SIZE,
-      scope:'按主题读方法和对例，按批次读全部随包整理。原书全文未附带。浏览目录不代表已读完。'};
+      scope:'按主题读方法和对例，按批次读基础条目。查篇章、卦象或判断过程，另用 book、xiang 或 cases。未附原书全文。浏览目录不代表已读完。'};
   }
   const q=String(key).normalize('NFKC').trim().toLowerCase();
   if (/^\d+$/.test(q)) {
@@ -54,10 +54,10 @@ function learnText(r) {
   const show=xs=>xs.flatMap(x=>['',x.id+' '+x.title+' · '+x.layer+' · '+x.use,
     ...(x.given?['原例 '+x.given.base+(x.given.changed?' 变 '+x.given.changed:'')+' · '+x.basis]:[]),
     x.summary,x.limit,...(x.transfer?['可借鉴的用法　'+x.transfer]:[]),x.citation]);
-  if (r.mode==='index') return ['梅间 · '+r.chapters.length+' 个专题 · '+r.guides+' 条解读提示 · '+r.total+' 项整理',
+  if (r.mode==='index') return ['梅间 · '+r.chapters.length+' 个专题 · '+r.guides+' 条解读提示 · '+r.total+' 项基础整理',
     r.scope,'按主题用 learn 加代号。分批通读用 learn 1 至 learn '+r.pages+'，每批至多 '+r.pageSize+' 项。',
     ...r.chapters.map(x=>x.id+'  '+x.title+(x.missing.length?'（缺资料）':''))].join('\n');
-  if (r.mode==='batch') return ['随包整理 · 第 '+r.page+' / '+r.pages+' 批',r.scope,...show(r.entries),'',
+  if (r.mode==='batch') return ['基础整理 · 第 '+r.page+' / '+r.pages+' 批',r.scope,...show(r.entries),'',
     r.next?'下一批用 learn '+r.next:'已到最后一批。'].join('\n');
   return [r.title,r.scope,'',r.principle,r.contrast,'','所据方法',...show(r.guides),'','对照书例',...show(r.examples),
     '','换个情境',r.exercise,'','可核对的区别',r.answer].join('\n');

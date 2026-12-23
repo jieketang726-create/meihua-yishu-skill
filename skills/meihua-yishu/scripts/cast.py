@@ -12,7 +12,7 @@ import unicodedata
 
 DATA = Path(__file__).resolve().parents[1] / "references/data"
 BEIJING = timezone(timedelta(hours=8))
-VERSION = '3.4.0'
+VERSION = '3.5.0'
 
 
 def find_row(name, key, value, delimiter):

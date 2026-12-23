@@ -6,6 +6,10 @@ const K = require('./knowledge.cjs');
 
 const { sources } = K;
 const study=require('./study.cjs');
+const atlas=require('./atlas.cjs');
+const brief=require('./brief.cjs');
+const casebook=require('./casebook.cjs');
+const {describe:describeReading}=require('./interpretation.cjs');
 const {learn,learnText}=require('./learning.cjs');
 const {lineName} = E;
 const {scenes,windows,goals}=require('./context.cjs');
@@ -24,11 +28,14 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
   node scripts/meihua.cjs lookup 天时          查条目、条件和页码
   node scripts/meihua.cjs sources             列出原有 PDF 书目
   node scripts/meihua.cjs study               列出九种资料和整理范围
+  node scripts/meihua.cjs xiang 兑 信音       查一卦一栏，可单用 xiang 射色 或 xiang 泽水困
+  node scripts/meihua.cjs book LF:149         查李峰本读书笔记，支持篇名或主题
   node scripts/meihua.cjs learn               列出专题和分批阅读入口
   node scripts/meihua.cjs learn payment       读到账专题、方法、对照书例与练习
   node scripts/meihua.cjs learn 1             读第 1 批整理内容，按编号分批通读
   node scripts/meihua.cjs lookup LF:134       按来源查页，分卷用 JP:卷四:55，李峰本可查 LF:卷三
   node scripts/meihua.cjs lookup LF-071       也可查 HX-021、JP 或关键词
+  node scripts/meihua.cjs cases 误断         查判断过程，可查 P17、LF:149、题目和传本代号
   node scripts/meihua.cjs case LF-C03         对读古例与五卦图，不重新起卦
 
 排卦可加 --topic general|weather|planning|transaction|recognition|travel|meeting|lost|marriage|sensitive
@@ -46,7 +53,7 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
 --observation seen|heard|thought|mixed|none  仅标记当时确有的观察类型
 --rounds 0|1|2 已补问轮数，--direct 跳过补问，--version 查看安装版本。
 可用 --question "原问"。选择固定专题可避免在命令行留下原问。追问不重排。
---diagram 只显示五卦图，--svg 输出独立矢量图。--json 返回逐爻图、结构化结果和五卦表，--compact 压缩排盘 JSON 的引文，--details 展开文字版依据。`;
+--brief 精简为五卦与本题要点，可与 --json 同用。--diagram 只显示五卦图，--svg 输出独立矢量图。--json 返回逐爻图、结构化结果和五卦表，--compact 压缩排盘 JSON 的引文，--details 展开文字版依据。`;
 
 function calculate(command, args, at, opts={}, input) {
   const keys=fields.filter(k=>k!=='at' && opts[k]!==undefined);
@@ -171,11 +178,13 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
   if (r.weatherSeason) out.push(monthText(r.weatherSeason));
   if (r.study) {
     const {notes,mutual,images,checks,examples,application:a}=r.study;
+    out.push(...describeReading(r.study.interpretation,images,details));
     if (a) {
       out.push('本盘与专题 · '+a.title+' · '+a.id,a.anchor,'书中方法的应用',a.principle,a.contrast);
       if (a.check) out.push(a.check.title+' · '+a.check.contrast);
       if (details) out.push('专题所据  '+[...new Set([...a.basis,...(a.check?.basis||[])])].join(' '));
     }
+    if (r.study.caseMethod && details) out.push('对例 '+r.study.caseMethod.id+'　'+r.study.caseMethod.lesson);
     if (mutual && details) {
       const label=part=>(part.side==='upper'?'上互':'下互')+part.trigram+part.element;
       out.push('体互为'+label(mutual.body)+'，用互为'+label(mutual.use)+'，都看对原体'+mutual.reference+mutual.element+'的作用。');
@@ -183,7 +192,7 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
     for (const item of checks) out.push(phases[item.role]+' '+item.pair+' · '+item.note);
     if (details) {
       for (const x of images) {
-        out.push(x.id+' '+x.roles.join('、')+' '+x.trigram+' · '+x.cue);
+        out.push(x.id+' '+x.roles.join('、')+' '+x.trigram+' · '+x.column+' · '+x.cue+'（'+x.source+'）'+(x.supplement||''));
         for (const other of x.also) out.push(other.id+' '+other.cue);
       }
       for (const x of notes) out.push(x.id+' '+x.title,x.summary,x.limit,study.cite(study.entry(x.id)));
@@ -208,18 +217,25 @@ function cli(argv,input) {
       domain:{type:'string'},'day-branch':{type:'string'},
       'asked-at':{type:'string'},'event-offset':{type:'string'},'event-start':{type:'string'},'event-end':{type:'string'},
       place:{type:'string'},path:{type:'string'},weather:{type:'string'},'rain-state':{type:'string'},
-      compact:{type:'boolean'},version:{type:'boolean'},'month-branch':{type:'string'},season:{type:'string'},
+      brief:{type:'boolean'},compact:{type:'boolean'},version:{type:'boolean'},'month-branch':{type:'string'},season:{type:'string'},
       scene:{type:'string'},window:{type:'string'},observation:{type:'string'},rounds:{type:'string'},direct:{type:'boolean'},
       intent:{type:'string'}, topic:{type:'string'}, help:{type:'boolean',short:'h'} } });
   const options=tokens.filter(t=>t.kind==='option').map(t=>t.name);
   if (new Set(options).size!==options.length) throw new Error('同一参数只能指定一次，请核对输入。');
   if (values.version) return E.SKILL_VERSION;
   if (values.help || !command) return HELP;
-  if (['lookup','sources','study','case','learn'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
+  if (['lookup','sources','study','case','learn','xiang','book','cases'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
     throw new Error('查资料无需指定问题或专题。');
   }
   let result, render;
-  if (command==='learn') {
+  if (command==='cases'||(command==='case' && args.length===1 && /^p\d+$/i.test(args[0]))) {
+    if (args.length>1) throw Error('请指定一个编号或主题，如 cases P17。');
+    result=casebook.find(args[0]);
+    render=()=>casebook.render(result,values.details);
+  } else if (command==='xiang'||command==='book') {
+    result=atlas[command](args);
+    render=()=>atlas.render(result);
+  } else if (command==='learn') {
     if (args.length>1) throw new Error('请一次选择一个专题或阅读批次。');
     result=learn(args[0]);
     render=()=>learnText(result);
@@ -234,6 +250,8 @@ function cli(argv,input) {
         '原资料共 '+result.records+' 条正文记录，随包整理 '+result.collection.entries+' 项，引用范围涉及 '+result.locations+' 个不同位置。'+result.guides+' 条知识可提示解读，'+result.caseStatus.single+' 个书例可复核单动盘。',
         ...result.checked.map(p=>'李峰本《'+p.section+'》扫描页 '+p.scan+'，印刷页 '+p.print+'，'+p.version+' PDF 第 '+p.pdf+' 页。')
       ]:[]),
+      '李峰本为主。用 xiang 查 '+result.atlas.categories+' 栏类属、'+result.atlas.responses+' 栏卦应和 '+result.atlas.hexagrams+' 卦取象，用 book 查 '+result.atlas.sections+' 组读书笔记。',
+      '用 cases 查 '+result.casebook.entries+' 条判断过程（含原例再读、反例与传本定位）。',
       '用 lookup 检索题名、编号或关键词，用 case 和编号查看书例。'].join('\n');
   } else if (command==='case') {
     if (args.length!==1) throw new Error('请提供一个书例编号，如 LF-C03。');
@@ -259,6 +277,7 @@ function cli(argv,input) {
   } else {
     if (values.topic!==undefined && !Object.hasOwn(topics,values.topic)) throw new Error('专题无效，使用 --help 查看用法。');
     if (values.rounds!==undefined && !/^[012]$/.test(values.rounds)) throw new Error('补问轮数应为 0、1 或 2。');
+    if (values.brief && (values.details||values.diagram||values.svg||values.compact)) throw Error('--brief 可单用或加 --json。需要完整依据请改用 --details。');
     if (values.compact && !values.json) throw new Error('--compact 需要配合 --json。');
     if ([values.svg,values.diagram,values.json].filter(Boolean).length>1 ||
         (values.details && (values.svg || values.diagram))) throw new Error('请只选一种图表输出格式。');
@@ -274,6 +293,7 @@ function cli(argv,input) {
     const reading = K.evidence(chart, values.question, values.topic, values.intent,opts);
     if (values.compact) reading.references=reading.references.map(({id})=>id);
     result = { skillVersion:E.SKILL_VERSION,chart, visual:view, table:diagram(chart,view), notes:metadata(chart), reading };
+    if (values.brief) return values.json?JSON.stringify(brief.shorten(result)):brief.concise(result);
     render = () => textChart(result, values.details);
   }
   return values.json ? JSON.stringify(result, null, values.compact?0:2) : render();

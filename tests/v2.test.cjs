@@ -17,8 +17,8 @@ const json=(...args)=>JSON.parse(cli(['numbers','6','3','5','--at',at,'--json',.
 test('公开版本、计算版本和资料版本分别标记，精简输出可复算',()=>{
   const form=json('--topic','general','--scene','work','--window','deadline');
   const brief=json('--compact','--topic','general','--scene','work','--window','deadline');
-  assert.equal(cli(['--version']),'3.4.0');
-  assert.equal(form.skillVersion,'3.4.0');
+  assert.equal(cli(['--version']),'3.5.0');
+  assert.equal(form.skillVersion,'3.5.0');
   assert.equal(form.chart.version,'meijian-sancai-hour-v1');
   assert.equal(form.reading.version,'meijian-references-v3');
   assert.deepEqual(brief.chart,form.chart);

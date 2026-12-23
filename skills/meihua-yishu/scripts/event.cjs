@@ -18,18 +18,47 @@ function routeOfRide(q,requested) {
   if (/原车|同一[班趟]|不换车|这[班趟]车|这班地铁/.test(q)) return 'onboard';
   return null;
 }
+const lastClause=q=>q.split(/[,，。；;！!？?]/).filter(Boolean).at(-1)||'';
+function shipment(q) {
+  const target=lastClause(q);
+  if (/回信|回复|通知|消息|联系|退款|到账|买到吗|抢到吗|开售|发售/.test(target)) return null;
+  if (/发货|揽收|寄出|出库|交运|收货|送达|配送|派送|签收|到货|快递|包裹|物流|邮包|(?:买到|抢到|订单|下单|购买|卖家).{0,20}送到/.test(q)) {
+    if (/签收|收货|送达|派送到|收到(?:货|快递|包裹)|到货|送到|(?:快递|包裹|物流|邮包).{0,10}(?:能到|会到|到吗|何时到|到了吗|时候到)|(?:几时|何时|能|会|时候)(?:收)?到(?:[了呢吗呀]?|手)$/.test(target)) return 'delivery';
+    if (/(?:发货|揽收|寄出|出库|交运)(?:了|吗|呢|没有|了吗|呀|完成)?$/.test(target)) return 'dispatch';
+  }
+  return null;
+}
+const money=/奖学金|报销款|补助|补贴|款项|工资|薪水|奖金|押金|退款|货款|尾款|津贴|助学金|经费|钱/;
+function documentTarget(q) {
+  const goal=lastClause(q);
+  if (/到账|入账|打款|通知|回复|消息|找回|丢了|在哪|发货|签收|包裹|快递|物流|评上|获批|入选/.test(goal)) return null;
+  const noun=goal.match(/(?:资格|毕业|学位|获奖|合格|执业|准考)证(?:书)?|证书|签证|护照|文件|资料|材料|证件|批文/);
+  if (noun && /发下|下发|发放|领取|领到|拿到|取到|收到|拿证|办下|寄到/.test(goal)
+      && !money.test(goal.slice(noun.index+noun[0].length))) {
+    return /拿到|取到|收到|领到|拿证|领取|寄到/.test(goal)?'实际取得'+noun[0]:noun[0]+'实际发放';
+  }
+  if (/拿证|领证/.test(goal) && /考试|考证|资格证|毕业|驾照|获奖|考过/.test(q) && !/结婚|婚姻|对象|伴侣/.test(q)) return '实际取得证件';
+  return null;
+}
 function isPayout(q) {
-  const goal=q.split(/[,，。；;！!？?]/).filter(Boolean).at(-1)||'';
+  const goal=lastClause(q);
   // “已入选…能到账吗” and “已经到账…能收到通知吗” have opposite goals.
   const requested=goal.split(/(?:能否|能不能|会不会|是否|何时|什么时候|会|能)/).at(-1);
-  if (/通知|回复|回音|回应|答复|消息|评上|获批|入围|审批|入选|名单/.test(requested)) return false;
-  if (/(?:已(?:经)?|确定|刚)(?:评上|获评|入选|获批)/.test(q) &&
-      /(?:拿到|领到|收到|发放|入账|到账)/.test(q) && /奖学金|补助|补贴/.test(q)) return true;
-  if (/到账|到帐|入账|打款|发下来/.test(requested)) return true;
+  if (/通知|回复|回音|回应|答复|消息|评上|获批|入围|审批|入选|名单/.test(requested) || documentTarget(q)) return false;
+  if (/到账|到帐|入账|打款|打到卡|(?:收到|拿到|领到)(?:这笔|那笔|我的)?(?:钱|款)/.test(requested)) return true;
+  if (/钱|款项|款子|款额|尾款|工资|报销款/.test(goal) && /收到|领到|拿到/.test(requested)) return true;
+  // Prior receipt/approval is background if we are now asking about a different event.
+  if (/通知|回复|消息|回信|回音|发货|快递|签收|见面|找回|联系/.test(goal) &&
+      !/发下来|收到钱|拿到钱|领到钱|收到款/.test(requested)) return false;
+  const selected=/(?:已(?:经)?|确定|刚)(?:评上|获评|入选|获批|通过)|(?:通过|获批|入选|评上|获评|公示结束)(?:了|过了|完了|(?:之|以)?后)/.test(q);
+  if (selected && /奖学金|助学金|补助|补贴/.test(q) && /拿到|领到|收到|发放/.test(requested)) return true;
+  if (money.test(q) && /发下来|发放|发到卡|下发|发(?:放)?(?:奖学金|补贴|补助|工资|薪水|奖金|津贴|助学金)/.test(requested)) return true;
+  if (/报销|退款|退费|退回|薪水|工资|补贴|奖金|押金/.test(q) && /(?:收到|拿到|退回|发放|发下)(?:这笔)?(?:钱|款|报销款|退款|押金)/.test(requested)) return true;
   if (/(?:收到|发到卡|打到卡).{0,10}(?:奖学金|工资|补贴|补助|款项|奖金)/.test(requested) ||
       /(?:奖学金|工资|补贴|补助|款项|奖金).{0,14}(?:收到|入卡|发到卡|打到卡)/.test(goal)) return true;
   if (/通知|消息|评上|获批|入围|审批|入选|名单/.test(goal) && !/到账|入账/.test(goal)) return false;
-  return /到账|到帐|打到卡|入账|打款|钱.{0,8}(?:发下来|能到|会到)|(?:奖学金|工资|款项|补助|补贴).{0,12}(?:发放|发下来|能到)/.test(q);
+  const receipt=/到账|到帐|打到卡|入账|打款|钱.{0,8}(?:发下来|能到|会到)|(?:奖学金|工资|款项|补助|补贴).{0,12}(?:发放|发下来|能到)/;
+  return receipt.test(goal) || (/^(?:何时|几时|哪天|什么时候|能吗|今晚|本月|今天|明天|这周|这个月)[呢吗]?$/.test(goal) && receipt.test(q));
 }
 function conditionOf(q,topic) {
   const sale=topic==='transaction';
@@ -91,10 +120,11 @@ function eventContext(time,q,topic,context,opts) {
   if (absence) notes.push('所问是没有联系。联系得到支持时，对“不再联系”的回答方向相反。');
   if (payout) notes.push('以实际入账为准，通知、入选或审批通过都不能替代到账。');
   if (place) notes.push('只在原问范围内核实。地点名不取五行，也不等于现场外应。');
-  return {time,place,path,condition,polarity:absence?'absence':'occurrence',payout,notes};
+  const parcel=topic==='general'&&!payout&&!['identify','locate','reply','choice'].includes(context?.goal)?shipment(q):null;
+  return {time,place,path,condition,...(parcel?{parcel}:{}),polarity:absence?'absence':'occurrence',payout,notes};
 }
 function ambiguousAward(q) {
   return /奖学金|补助|补贴/.test(q) && /拿到|领到|得到|获得/.test(q) &&
     !/通知|名单|获评|评上|公示|通过|入选|落选|批准|资格|审核|打款|到账|入账|发放/.test(q) && !isPayout(q);
 }
-module.exports={eventContext,routeOfRide,isPayout,ambiguousAward,paths};
+module.exports={eventContext,routeOfRide,isPayout,ambiguousAward,documentTarget,paths,shipment};
