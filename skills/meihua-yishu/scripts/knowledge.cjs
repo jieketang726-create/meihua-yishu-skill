@@ -16,6 +16,9 @@ const { calendar, dayContext } = require('./season.cjs');
 const { assess } = require('./strength.cjs');
 const { resolve } = require('./ruling.cjs');
 const { verse } = require('./classic.cjs');
+const readers = require('./readers.cjs');
+const {rideTarget}=require('./journey.cjs');
+const wenxin=require('./wenxin.cjs');
 const { inferTopic, domainTopic, describeDomain, eventOf } = require('./domains.cjs');
 function readData(name) {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname,'../references/data',name+'.json'),'utf8'))||{}; }
@@ -65,6 +68,7 @@ function lookup(term) {
   if (!q) throw new Error('请输入规则编号或关键词。');
   // A citation in another note is not an exact lookup of that note.
   const key=q.toUpperCase();
+  if (/^(?:JJ|GL)(?:$|:|-)/.test(key)) return readers.lookup(key);
   if (/^J\d+$/.test(key)) return require('./atlas.cjs').lookup(key);
   if (/^P\d+$/.test(key)) return require('./casebook.cjs').lookup(key);
   if (/^(?:LF|HX)-(?:[CX])?\d+$/.test(key) || study.sourceList.some(s=>s.id===key)) return study.lookup(q);
@@ -72,16 +76,20 @@ function lookup(term) {
   const matches = exact ? [exact] : entries.filter(e => [e.id, e.title, e.section, e.source_id, e.summary,
     ...e.tags, ...e.conditions].some(k => k.toLowerCase().includes(q)));
   return matches.map(e => ({ ...e, eligible: active(e), citation: cite(e),
-    locators: locators.filter(l => l.supports.includes(e.id)) })).concat(exact?[]:study.lookup(q));
+    locators: locators.filter(l => l.supports.includes(e.id)) })).concat(exact?[]:study.lookup(q),exact?[]:readers.lookup(q));
 }
 const normalized = q => String(q || '').normalize('NFKC')
   .replace(/[鐵車搶買訂選補位座轉機錄取聯絡復業學問約審還發賣過開關險]/gu,
     c=>'铁车抢买订选补位座转机录取联络复业学问约审还发卖过开关险'['鐵車搶買訂選補位座轉機錄取聯絡復業學問約審還發賣過開關險'.indexOf(c)])
+  .replace(/[隊願換兩頭後節廂獎與筆額賬齊]/gu,
+    c => '队愿换两头后节厢奖与笔额账齐'['隊願換兩頭後節廂獎與筆額賬齊'.indexOf(c)])
   .replace(/[會嗎風雲氣時幾轉陰響買購搶劃項劑藥證診療術險錢賣貸訟資]/gu,
     c => '会吗风云气时几转阴响买购抢划项剂药证诊疗术险钱卖贷讼资'['會嗎風雲氣時幾轉陰響買購搶劃項劑藥證診療術險錢賣貸訟資'.indexOf(c)]);
 function focusOf(question) {
   // Strip a rejected *target*, not a negative outcome ("不再联系") or a factual condition.
   const full=normalized(question)
+    // A separate request about answer style must not replace the last event clause.
+    .replace(/(?:[,。;!?]\s*(?:请|麻烦)?(?:直断|直接断|直接说|简单说|直接给结论|不要补问|不用补问|只押一个(?:结果)?|只要结论|仅给答案|不用解释|不要解释|给出依据|请详解|展开说明|讲讲五卦|五卦都讲一下)[吧呀啊呢]?\s*)+[,。;!?\s]*$/u,'')
     .replace(/(?:我)?(?:不(?:是|想)?问|不关心|不要求|不考虑)(?!题)[^,。;!?]*?(?=只(?:问|看|关心|想)|[,。;!?]|$)/g,'')
     .replace(/(?:录用|到岗|入职|到账|发放)(?:的事)?以后再说/g,'')
     .replace(/^[,。;!?\s]+|[,。;!?\s]+$/g,'').trim();
@@ -90,6 +98,10 @@ function focusOf(question) {
   if (/购买|买到|抢到|抢购|下单|锁单|开售|开抢/.test(full) &&
       /^(?:在)?(?:开售|开抢|发售|首轮|第一批|第一轮|第[二三2-9]轮|补货|抢购|开卖)/.test(explicit) &&
       !/发货|送达|到账|退款|退货|签收/.test(explicit)) return full;
+  // “奖学金……只问能否收到一笔” still needs the noun in the previous clause.
+  if (isPayout(full) && (!isPayout(explicit) || /奖学金|助学金|补助|补贴|报销款|工资|奖金|分批|分两笔|分两次|一半/.test(full))) return full;
+  // Keep the journey conditions when the last clause names only the seat test.
+  if (isSeat(full) && /座|坐到|坐下|换乘|车厢|上车|第[一二12]段|[两每各一]段|[班趟]车/.test(explicit)) return full;
   if (lostItem.test(full) && /位置|在哪里|在哪儿|什么地方|方位|从哪找|找回|找到/.test(explicit)) return full;
   if (/雨/.test(full) && /雨|放晴|转晴|天晴|(?:能|会)停|雨势|多久/.test(explicit) &&
       !/影响|耽误|改期|取消|延期|航班|能赶上|出行/.test(explicit)) return full;
@@ -111,7 +123,7 @@ function route(question = '', override) {
   const extra = (lostItem.test(q)?'lost':inferTopic(q)) || [
     ['lost',/丢了|遗失|失物|能找回|找得到|找回|落在哪|不见了/],
     ['marriage',/婚期|成婚|结婚|领证|订婚|婚事/],
-    ['recognition',/评上|评选|获评|授予|录取|面试|录用|入选|求职|上岸|选拔|笔试|复试|通过考试|考上|拿到名额|考试/],
+    ['recognition',/(?:两科|[23]科|一科).{0,8}(?:过|及格|达标)|评上|评选|获评|授予|录取|面试|录用|入选|求职|上岸|选拔|笔试|复试|通过考试|考上|拿到名额|考试/],
     ['meeting',/见面|约见|见到|谒见|会面/],
     ['travel',/成行|出发|出行|抵达|到达|航班|赶上车|赶上飞机|误车|末班.{0,5}赶得上|赶上.{0,6}(?:车|地铁|航班)/]
   ].find(([,re])=>re.test(q))?.[0];
@@ -219,15 +231,17 @@ function evidence(chart, question = '', override, intent, options={}) {
   const sky=weather?weatherReading(focused+(/\?\s*$/.test(raw)?'?':''),images,options):null;
   const analysis=byShape?structureAnalysis(view,event.place):analyze(chart,topic,related,sky,focused);
   const document=topic==='planning' && !options.domain ? documentTarget(focused) : null;
-  const indirect=document || event?.payout || (method.weatherContext && topic==='general' && /影响|耽误|照常/.test(focused));
+  const indirect=document || event?.payout || event?.ride || (method.weatherContext && topic==='general' && /影响|耽误|照常/.test(focused));
   const domain=byShape || (indirect && !options.domain) ? null : describeDomain(chart,focused,topic,context,options);
   if (detail && /装上|安装|装好/.test(focused) && !/假装|安装包/.test(focused)) detail.comparison.target='按要求完成安装';
   if (detail && document) detail.comparison.target=document;
   if (detail && event.parcel) detail.comparison.target=event.parcel==='delivery'?'包裹送到指定地点':'包裹实际交给承运方';
-  if (detail && event.payout) detail.comparison.target='实际到账';
+  if (detail && event.payout) detail.comparison.target=event.payoutTarget;
+  if (detail && event.ride) detail.comparison.target=rideTarget(event.ride,context.window,detail.comparison.target);
   if (detail && topic==='recognition' && /奖学金/.test(focused)) detail.comparison.target='获评奖学金';
   if (detail && event.polarity==='absence') detail.comparison.decision='判断联系是否出现，再按原问的否定方向回答。';
   if (domain && detail) detail.comparison.target=domain.target;
+  if (detail && !domain && topic==='recognition' && wenxin.examTarget(focused)) detail.comparison.target=wenxin.examTarget(focused);
   if (detail && context?.goal==='reply') {
     if (/通知/.test(focused)) detail.comparison.target='收到所问的通知';
     else if (/联系我|联络我|找我/.test(focused)) detail.comparison.target='对方实际联系我';
@@ -285,16 +299,20 @@ function evidence(chart, question = '', override, intent, options={}) {
   if (scopeQuestion) analysis.clarifier=scopeQuestion;
   const rounds=options.rounds??0;
   if (![0,1,2].includes(rounds)) throw new Error('补问轮数应为 0、1 或 2。');
-  const noPrompts=options.direct||response.mode==='conclusion-only';
+  const mind=wenxin.build(focused,{topic,context,event,detail,ruling,domain,study});
+  analysis.clarifier=wenxin.clarify(mind,analysis.clarifier,rounds);
+  const noPrompts=options.direct||response.mode==='conclusion-only'||wenxin.direct(raw);
   if (noPrompts || rounds===2 || (domain && event?.condition!=='closed' && !['overview','compare'].includes(domain.stage))) analysis.clarifier=null;
   analysis.questionsLeft=noPrompts || restricted ? 0 :
     context?.goal==='identify' ? Number(!!analysis.clarifier) : 2-rounds;
   if (study?.missing.length) missing.push(...study.missing);
-  const reading={ version,...method,study,imagery:view,context,domain,classic,ruling,event,weather:sky,
+  if (response.mode!=='conclusion-only') missing.push(...readers.missing);
+  const reading={ version,...method,wenxin:mind,study,imagery:view,context,domain,classic,ruling,event,weather:sky,
     scope:restricted?'structure':byShape?'imagery':method.topic==='general'?'general-analogy':'topic-analogy',
     sourceStatus:missing.length?'partial':'available', missing,
     guidance:byShape?view.focus:spec.subject+(method.weatherContext?' 天气是事件背景。':''),
     relations:related, images, references, analysis,detail,weatherSeason:season };
-  return {response,explanation:explain(chart,reading,options),...reading};
+  const learning=response.mode==='conclusion-only'?null:readers.five(chart,reading,focused);
+  return {response,explanation:explain(chart,reading,options),learning,...reading};
 }
 module.exports = { sources, active, lookup, cite, route, relations, evidence };

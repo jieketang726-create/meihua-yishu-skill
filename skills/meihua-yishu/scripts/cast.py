@@ -2,6 +2,7 @@
 """Python fallback. Use the packaged, exhaustively checked chart table."""
 import argparse
 import csv
+import hashlib
 from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -12,7 +13,7 @@ import unicodedata
 
 DATA = Path(__file__).resolve().parents[1] / "references/data"
 BEIJING = timezone(timedelta(hours=8))
-VERSION = '3.6.1'
+VERSION = '4.0.0'
 
 
 def find_row(name, key, value, delimiter):
@@ -151,6 +152,35 @@ def existing(data, at=None):
                 movingName=line_name(row),input=normalized,clock=clock(at,use_current=False),chart=row)
 
 
+def learning(chart):
+    """Only expose a checked row for each role. Do not recast or load a local library."""
+    try:
+        table = (DATA / 'readers.tsv').read_text(encoding='utf8')
+        if hashlib.sha256(table.encode()).hexdigest() != '5389469c5f7788bc38f7fe25a185b5da24135ff58f9a9fb73ac32cdda308a349':
+            raise ValueError('知识条目版本不符')
+        cards = {row['卦名']: row for row in csv.DictReader(table.splitlines(), delimiter='\t')}
+        items = []
+        seen = {}
+        for role in ('本卦', '互卦', '变卦', '错卦', '综卦'):
+            name = chart[role]
+            c = cards[name]
+            code = f"JJ-{int(c['卦序']):02}"
+            item = dict(role=role, name=name, id=code, meaning=c['经解读法'], distinguish=c['联系所问'],
+                        analogy=c['类比练习'], page=int(c['经解卦辞PDF']), imagePage=int(c['经解大象附近PDF']),
+                        analogyPage=c['意象PDF半页'])
+            if name in seen:
+                item['duplicateOf'] = seen[name]
+            seen.setdefault(name, role)
+            if role == '本卦':
+                pos = int(chart['动爻'])
+                item['moving'] = dict(name=line_name(chart), position=pos, id=f'{code}-{pos}',
+                                      cue=c['初二三四五上'[pos-1]], page=int(c['六爻起页'].split(',')[pos-1]))
+            items.append(item)
+        return dict(items=items, use='解卦只取本卦动爻，错综用于对照，同名不累加。天时只看本互变六象，重大决定只作文化学习。')
+    except (KeyError, IndexError, OSError, ValueError, csv.Error):
+        return dict(items=[], missing=['readers'])
+
+
 def cast(method, args, at=None):
     if method=='existing':
         if not 1<=len(args)<=2:
@@ -206,6 +236,7 @@ if __name__=="__main__":
         if values.diagram:
             print(view['caption'],view['text'],sep='\n')
         else:
+            out['learning'] = learning(out['chart'])
             print(json.dumps(out,ensure_ascii=False,indent=2))
     except (OSError, KeyError):
         sys.exit("随包数据缺失，需完整安装。")

@@ -4,7 +4,7 @@ const O=require('./object-reading.cjs');
 function shorten(full) {
   const {reading:r,skillVersion,chart,visual,notes}=full;
   const {topic,label,sourceStatus,missing,event,domain,classic,ruling,context,study,detail:d,analysis}=r;
-  const reading={topic,label,sourceStatus,missing,event,response:r.response,explanation:r.explanation,context:context&&{
+  const reading={topic,label,sourceStatus,missing,event,wenxin:r.wenxin,learning:r.learning,response:r.response,explanation:r.explanation,context:context&&{
     goal:context.goal,scene:context.scene,window:context.window,windowFocus:context.windowFocus
   },analysis:{clarifier:analysis.clarifier,questionsLeft:analysis.questionsLeft}};
   if (topic==='sensitive') {
@@ -72,7 +72,9 @@ function concise(full) {
   if (r.event?.time.at) lines.push('所指时刻　'+r.event.time.at);
   else if (r.event?.time.relative) lines.push(r.event.time.note);
   else if (r.event?.time.end) lines.push(r.explanation?.scope.when || '截止 '+r.event.time.end);
-  if (r.event?.path || r.event?.condition!=='open' || r.event?.polarity==='absence') lines.push(...(r.event?.notes||[]));
+  if (r.event?.payout || r.event?.path || r.event?.condition!=='open' || r.event?.polarity==='absence') lines.push(...(r.event?.notes||[]));
+  lines.push(...require('./wenxin.cjs').display(r.wenxin));
+  lines.push(...require('./readers.cjs').display(r.learning));
   if (r.analysis.clarifier) lines.push(r.analysis.clarifier);
   if (r.missing.length) lines.push('资料缺项　'+r.missing.join('、'));
   return lines.join('\n');

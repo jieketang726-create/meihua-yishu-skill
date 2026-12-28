@@ -1,6 +1,6 @@
 interface:
-  display_name: "梅间 · 梅花易数"
+  display_name: "梅间 · 梅花易数 4.0「问心」"
   icon_small: "./assets/plum.svg"
   brand_color: "#163D38"
-  short_description: "三数或一字起卦，五卦同图。默认详解所问时空、逐卦变化、知识库依据与取舍。"
-  default_prompt: "用 $meihua-yishu 解卦，先答所问并展示五卦图，再结合时空与已知事实，逐项说明本互变、知识库依据、相反解释和最终取舍。"
+  short_description: "三数或一字起卦，结合时地与行动分段解读。五卦对读、同盘练习与卦例复盘。"
+  default_prompt: "用 $meihua-yishu 解卦，先答所问并展示五卦图，再结合时空、实际行动和各阶段的核验条件，逐一讲本、互、变、错、综的卦义与本题联系，引用书页，说明相反解释和最终取舍。"

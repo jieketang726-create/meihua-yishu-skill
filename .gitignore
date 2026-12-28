@@ -16,4 +16,5 @@ corpus.json
 private/
 local/
 output/
+.playwright-cli/
 dist/

@@ -1,23 +1,6 @@
 'use strict';
 
-const paths={
-  first:'只核首班。换车后坐到不能算首班坐到。',
-  onboard:'只看原车。提前离开后，没走完的部分无法验证。',
-  next:'只看下一班，保留等车和换车的条件。',
-  journey:'整趟途中坐到即可。另核坐到的过程。',
-  compare:'比较留在原车和改等下一班的条件。不能直接指定本卦为这班、变卦为下一班。'
-};
-function routeOfRide(q,requested) {
-  if (requested) return requested;
-  if (/(?:不算|不等|不会等|不坐|不换|不包括|不含)(?:到|乘)?(?:下|另)一[班趟]|(?:下|另)一[班趟](?:车)?(?:不算|不考虑|除外)/.test(q)) return /第[一1][班趟]|首班/.test(q)?'first':'onboard';
-  if (/(?:如果|假如|要是|若).{0,10}(?:第一|这)[班趟].{0,12}(?:下一|另一)[班趟]/.test(q)) return 'next';
-  if (/(?:第[一1][班趟]|首班).{0,8}(?:和|或|比).{0,6}下一[班趟]|哪(?:一)?[班趟](?!都)|二选一|还是.{0,9}(?:等|留|换|坐|这班|下一班)|(?:这班|原车|这趟).{0,10}(?:和|或|比).{0,6}下一[班趟]/.test(q)) return 'compare';
-  if (/换.{0,4}(?:也算|都算|也行)|(?:整个|整趟|这趟)(?:回程|行程|路程)|不管哪班|哪班都行/.test(q)) return 'journey';
-  if (/(?:只算|只看|就问)?(?:第[一1]班|首班|第一趟)|换.{0,4}不算/.test(q)) return 'first';
-  if (/下一[班趟]|另[一1][班趟]|换一[班趟]/.test(q)) return 'next';
-  if (/原车|同一[班趟]|不换车|这[班趟]车|这班地铁/.test(q)) return 'onboard';
-  return null;
-}
+const {paths,routeOfRide,journey}=require('./journey.cjs');
 const lastClause=q=>q.split(/[,，。；;！!？?]/).filter(Boolean).at(-1)||'';
 function shipment(q) {
   const target=lastClause(q);
@@ -40,11 +23,37 @@ function documentTarget(q) {
   if (/拿证|领证/.test(goal) && /考试|考证|资格证|毕业|驾照|获奖|考过/.test(q) && !/结婚|婚姻|对象|伴侣/.test(q)) return '实际取得证件';
   return null;
 }
+// An amount in a condition ("已经到一半") is not the amount being asked
+// about. Retain the last actual request when a short afterthought follows.
+function payGoal(q) {
+  const parts=q.split(/[,，。；;！!？?]/).filter(Boolean);
+  const end=parts.at(-1)||'';
+  if (parts.length>1 && (/^(?:能吗|能不能|可以吗|会吗|什么时候|这个月呢|本月呢)$/.test(end) ||
+      /^(?:听说|据说|学校说|学校通知|可能|好像|也许|估计|往年|这次|是|会){0,3}分(?:成|为)?(?:两|多|[2-9])?(?:次|批|笔)(?:发放|发|打|到账|入账)?(?:的|了)?$/.test(end))) {
+    return parts[parts.length-2];
+  }
+  return end;
+}
+function payoutTarget(q) {
+  const goal=payGoal(q);
+  if (/还是|或是/.test(goal) && /一笔|首笔|第一笔|一半|部分/.test(goal) && /全部|全额|收齐|全款/.test(goal)) return '部分与全额分别核对';
+  if (/剩下的|余款|尾款|剩(?:下|余)(?:的)?(?:一半|那笔|部分|款项)|另(?:外)?一半|第二笔/.test(goal)) return '剩余款项实际到账';
+  if (/收齐|收全|发齐|到齐|发完|付清|结清|全额|全部|两笔都|两批都|全款|全部收|一次性|一次付清/.test(goal) && !/不用|不需要|不必|不求|不要求/.test(goal)) return '全额实际到账';
+  if (/首笔|头一笔|第一笔|第一批/.test(goal)) return '首笔实际到账';
+  if (/至少.{0,5}一笔|收到一笔|到一笔|一部分|部分到账|先到一点|先收到一点|一批/.test(goal)) return '至少一笔实际到账';
+  if (/一半/.test(goal)) return '半数款项实际到账';
+  if (/(?:先到|收到|到账|入账)(?:一笔|一部分|部分|一点)(?:就行|也行|就好|也算|即可|就够)/.test(q)) return '至少一笔实际到账';
+  return '实际到账';
+}
 function isPayout(q) {
-  const goal=lastClause(q);
+  const goal=payGoal(q);
   // “已入选…能到账吗” and “已经到账…能收到通知吗” have opposite goals.
   const requested=goal.split(/(?:能否|能不能|会不会|是否|何时|什么时候|会|能)/).at(-1);
   if (/通知|回复|回音|回应|答复|消息|评上|获批|入围|审批|入选|名单/.test(requested) || documentTarget(q)) return false;
+  if (money.test(q) && /到(?:我|自己|本人)?的?(?:银行)?卡(?:上|里|中)?|入卡|到齐|收齐|发齐|付清|结清|(?:收到|拿到|领到|发|到)(?:至少|首|第[一二])?(?:[一两1]笔|[一1]半|一部分|一批|首笔|部分)|(?:全额|全部|两笔都|剩下的|余款|第一笔|第二笔|首笔)(?:能否|能|会)?(?:到|发|收)/.test(requested)) return true;
+  if (money.test(q) && /收齐|收全|发完|结清|发齐|到齐|先到一(?:笔|点)|先收到一(?:笔|点)|发一部分/.test(requested)) return true;
+  if (money.test(q) && /^(?:先)?(?:到|发|收)(?:了|来|下|到)?(?:一部分|一半|一笔)?(?:吗|没|呢|呀|啊)?$/.test(requested) &&
+      /首笔|第[一二]笔|另一半|剩下|剩余|余款|尾款|分批|分[两2][次笔]|至少一笔|先收到一笔|奖学金|助学金|退款|工资/.test(q)) return true;
   if (/到账|到帐|入账|打款|打到卡|(?:收到|拿到|领到)(?:这笔|那笔|我的)?(?:钱|款)/.test(requested)) return true;
   if (/钱|款项|款子|款额|尾款|工资|报销款/.test(goal) && /收到|领到|拿到/.test(requested)) return true;
   // Prior receipt/approval is background if we are now asking about a different event.
@@ -109,6 +118,7 @@ function eventContext(time,q,topic,context,opts) {
   if (opts.path!==undefined && (!Object.hasOwn(paths,opts.path) || scene!=='seat')) throw new Error('班次范围仅适用于找座，请核对 --scene seat 与 --path。');
   const place=placeOf(q,topic,scene,opts.place);
   const path=scene==='seat'?routeOfRide(q,opts.path):null;
+  const ride=scene==='seat'?journey(q,path,context.window):null;
   const condition=conditionOf(q,topic);
   const contact=/联系|联络|找我|发消息/.test(q);
   const absence=contact && /(?:不再|再也不|继续不|一直不|停止|不来|不主动|不会再|会不会不).{0,5}(?:联系|联络|找我|发消息)/.test(q);
@@ -118,10 +128,15 @@ function eventContext(time,q,topic,context,opts) {
   if (condition==='closed') notes.push('原通道已关闭。先核实是否恢复，卦象不能推翻现实决定。');
   if (condition==='hypothesis') notes.push('按给定假设推演，不把假设写成已发生的事实。');
   if (absence) notes.push('所问是没有联系。联系得到支持时，对“不再联系”的回答方向相反。');
-  if (payout) notes.push('以实际入账为准，通知、入选或审批通过都不能替代到账。');
+  const target=payout?payoutTarget(q):null;
+  if (payout) {
+    notes.push('以实际入账为准，通知、入选或审批通过都不能替代到账。');
+    if (target!=='实际到账') notes.push('这次核实“'+target+'”。部分与全额分别记录，不能从卦象推定分几次发。');
+    else if (/分(?:为|成)?(?:几|两|多|[2-9])?(?:次|批|笔)|分期/.test(q)) notes.push('提到分批的可能，首笔和全额需要分开核对。');
+  }
   if (place) notes.push('只在原问范围内核实。地点名不取五行，也不等于现场外应。');
   const parcel=topic==='general'&&!payout&&!['identify','locate','reply','choice'].includes(context?.goal)?shipment(q):null;
-  return {time,place,path,condition,...(parcel?{parcel}:{}),polarity:absence?'absence':'occurrence',payout,notes};
+  return {time,place,path,...(ride?{ride}:{}),condition,...(parcel?{parcel}:{}),polarity:absence?'absence':'occurrence',payout,...(payout?{payoutTarget:target}:{}),notes};
 }
 function ambiguousAward(q) {
   return /奖学金|补助|补贴/.test(q) && /拿到|领到|得到|获得/.test(q) &&

@@ -1,5 +1,7 @@
 """Build a small, reproducible standalone skill archive from named public files."""
 from pathlib import Path
+import argparse
+import subprocess
 import hashlib
 import zipfile
 
@@ -7,16 +9,19 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "meihua-yishu"
 FILES = (
     "SKILL.md", "LICENSE", "THIRD_PARTY.md", "agents/openai.yaml", "assets/plum.svg",
+    "assets/reader.tpl", "scripts/make-reader.cjs", "scripts/readers.cjs", "scripts/readers.py", "references/readers.md",
+    "references/data/readers.tsv", "references/data/examples.tsv",
     "scripts/context.cjs", "scripts/cast.py", "scripts/interpret.cjs", "scripts/engine.cjs", "scripts/knowledge.cjs", "scripts/meihua.cjs", "scripts/corpus.py",
     "scripts/study.cjs", "scripts/lessons.cjs", "scripts/learning.cjs", "references/study.md",
     "scripts/atlas.cjs", "scripts/casebook.cjs", "scripts/interpretation.cjs", "scripts/object-reading.cjs",
-    "scripts/brief.cjs", "references/interpretation.md",
+    "scripts/brief.cjs", "references/interpretation.md", "references/preface.md",
     "references/data/lifeng-images.tsv", "references/data/lifeng-trigrams.tsv", "references/data/lifeng-guides.tsv",
     "references/data/lifeng-reading.tsv", "references/data/lifeng-methods.tsv", "references/data/hexagram-sense.tsv",
     "references/data/reading-topics.tsv", "references/data/reading-cases.tsv",
     "references/data/practice.json",
     "references/data/study.json", "references/data/examples.json",
     "references/data/editions.json", "references/data/lifeng.json",
+    "scripts/journey.cjs", "scripts/wenxin.cjs", "references/data/wenxin.json", "references/wenxin.md",
     "scripts/diagram.cjs", "scripts/imagery.cjs", "references/imagery.md",
     "scripts/season.cjs", "scripts/dynamics.cjs", "scripts/review.py",
     "scripts/existing.cjs", "scripts/screenshot.py", "scripts/domains.cjs", "scripts/strength.cjs",
@@ -32,7 +37,7 @@ FILES = (
 )
 
 
-def pack() -> None:
+def pack(with_reader: bool = False) -> None:
     if (ROOT / "LICENSE").read_bytes() != (SKILL / "LICENSE").read_bytes():
         raise ValueError("Keep the repository and skill licenses identical.")
     out = ROOT / "dist"
@@ -51,9 +56,19 @@ def pack() -> None:
         if zf.testzip() or len(zf.namelist()) != len(FILES):
             raise ValueError("The archive is incomplete.")
     result = hashlib.sha256(archive.read_bytes()).hexdigest() + "  " + archive.name + "\n"
+    if with_reader:
+        build = "process.stdout.write(require('./scripts/make-reader.cjs').build())"
+        raw = subprocess.check_output(["node", "-e", build], cwd=SKILL)
+        reader = out / "meijian-reader.html"
+        if not raw.startswith(b"<!doctype html>") or b"<!--MODEL-->" in raw:
+            raise ValueError("The offline reader is incomplete.")
+        reader.write_bytes(raw)
+        result += hashlib.sha256(raw).hexdigest() + "  " + reader.name + "\n"
     (out / "SHA256SUMS").write_bytes(result.encode("ascii"))
     print(result.strip())
 
 
 if __name__ == "__main__":
-    pack()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--with-reader", action="store_true", help="Build the offline HTML reader as a separate asset (requires Node.js).")
+    pack(parser.parse_args().with_reader)

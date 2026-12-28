@@ -28,18 +28,17 @@ const goals={
   cause:'从已知现象提出可区分的解释。卦象只能提示可能的阻力，不能证明事实因果或他人动机。',
   unclear:'先问清观察对象和想要判断的变化。保留原卦，不预设结果。'
 };
-function isSeat(q='') {
-  // Venue words in station names do not turn a walk-on ride into a ticket purchase.
-  q=q.replace(/(?:体育馆|图书馆|剧院|教室|自习室|餐厅)(?:地铁|公交)?站/g,'站');
-  if (/(?:已(?:经)?|刚刚?)(?:买|抢|订)(?:好|了|到)?(?:车)?票|买(?:好|了)?(?:车)?票(?:之)?后|(?:车)?票(?:已(?:经)?)?买好了/.test(q) &&
-      /(?:上车|车上|[班趟]车|还能|能|会|有没).{0,6}(?:有座|座位|坐到|坐下)/.test(q) && !/选座|订座|座位票|再买/.test(q)) return true;
-  if (/买.{0,6}(?:票|座)|抢票|选座|订座|购票|预订|预约|订票|票务|列车票|车票|座位票|硬座票|二等座|剧院|演出|体育馆|餐厅|图书馆|教室|自习室/.test(q)) return false;
-  if (/(?:这|下一|第一|另[一1])[班趟].{0,14}(?:座|坐下|坐到)/.test(q)) return true;
-  return /(?:地铁|轻轨|公交|巴士|车上|上车|原车|通勤|动车|火车|公车|列车|大巴).{0,18}(?:座|坐下|坐到|位子|位置|有位|位坐)|(?:有没有座|抢到座|能有座|全程有座)/.test(q);
-}
+const {isSeat}=require('./journey.cjs');
 function windowFor(q,goal,requested,hasPeriod) {
   if (requested) return requested;
   q=timingText(q);
+  if (goal==='seat') {
+    q=q.replace(/(?:不要求|不要|不需要|不算|不求|不用|不必|无需)(?:一定|非得)?(?:全程|一直|上车就|一上车就|中途|途中)(?:有座|能坐到)?/g,'');
+    if (/全程|从头到尾|一直.{0,6}(?:坐|有座)/.test(q)) return 'continuous';
+    if (/(?:等|站)(?:上|个|了)?[一两几二三\d]+站.{0,4}(?:也算|就行|也行)|途中才坐到也算/.test(q)) return 'during';
+    if (/(?:上车(?:时|那一刻|后立即)|一上车|刚上车|刚上地铁|刚上公交|上车(?=(?:能|会|能否|有没有|有座))).{0,7}(?:有座|坐下|坐到|抢到|空位)/.test(q) &&
+        !/(?:中途|途中|后来|坐一段).{0,8}(?:也算|也行|就行)/.test(q)) return 'opening';
+  }
   if (/全程|从头到尾|一路有座|保持稳定|一直.{0,6}(?:坐|有座|稳定|正常|可用)|持续.{0,6}(?:用|稳定|运行)/.test(q)) return 'continuous';
   if (/到站前.{0,8}坐|到下车前.{0,8}坐|中途|途中|半路|路上能|坐一段|后来也算|补货也算|至少.{0,4}一次|哪怕.{0,5}一站/.test(q)) return 'during';
   // 志愿 is the requested route, not a round. A round that has already

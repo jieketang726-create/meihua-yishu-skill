@@ -14,6 +14,7 @@ import sys
 import unicodedata
 
 CONFIG = Path.home() / ".config" / "meihua-yishu" / "corpus.json"
+READERS = CONFIG.with_name("readers.sqlite")
 
 
 def normalize(value: str) -> str:
@@ -72,24 +73,46 @@ def pages(database: Path, term: str | None, source: str | None, limit: int, snip
         q = normalize(term)
         if not 1 <= len(q) <= 64:
             raise ValueError("请输入 1 至 64 字的检索词。")
+        has_sides = {"leaf", "end_page"} <= columns
+        extras = "end_page,leaf" if has_sides else "pdf_page,''"
         cursor = connection.execute(
-            """SELECT source_id, pdf_page, full_text FROM pages
-               WHERE (? IS NULL OR source_id=?) AND length(full_text)>0
-               ORDER BY source_id, pdf_page""", (source, source)
+            f"""SELECT source_id, pdf_page, full_text, {extras} FROM pages
+                WHERE (? IS NULL OR source_id=?) AND length(full_text)>0
+                ORDER BY source_id, pdf_page, 5 DESC""", (source, source)
         )
         results = []
-        for sid, number, raw in cursor:
+        for sid, number, raw, end, leaf in cursor:
             text = normalize(raw)
             start = text.find(q)
             if start < 0:
                 continue
             hit = {"source_id": sid, "pdf_page": number}
+            if leaf:
+                hit["leaf"] = leaf
+            if end != number:
+                hit["end_page"] = end
             if snippet:
-                hit["unverified_snippet"] = text[max(0, start-18):start+len(q)+18]
+                piece = text[max(0, start-18):start+len(q)+18]
+                hit["unverified_snippet"] = re.sub(r"\d[\d()\-]{5,}", "〔略〕", piece) if has_sides else piece
             results.append(hit)
             if len(results) == limit:
                 break
         return {"status": "unreviewed", "note": "命中仅供定位，需回看页图。", "matches": results}
+
+
+def entry(database: Path, key: str) -> dict:
+    if not database.is_file():
+        raise ValueError("本机未建立易读版索引，可用 meihua.cjs lookup 查随包知识。")
+    with contextlib.closing(sqlite3.connect(database.resolve().as_uri()+"?mode=ro", uri=True)) as con:
+        con.execute("PRAGMA query_only=ON")
+        con.execute("PRAGMA trusted_schema=OFF")
+        if con.execute("PRAGMA application_id").fetchone()[0] != 0x4D4A3730:
+            raise ValueError("需指定易读版索引。")
+        row = con.execute("SELECT id,source_id,name,locator,status FROM entries WHERE id=?",
+                          (key.upper(),)).fetchone()
+        if not row:
+            raise ValueError("未找到该编号。可查 JJ-55、JJ-55-1、GL-H55 或 GL-111。")
+        return dict(zip(("id", "source_id", "name", "locator", "status"), row))
 
 
 def main() -> None:
@@ -100,16 +123,27 @@ def main() -> None:
     parser.add_argument("--db", type=Path, help="仅指定书页库 SQLite 文件")
     parser.add_argument("--snippet", action="store_true", help="附带很短的待核片段")
     parser.add_argument("--stats", action="store_true", help="显示索引的覆盖情况")
+    parser.add_argument("--readers", action="store_true", help="在本机另建的两本易读版索引内检索")
+    parser.add_argument("--entry", help="按 JJ-55-1 或 GL-111 等编号定位到自备易读版")
     parser.add_argument("--locate", metavar="ID", help="仅按显式请求返回自备 PDF 的本机位置")
     args = parser.parse_args()
-    if sum([args.term is not None, args.stats, bool(args.locate)]) != 1:
-        parser.error("请选择检索词、--stats 或 --locate 之一。")
+    if sum([args.term is not None, args.stats, bool(args.locate), bool(args.entry)]) != 1:
+        parser.error("请选择检索词、--stats、--entry 或 --locate 之一。")
     if args.snippet and not args.term:
         parser.error("--snippet 仅用于检索。")
-    if args.locate:
+    if args.entry:
+        if args.source:
+            parser.error("--entry 已指定书源。")
+        result = entry((args.db or READERS).expanduser(), args.entry)
+    elif args.locate:
+        if args.readers:
+            parser.error("--locate 仅用于自备 PDF。")
         result = locate(args.locate, configuration())
     else:
-        path = args.db or os.getenv("MEIHUA_CORPUS_DB") or configuration().get("db")
+        if args.readers or args.source in ("JJ", "GL"):
+            path = args.db or READERS
+        else:
+            path = args.db or os.getenv("MEIHUA_CORPUS_DB") or configuration().get("db")
         if not path:
             raise ValueError("未设置本地书页库。仍可用 meihua.cjs lookup 查询随包摘要。")
         result = pages(Path(path).expanduser(), args.term, args.source, args.limit, args.snippet)

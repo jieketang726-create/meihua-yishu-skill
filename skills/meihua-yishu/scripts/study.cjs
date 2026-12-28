@@ -132,7 +132,7 @@ function stats() {
     }
   }
   // Keep records as the original corpus size for earlier integrations.
-  return {version,atlas:require('./atlas.cjs').stats(),casebook:require('./casebook.cjs').stats(),edition:manifest.edition,records:sourceList.reduce((n,b)=>n+b.records,0),
+  return {version,readers:require('./readers.cjs').stats(),atlas:require('./atlas.cjs').stats(),casebook:require('./casebook.cjs').stats(),edition:manifest.edition,records:sourceList.reduce((n,b)=>n+b.records,0),
     collection:{includesSourceTexts:false,entries:records.length,access:'on-demand'},
     locations:[...locations.values()].reduce((n,items)=>n+items.size,0),
     checked:Array.isArray(lifeng.checked)?lifeng.checked:[],

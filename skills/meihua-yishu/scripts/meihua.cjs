@@ -6,6 +6,7 @@ const K = require('./knowledge.cjs');
 
 const { sources } = K;
 const study=require('./study.cjs');
+const readers=require('./readers.cjs');
 const atlas=require('./atlas.cjs');
 const brief=require('./brief.cjs');
 const casebook=require('./casebook.cjs');
@@ -28,10 +29,14 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
   --changed 可反推动爻。可校验 --mutual、--opposite、--reversed、--body 上、--use 下。
   node scripts/meihua.cjs lookup 天时          查条目、条件和页码
   node scripts/meihua.cjs sources             列出原有 PDF 书目
-  node scripts/meihua.cjs study               列出九种资料和整理范围
+  node scripts/meihua.cjs study               列出九种资料及两本新增读本
+  node scripts/meihua.cjs guide 丰 初九       查卦辞、大象、经解、意象与爻意，省略爻名可读六爻
+  node scripts/meihua.cjs examples 水地比之坎为水    查卦例，也可用例号、主题或 GL-111
+  node scripts/meihua.cjs lookup JJ-55-1     经解第55卦初爻。GL-H55 查意象，GL:17左 查例书页
   node scripts/meihua.cjs xiang 兑 信音       查一卦一栏，可单用 xiang 射色 或 xiang 泽水困
   node scripts/meihua.cjs book LF:149         查李峰本读书笔记，支持篇名或主题
   node scripts/meihua.cjs learn               列出专题和分批阅读入口
+  node scripts/meihua.cjs learn wenxin        同盘换条件，练习问心与分段核对
   node scripts/meihua.cjs learn payment       读到账专题、方法、对照书例与练习
   node scripts/meihua.cjs learn 1             读第 1 批整理内容，按编号分批通读
   node scripts/meihua.cjs lookup LF:134       按来源查页，分卷用 JP:卷四:55，李峰本可查 LF:卷三
@@ -166,6 +171,7 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
     out.push(...checks);
   }
   if (r.explanation && r.event) out.push(...r.event.notes);
+  out.push(...require('./wenxin.cjs').display(r.wenxin));
   if (r.imagery && r.scope!=='imagery' && (!r.weather||details)) out.push(r.imagery.view,r.imagery.focus);
   if (r.domain) out.push(...r.domain.summary);
   if (r.ruling) out.push(...r.ruling.summary,...r.ruling.cautions);
@@ -207,6 +213,7 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
       for (const e of examples) out.push('参考书例 '+e.id+' · '+e.method);
     }
   }
+  out.push(...readers.display(r.learning,details));
   if (r.sourceStatus==='partial') out.push('部分资料缺失，只引用已核到的内容。');
   if (r.analysis.clarifier) out.push('仅在这个条件未知且会改变判断时问一句', r.analysis.clarifier);
   if (r.references.length) out.push('可查依据  ' + r.references.map(e=>e.id).join(' '));
@@ -240,11 +247,19 @@ function cli(argv,input) {
   if (new Set(options).size!==options.length) throw new Error('同一参数只能指定一次，请核对输入。');
   if (values.version) return E.SKILL_VERSION;
   if (values.help || !command) return HELP;
-  if (['lookup','sources','study','case','learn','xiang','book','cases'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
+  if (['lookup','sources','study','case','learn','xiang','book','cases','guide','examples'].includes(command) && Object.keys(values).some(k=>!['details','json'].includes(k))) {
     throw new Error('查资料无需指定问题或专题。');
   }
   let result, render;
-  if (command==='cases'||(command==='case' && args.length===1 && /^p\d+$/i.test(args[0]))) {
+  if (command==='guide') {
+    if (!args.length||args.length>2) throw Error('请提供卦名或卦序，可加爻名或爻位。如 guide 丰 初九。');
+    result=readers.guide(...args);
+    render=()=>readers.guideText(result,values.details);
+  } else if (command==='examples'||(['case','cases'].includes(command) && /^GL-\d+$/i.test(args[0]))) {
+    if (args.length>1) throw Error('请一次查一个例号、卦名或主题。');
+    result=readers.find(args[0]);
+    render=()=>readers.examplesText(result,values.details);
+  } else if (command==='cases'||(command==='case' && args.length===1 && /^p\d+$/i.test(args[0]))) {
     if (args.length>1) throw Error('请指定一个编号或主题，如 cases P17。');
     result=casebook.find(args[0]);
     render=()=>casebook.render(result,values.details);
@@ -260,6 +275,9 @@ function cli(argv,input) {
     result=study.stats();
     render=()=>['随包知识 · '+result.books.length+' 种资料 · '+result.cards+' 条知识 · '+result.images+' 组类象 · '+result.cases+' 个书例',
       '本批资料的原文未随包提供。解卦时按需选用整理条目。',
+      '另有 2 种整理读本，按独立口径计数。用 guide 查《六十四卦经解》 '+result.readers.hexagrams+' 卦、'+result.readers.lines+' 条爻意。',
+      '用 examples 查《六爻梅花易卦例精解》 '+result.readers.examples+' 则学习例、'+result.readers.pairs+' 例可核单动本变，另有 '+result.readers.analogies+' 个意象练习。例 69 残，70、71 缺页。',
+      ...(result.readers.missing.length?['读本资料缺项　'+result.readers.missing.join('、')]:[]),
       ...result.books.map(b=>b.id+'  '+b.title+' · 原资料 '+b.records+' 条 · 随包关联 '+b.links+' 条 · '+
         (values.details?'涉及 '+b.locations+' 个位置 · ':'')+b.scope),
       ...(values.details?[
