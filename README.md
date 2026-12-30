@@ -1,17 +1,51 @@
 <p align="center">
-  <img width="88" height="88" src="skills/meihua-yishu/assets/plum.svg" alt="梅间">
+  <img width="80" height="80" src="skills/meihua-yishu/assets/plum.svg" alt="梅间">
 </p>
-<h1 align="center">梅间 · 梅花易数 Skill 4.1.0「知几」</h1>
-<p align="center">三数或一字起卦　·　五卦对读　·　因时因地　·　分项复盘</p>
+<h1 align="center">梅间 · 梅花易数 Agent Skill</h1>
+<p align="center">报三个数，或写一个字。看懂五卦，带着原卦追问。</p>
 <p align="center">
-  <a href="#安装到-codex">安装 4.1.0</a>　·　
-  <a href="skills/meihua-yishu/SKILL.md">使用说明</a>　·　
-  <a href="skills/meihua-yishu/references/preface.md">梅间序与项目声明</a>　·　
-  <a href="skills/meihua-yishu/references/data/charts.csv">384 盘对照表</a>　·　
+  <a href="#快速安装">快速安装</a>　·　
+  <a href="https://github.com/jieketang726-create/meihua-yishu-skill/releases/latest/download/meihua-yishu.zip">下载 Skill</a>　·　
+  <a href="https://github.com/jieketang726-create/meihua-yishu-skill/releases/latest/download/meijian-reader.html">离线读本</a>　·　
+  <a href="skills/meihua-yishu/references/preface.md">梅间序</a>　·　
   <a href="LICENSE">MITNC-1.0</a>
 </p>
 
-**已经起好卦，直接把截图和问题发给助手。** 梅间先核对图上的本卦、动爻和变卦，不用画面里的报数重新起卦。没有截图也可以打字，例如“巽为风九三动，变风水涣，只看一志愿拟录取”。还没起卦？仍然只需报三个正整数或一个汉字。
+**梅间**让 AI 助手按梅花易数排盘，结合你所问的时间、地点和实际条件，逐卦解释判断依据。你可以先问一件小事，追问条件变了会怎样，等结果出来再一起复盘。已有卦盘也能直接读。
+
+*Meijian is a Chinese-language I Ching (Meihua Yishu) skill for AI agents. It draws five hexagrams, explains the changing line and lets you revisit the same reading. Includes a local reference library.*
+
+## 快速安装
+
+**用 Codex**　复制这句话到对话框，安装后重新加载技能或打开新对话。
+
+```text
+请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v4.1.0/skills/meihua-yishu
+```
+
+**用命令行**　在目标项目目录执行下面一行。使用 [skills CLI](https://github.com/vercel-labs/skills) 安装到当前项目，按需将 `codex` 换成 `cursor` 或 `opencode`。
+
+```sh
+npx skills add jieketang726-create/meihua-yishu-skill --skill meihua-yishu -a codex
+```
+
+完整分析需要助手能运行 Node.js 22+。也可[手动安装与校验](#安装到-codex)，或下载上方的中文离线读本，用浏览器查卦和练习。
+
+## 第一次问卦
+
+> 用梅间起卦，我报 4、5、6。今晚下班坐地铁，中途换乘一次，两段都能一上车就坐到吗？请画出五卦，逐段说明依据。
+
+假设报数时是北京时间 17 点半（酉时取 10），4 + 5 + 6 + 10 = 25，除六余一，初九动。换个时辰可能会变。想复现下图，直接告诉助手 **“用梅间看雷火丰初九动，沿用原盘”**，这样任何时间都能对照。
+
+![梅间五卦图。本卦雷火丰，初九动，变雷山小过，朱色标出本变差异。](docs/five-hexagrams.svg)
+
+**为什么同样是人多，结论可能不同？** 丰有盛多之象，却不能单凭这一点断定没座。车厢里还有几个空位时，队首和队尾的机会不同。换乘后是否愿意等下一班，又会改变第二段的判断。可以接着问“沿用原卦，如果只改成排在队尾，哪些依据要改？”
+
+[更多问法](#对话示例)　·　[五卦读法](#五卦图与辨物)　·　[知识库目录](#资料与覆盖范围)　·　[使用规则](skills/meihua-yishu/SKILL.md)　·　[384 盘对照表](skills/meihua-yishu/references/data/charts.csv)　·　[发布记录](CHANGELOG.md)
+
+供传统文化学习和复盘。卦象不能保证未来结果，重要决定请以可核实的事实和专业意见为准。
+
+**已经起好卦？** 可以把截图和问题发给支持看图的助手。 梅间先核对图上的本卦、动爻和变卦，不用画面里的报数重新起卦。没有截图也可以打字，例如“巽为风九三动，变风水涣，只看一志愿拟录取”。还没起卦？仍然只需报三个正整数或一个汉字。
 
 ## 4.1「知几」
 
@@ -131,7 +165,7 @@
 
 ## 五卦图与辨物
 
-![梅间五卦图。本卦雷火丰，初九动，变雷山小过，朱色标出本变差异。](docs/five-hexagrams.svg)
+[查看五卦图示例](docs/five-hexagrams.svg)
 
 首次排盘和核对原盘时，助手会在对话里展示五列六爻图。**从下往上数，左边箭头指本卦动爻。** 图中初九由阳变阴，对比本卦和变卦最下一行就能看清。后续追问沿用这张盘。
 
@@ -177,12 +211,6 @@ node scripts/meihua.cjs case LF-C03
 ## 安装到 Codex
 
 下载 [4.1.0 技能包](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.1.0/meihua-yishu.zip)和 [SHA-256 校验文件](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.1.0/SHA256SUMS)。也可直接使用仓库里的整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `4.1.0`。
-
-从 GitHub 安装 4.1.0 时，可在 Codex 中发送以下指令。
-
-```text
-请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v4.1.0/skills/meihua-yishu
-```
 
 ## 对话示例
 
