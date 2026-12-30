@@ -17,7 +17,7 @@ const roles=['本卦','互卦','变卦','错卦','综卦'];
 const keys=['base','mutual','changed','opposite','reversed'];
 
 test('64 卦 · 384 动爻 · 五个角色与原盘一致，单动只见于本卦',()=>{
-  const all=new Set();
+  const all=new Set(),checks=new Set();
   for(let number=1;number<=64;number++) {
     const h=resolveHex(number);
     const card=R.guide(h.name);
@@ -35,6 +35,16 @@ test('64 卦 · 384 动爻 · 五个角色与原盘一致，单动只见于本�
       all.add(line.id);
       const chart=existing({base:h.name,moving:line.name});
       const r=K.evidence(chart,'这件事情能办妥吗？');
+      const z=r.zhiji;
+      const side=line.position<=3?'lower':'upper';
+      assert.deepEqual(z.moving,card.zhiji.lines[line.position-1]);
+      assert.equal(z.moving.name,line.name);
+      checks.add(z.moving.check);
+      assert.equal(z.turn.from,chart.yong.name);
+      assert.equal(z.turn.to,E.trigrams[chart.changed[side]-1].name);
+      assert.equal(z.turn.fixed,chart.ti.name);
+      assert.equal(z.position.central,[2,5].includes(line.position));
+      assert.equal(z.position.counterpart,card.lines[(line.position+2)%6].name);
       assert.deepEqual(r.learning.items.map(i=>i.role),roles);
       assert.deepEqual(r.learning.items.map(i=>i.key),keys);
       const seen=new Map();
@@ -54,13 +64,19 @@ test('64 卦 · 384 动爻 · 五个角色与原盘一致，单动只见于本�
     }
   }
   assert.equal(all.size,384);
+  assert.equal(checks.size,384);
 });
 
 test('五卦知识贯通原盘、报数、一字、简版、正文和明确只要结论',()=>{
   for(const start of [['existing','丰','初九'],['numbers','4','5','6','--at','2026-12-03T17:10'],['character','梅','--at','2026-12-03T17:10']]) {
     const ask=[...start,'--question','直断，我的奖学金本月能到账吗？'];
     const out=json(...ask);
-    for(const flag of ['--brief','--compact']) assert.deepEqual(json(...ask,flag).reading.learning,out.reading.learning);
+    for(const flag of ['--brief','--compact']){
+      const r=json(...ask,flag).reading;
+      assert.deepEqual(r.learning,out.reading.learning);
+      assert.deepEqual(r.zhiji,out.reading.zhiji);
+      assert.equal(r.zhiji.contrast.key,'payment');
+    }
     for(const extra of [[],['--brief'],['--details']]) {
       const rendered=cli([...ask,...extra]);
       for(const c of out.reading.learning.items) assert.ok(rendered.includes(c.role+' '+c.symbol+' '+c.name));
@@ -70,6 +86,7 @@ test('五卦知识贯通原盘、报数、一字、简版、正文和明确只�
     assert.doesNotMatch(cli([...ask,'--diagram']),/对读|取象练习/);
     const quiet=json(...start,'--question','只要结论');
     assert.equal(quiet.reading.learning,null);
+    assert.equal(quiet.reading.zhiji,null);
     assert.deepEqual(quiet.chart,out.chart);
   }
   assert.deepEqual(json('existing','丰','初九').reading.learning.items.map(i=>i.number),[55,28,62,59,56]);
@@ -84,6 +101,11 @@ test('天时、辨物和重大决定仍各守范围，不把故例和错综当�
   ]) {
     const r=json(...common,...opts,'--question',q).reading;
     assert.equal(r.learning.scope,scope);
+    if(scope==='structure') assert.equal(r.zhiji,null);
+    else {
+      assert.equal(r.zhiji.scope,scope);
+      assert.ok(!r.zhiji.moving&&!r.zhiji.contrast&&!r.zhiji.position);
+    }
     assert.equal(r.learning.items.length,5);
     assert.deepEqual(r.learning.examples,[]);
     if (scope!=='imagery') {
@@ -175,6 +197,16 @@ test('随包数据缺失或错行时不编出处，原来的排盘与判断仍�
   const script=path.join(folder,'scripts/meihua.cjs');
   const read=()=>JSON.parse(execFileSync(process.execPath,[script,'existing','丰','初九','--json','--compact'],{encoding:'utf8'}));
   const baseline=read();
+  const notes=path.join(folder,'references/data/zhiji.json');
+  const checked=fs.readFileSync(notes);
+  fs.appendFileSync(notes,' ');
+  const incomplete=read();
+  assert.deepEqual(incomplete.chart,baseline.chart);
+  assert.deepEqual(incomplete.reading.ruling,baseline.reading.ruling);
+  assert.deepEqual(incomplete.reading.learning,baseline.reading.learning);
+  assert.equal(incomplete.reading.zhiji,null);
+  assert.ok(incomplete.reading.missing.includes('zhiji'));
+  fs.writeFileSync(notes,checked);
   const table=path.join(folder,'references/data/readers.tsv');
   const saved=fs.readFileSync(table,'utf8');
   const rows=saved.split('\n');
@@ -243,9 +275,12 @@ test('离线读本可复现且与全部原盘、读本、卦例一致，无远�
   assert.equal(model.version,E.SKILL_VERSION);
   assert.equal(model.hexagrams.length,64);
   assert.deepEqual(model.examples,R.find());
+  assert.equal(model.zhiji.notes.length,50);
+  assert.deepEqual(model.zhiji.trigrams.map(t=>t.name),E.trigrams.map(t=>t.name));
   for (const record of model.hexagrams) {
     const original=R.guide(record.number);
     assert.deepEqual(record.lines,original.lines);
+    assert.deepEqual(record.zhiji,original.zhiji);
     assert.equal(record.panels.length,6);
     for (const [i,panel] of record.panels.entries()) {
       const c=existing({base:record.name,moving:String(i+1)});
@@ -255,4 +290,53 @@ test('离线读本可复现且与全部原盘、读本、卦例一致，无远�
       assert.equal(panel.relation,c.relation);
     }
   }
+});
+
+test('知几选读逐批可读，查考不计票，引诗、注语和经传分明',()=>{
+  const stats=json('study').zhiji;
+  assert.deepEqual([stats.zhouyi,stats.yinfu,stats.trigrams,stats.hexagrams,stats.checks],[34,16,8,64,384]);
+  const topic=json('learn','知几');
+  assert.equal(topic.steps.length,5);
+  assert.ok(topic.steps.every(s=>s.notes.length===2));
+  for(const [code,total] of [['ZY',34],['YF',16]]){
+    const all=[];
+    for(let p=1;p<=Math.ceil(total/5);p++){
+      const b=json('learn',code+p);
+      assert.equal(b.next,p<b.pages?code+(p+1):null);
+      all.push(...b.entries);
+    }
+    assert.equal(new Set(all.map(n=>n.id)).size,total);
+    assert.deepEqual(all.map(n=>n.id),K.lookup(code).map(n=>n.id));
+    assert.throws(()=>cli(['learn',code+'0']),/批次/);
+    for(const n of all){
+      const [hit]=K.lookup(n.id);
+      assert.equal(hit.eligible,false);
+      assert.ok(hit.context&&hit.apply&&hit.limit);
+      assert.ok(K.lookup(code+':'+n.lines[0]).some(x=>x.id===n.id));
+    }
+  }
+  for(const [phrase,id,kind] of [['幾者，動之微','ZY-16','传文'],['雖旬無咎','ZY-25','经文'],
+    ['人從心上起經綸','YF-04','注中引诗'],['將動未動之間','YF-13','注语']]){
+    assert.ok(K.lookup(phrase).some(x=>x.id===id&&x.kind===kind),phrase);
+  }
+  assert.match(cli(['guide','丰','初九']),/均.*十日/);
+  assert.equal(json('guide','丰','六二').zhiji.lines[0].at,11880);
+  assert.match(json('guide','姤','初六').zhiji.lines[0].anchor,/仅定位至注释/);
+  assert.equal(K.lookup('YF:3610')[0].id,'YF-08');
+});
+test('从实际条件区分知几提示，外应只按明确见闻处理',()=>{
+  const ask=(q,...opts)=>json('existing','丰','初九','--question',q,...opts).reading.zhiji;
+  const a=ask('如果我愿意多等一班，上地铁能有座吗？');
+  const b=ask('不愿意多等一班，只坐这一班车，上车能有座吗？');
+  assert.equal(a.contrast.key,'requeue');
+  assert.equal(b.contrast.key,'seat');
+  assert.equal(a.observation,null);
+  assert.deepEqual(a.turn,b.turn);
+  assert.deepEqual([a.turn.from,a.turn.to,a.turn.fixed],['离','艮','震']);
+  assert.ok(a.notes.some(n=>n.id==='ZY-21'));
+  assert.ok(a.notes.some(n=>n.id==='ZY-25'));
+  assert.equal(ask('这个月奖学金剩余款项能到账吗？','--scene','application')?.scope,'general');
+  assert.equal(ask('剩下的奖学金这周能到账吗？').contrast.key,'balance');
+  assert.match(ask('两科考试能过吗？','--observation','seen').observation,/交换主客/);
+  assert.match(ask('这周能到账吗？','--observation','thought').observation,/心中念头/);
 });

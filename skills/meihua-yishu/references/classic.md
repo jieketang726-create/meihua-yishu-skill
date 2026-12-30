@@ -27,6 +27,10 @@ node -e "console.log(JSON.stringify(require('./scripts/classic.cjs').verse(62, 2
 
 脚本首次查读时核对整份数据的 SHA-256，成功后在进程内缓存。文件缺失、校验失败或卦爻越界会抛错；遇到这些情况，停用该引文，不凭记忆填空。小象是传文，项目的[取象提示](data/hexagrams.tsv)是现代整理，引用时都应与经文区分。
 
+## 另读《周易》注本
+
+4.1 的[知几选读](zhiji.md)另列《文言》《系辞》《说卦》《序卦》《杂卦》等学习材料，配合 64 卦和 384 条自拟辨读问题。用 `node scripts/meihua.cjs guide 丰 初九` 对照两种“旬”义，用 `lookup ZY-16` 查知几。转写稿行号属于另一份读本。下述底本、许可与摘要值仍专指 `zhouyi.json`。
+
 ## 版本、署名与异文
 
 底本为 [Kanseki Repository（Kanripo）《周易（正文）》KR1a0001](https://github.com/kanripo/KR1a0001/tree/8284adbf9e3435d713180e24f05bf75f8b7d1d96)，文件头标 `BASEEDITION tls`，取 `KR1a0001_001.txt` 至 `KR1a0001_064.txt`。仅摘录上述经传，不收《文言》《繫辭》等其余篇章、现代译文或注解。未据纸本逐字校勘，不标作某一刻本的定本。

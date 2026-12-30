@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>梅间 4.0「问心」 · 五卦对读</title>
+<title>梅间 4.1「知几」 · 五卦对读</title>
 <style>
 :root{--ink:#173d37;--jade:#24594c;--paper:#f8f5ec;--ivory:#fffdf7;--line:#d8d8c8;--rust:#a63c2b;--sage:#526a60;--serif:"Songti SC","Noto Serif SC","STSong",SimSun,serif}
 *{box-sizing:border-box}
@@ -47,10 +47,16 @@ summary{cursor:pointer;font-weight:600;color:var(--jade);padding:12px 0}details{
 #challenge{margin:15px 0 20px}#challenge h3{margin:10px 0 6px}#challenge p+p{margin-top:8px}
 #challenge .row{margin:12px 0}#challenge .meta{margin-top:12px}
 #drill{color:var(--rust);font-weight:600}
-#matches{display:grid;max-height:570px;overflow:auto;align-content:start;gap:3px}
-#matches button{border:0;text-align:left;padding:13px 14px;line-height:1.55}
-#matches small{display:block}#matches button[aria-pressed=true] small{color:#dde7e0}
-#search{flex:1;min-width:200px}
+.list{display:grid;max-height:570px;overflow:auto;align-content:start;gap:3px}
+.list button{border:0;text-align:left;padding:13px 14px;line-height:1.55}
+.list small{display:block}.list button[aria-pressed=true] small{color:#dde7e0}
+#search,#noteQuery{flex:1;min-width:min(100%,220px)}
+#stepHint{margin:14px 0 20px;font-size:18px;font-family:var(--serif);font-weight:600}
+#noteCount{margin:0 0 6px}
+#noteDetail{padding:clamp(20px,3vw,38px)}#noteDetail p+p{margin-top:16px}
+#qualities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+#qualities p{margin:0}.list{position:relative}
+#zhiji select{max-width:100%}
 #listInfo{margin-bottom:6px}#lesson{padding:clamp(20px,3vw,38px)}
 #caseNote{margin-top:16px;width:100%;border:1px solid var(--line);border-radius:6px;background:#fbfaf5;color:var(--ink);font:inherit;padding:12px;resize:vertical}
 footer{border-top:1px solid var(--line);padding:20px 0 40px;margin-top:30px}footer details{margin:0;border:0}a{color:inherit;text-underline-offset:.25em}
@@ -58,7 +64,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;margin-top:30px}foot
 @media(max-width:740px){
  .reading,.example{grid-template-columns:1fr}.reading{gap:20px}.example{gap:14px}
  .controls{width:100%;display:grid;grid-template-columns:repeat(6,1fr)}.controls button{padding:6px 0}
- #matches{max-height:165px;background:#ebece0;border-radius:8px}
+ .list{max-height:165px;background:#ebece0;border-radius:8px}
  .figures button b{font-size:clamp(12px,3.45vw,19px)}.figures small{font-size:12px}
  header{padding:15px 0}.bar{gap:10px}.barFoot{font-size:13px}.board{padding:12px 5px}.barFoot{margin:10px}
  .intro{padding:20px 0}.intro svg{max-width:31%;opacity:.78}
@@ -66,13 +72,18 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;margin-top:30px}foot
  .row{gap:6px}.lines{width:clamp(33px,10vw,58px)}.lines .move:after{right:-6px;width:4px;height:4px}
  h2{font-size:25px}.example select{max-width:100%}
 }
+@media(max-width:450px){
+ nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:0}nav button{padding-inline:0}
+ #steps{display:grid;grid-template-columns:repeat(5,1fr)}#steps button{padding-inline:0}
+ .intro h1{font-size:clamp(23px,7vw,30px)}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
 <div class="logo"><i aria-hidden="true">梅</i>梅间</div>
-<nav aria-label="阅读方式"><button id="goChart" aria-pressed="true">五卦对读</button><button id="goCase" aria-pressed="false">卦例练习</button></nav>
+<nav aria-label="阅读方式"><button id="goChart" aria-pressed="true">五卦对读</button><button id="goNotes" aria-pressed="false">知几选读</button><button id="goCase" aria-pressed="false">卦例练习</button></nav>
 </header>
 <main>
 <div class="intro">
@@ -107,6 +118,20 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;margin-top:30px}foot
 </details>
 <div id="text" class="reading" aria-live="polite"></div>
 </section>
+<section id="zhiji" hidden>
+<div class="bar">
+<input type="search" id="noteQuery" aria-label="检索知几选读" placeholder="搜篇名、词句或编号，如 旬、五贼、ZY-16">
+<select id="source" aria-label="知几选读来源"><option value="">两书合读</option><option value="ZY">周易</option><option value="YF">阴符经集释</option></select>
+<button id="allNotes">全部选读</button>
+</div>
+<div id="steps" class="row" role="group" aria-label="循题对读"></div>
+<p id="stepHint"></p>
+<div class="example">
+<div><div id="noteCount" class="meta" aria-live="polite"></div><div id="notes" class="list"></div></div>
+<article id="noteDetail" aria-live="polite" class="caseCard"></article>
+</div>
+<details><summary>八卦之德 · 从物象读作用</summary><div id="qualities"></div><p class="meta">据《周易·说卦》转写稿第 14974、15048–15066 行。各项问题为梅间引申，不能据卦德另判吉凶。</p></details>
+</section>
 <section id="cases" hidden>
 <div class="bar">
 <input type="search" id="search" aria-label="检索卦例" placeholder="搜例号、卦名或主题，如 15、迟到、升学">
@@ -114,16 +139,17 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;margin-top:30px}foot
 <button id="random">换一例</button>
 </div>
 <div class="example">
-<div><div id="listInfo" class="meta" aria-live="polite"></div><div id="matches"></div></div>
+<div><div id="listInfo" class="meta" aria-live="polite"></div><div id="matches" class="list"></div></div>
 <div id="lesson" class="caseCard"></div>
 </div>
 </section>
-<noscript>请在浏览器中启用本地脚本，或直接在技能目录阅读 readers.tsv 和 examples.tsv。</noscript>
+<noscript>请在浏览器中启用本地脚本，或直接在技能目录阅读 readers.tsv、examples.tsv 和 zhiji.json。</noscript>
 </main>
 <footer>
 <div>梅间 <span id="version"></span>　·　离线学习读本　·　卦例为书中记载，未独立验证。</div>
 <details><summary>底本、页码与使用范围</summary>
 <p>《六十四卦经解》与《六爻梅花易卦例精解》的知识由梅间整理，所标页码为对应 PDF 扫描序号。例 69 残，70、71 缺页，六爻及其他取法只供比较。卦例的结果不能直接当成新卦结论。</p>
+<p>知几选读依据《周易》（中华书局，2011 年）与《阴符经集释》（中国书店，2013 年）。行号从转写稿第 1 行起算，包含空行，并非书页。短引去注号，转写存疑处请核对原书。卦爻辨读、应用及边界由梅间撰写，未附整本现代译注。</p>
 <p>《周易》卦辞、大象、爻辞、小象取自 <a href="https://github.com/kanripo/KR1a0001/tree/8284adbf9e3435d713180e24f05bf75f8b7d1d96" rel="noreferrer">Kanseki Repository / TLS Project（KR1a0001）</a>。梅间去排版标记，按卦爻整理。该独立经传数据按 <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">CC BY-SA 4.0</a> 共享。外部链接仅在主动点击后打开。</p>
 </details>
 </footer>
@@ -138,7 +164,7 @@ const checks=['此刻问的是谁的哪一步？先分开已知情况与卦中�
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pressed=(key,value)=>$(key).setAttribute('aria-pressed',String(value));
 let current=55, moving=1, role=0, chosen=15, group=[], drafts=new Map();
-$('version').textContent=model.version+'「问心」';
+$('version').textContent=model.version+'「知几」';
 $('trial').innerHTML=model.practice.map((v,i)=>'<option value="'+i+'">'+esc(v.title)+'</option>').join('');
 function practice(index=0){
   const h=hex[current-1], l=h.lines[moving-1], p=h.panels[moving-1];
@@ -157,11 +183,90 @@ $('alternatives').onclick=e=>{
 };
 $('selectHex').innerHTML=hex.map(h=>'<option value="'+h.number+'">'+String(h.number).padStart(2,'0')+'　'+h.name+'</option>').join('');
 $('method').innerHTML+=[...new Set(cases.map(c=>c.method))].map(m=>'<option>'+m+'</option>').join('');
-function mode(isChart){
-  $('cases').hidden=isChart;$('chart').hidden=!isChart;pressed('goChart',isChart);pressed('goCase',!isChart);
-  $('eyebrow').textContent=isChart?'六十四卦 · 三百八十四爻':'一百四十二例 · 书中自述';
-  $('headline').textContent=isChart?'一卦，五种看法':'先试断，再对读';
+const library=model.zhiji;
+const screens=[
+  ['chart','goChart','六十四卦 · 三百八十四爻','一卦，五种看法'],
+  ['zhiji','goNotes','周易 · 阴符经集释','变化从何处起'],
+  ['cases','goCase','一百四十二例 · 书中自述','先试断，再对读']
+];
+function mode(id){
+  for (const [key,button,label,title] of screens){
+    const active=id===key;
+    $(key).hidden=!active;
+    pressed(button,active);
+    if(active){$('eyebrow').textContent=label;$('headline').textContent=title;}
+  }
+  if (id==='zhiji') readNote();
   window.scrollTo(0,0);
+}
+let step=2, selectedNote='ZY-16', results=[];
+$('steps').innerHTML=library.steps.map(([title],i)=>'<button data-step="'+i+'">'+esc(title)+'</button>').join('');
+$('qualities').innerHTML=library.trigrams.map(t=>'<p><strong>'+t.name+' · '+esc(t.quality)+'</strong>　'+esc(t.act)+'。'+esc(t.check)+'</p>').join('');
+const searchKey=s=>s.normalize('NFKC').toUpperCase().replace(/[\s，,。、“”《》·]/gu,'').replace(/./gu,c=>library.variants[c]||c);
+function filterNotes(){
+  const q=searchKey($('noteQuery').value),s=$('source').value;
+  const choice=library.steps[step];
+  $('stepHint').textContent=choice?choice[1]:'先读出处与语境，再问这条读法适用到哪一步。';
+  for(const b of $('steps').children)b.setAttribute('aria-pressed',String(+b.dataset.step===step));
+  pressed('allNotes',!choice&&!q&&!s);
+  results=library.notes.filter(n=>(!choice||choice.slice(2).includes(n.id))&&(!s||n.id.startsWith(s))&&
+    (!q||[n.id,n.title,n.phrase,n.kind,n.context,n.apply,n.limit,n.citation,...n.tags].some(x=>searchKey(x).includes(q))));
+  if(!results.some(n=>n.id===selectedNote))selectedNote=results[0]?.id;
+  $('noteCount').textContent='当前 '+results.length+' 条 · 共 '+library.notes.length+' 条';
+  $('notes').innerHTML=results.map(n=>'<button data-note="'+n.id+'"><small>'+n.id+'　'+(n.id.startsWith('ZY')?'周易':'阴符经集释')+'</small>'+esc(n.title)+'</button>').join('');
+  readNote();
+}
+function readNote(){
+  const n=results.find(n=>n.id===selectedNote);
+  const el=$('noteDetail');
+  if(!n){
+    el.innerHTML='<h2>没有匹配的条目</h2><p>清空筛选，或试试“知几”“无咎”“外应”。</p><div class="row"><button id="clearNotes">查看全部</button></div>';
+    $('clearNotes').onclick=()=>showNotes();
+    return;
+  }
+  for(const b of $('notes').children)b.setAttribute('aria-pressed',String(b.dataset.note===selectedNote));
+  const active=$('notes').querySelector('[aria-pressed=true]');
+  if(active)$('notes').scrollTop=Math.max(0,active.offsetTop-$('notes').firstElementChild.offsetTop-45);
+  el.innerHTML='<div class="kicker">'+n.id+'　·　'+esc(n.kind)+'</div><h2>'+esc(n.title)+'</h2>'+
+    '<blockquote>'+esc(n.phrase)+'</blockquote><p class="meta">'+esc(n.citation)+'</p>'+
+    '<p>'+esc(n.context)+'</p><p><strong>放回眼前的事</strong>'+esc(n.apply)+'</p>'+
+    '<p><strong>用到哪里为止</strong>'+esc(n.limit)+'</p>';
+  const related=hex.flatMap(h=>h.zhiji.notes.some(v=>v.id===n.id)?[h]:[]);
+  if (related.length){
+    const row=document.createElement('div');row.className='row';
+    for(const h of related){
+      for(const l of h.zhiji.lines.filter(x=>x.noteId===n.id)){
+        const btn=document.createElement('button');
+        btn.textContent='对读 '+h.name+' · '+l.name+'　看盘 ↗';
+        btn.onclick=()=>{loadChart(h.number,l.position);mode('chart');$('goChart').focus({preventScroll:true});};
+        row.append(btn);
+      }
+    }
+    el.append(row);
+  }
+}
+function showNotes(index=-1,id){
+  step=index;selectedNote=id;$('noteQuery').value='';$('source').value='';
+  filterNotes();mode('zhiji');
+}
+$('steps').onclick=e=>{
+  const b=e.target.closest('button');
+  if(b)showNotes(+b.dataset.step);
+};
+$('notes').onclick=e=>{
+  const b=e.target.closest('button');
+  if(b){selectedNote=b.dataset.note;readNote();}
+};
+$('allNotes').onclick=()=>showNotes();
+$('noteQuery').oninput=$('source').onchange=()=>{step=-1;selectedNote=null;filterNotes();};
+function panel(x){
+  const z=x.zhiji, line=z.lines[moving-1];
+  if(role!==0)return '<hr><strong>对读 · '+roles[role]+'</strong><p>'+esc(z.focus)+'</p>';
+  const id=line.noteId||'ZY-16';
+  const target=library.notes.find(n=>n.id===id);
+  return '<hr><strong>知几 · '+line.name+'辨读</strong><p>'+esc(z.focus)+'</p><p>'+esc(line.check)+'</p>'+
+    '<p class="meta">'+esc(line.citation)+(line.anchor?'<br>'+esc(line.anchor):'')+' · 梅间引申</p>'+
+    '<div class="row"><button id="readMore" data-note="'+id+'">读「'+esc(target.title)+'」 ↗</button></div>';
 }
 function loadChart(n,l=1){
   current=n;moving=l;role=0;
@@ -184,7 +289,8 @@ function explain(){
   const more=cases.filter(c=>c.chart?.base===x.name || c.chart?.changed===x.name);
   const ref=role===0?'<strong>本卦 · '+l.name+'</strong><blockquote>'+esc(l.classic.text)+'</blockquote><p>'+l.cue+'。</p><p class="meta">小象　'+esc(l.classic.image)+'<br>《六十四卦经解》PDF '+l.page+'</p>':
     '<strong>'+roles[role]+' · '+lenses[role]+'</strong><p>'+checks[role]+'</p><p class="meta">'+(same!==role?'与'+roles[same]+'同象，换角度观察，不重复计证。':role===1&&p.mutualSource==='changed'?'纯乾坤从变卦取互。':'仍以'+h.name+l.name+'为唯一动爻。')+'</p>';
-  $('text').innerHTML='<article><div class="kicker">'+roles[role]+'　·　'+lenses[role]+'</div><h2>'+x.name+'　<small>'+x.structure+'</small></h2><p>'+x.meaning+'</p><blockquote>'+esc(x.classic.statement)+'</blockquote><p>大象　'+esc(x.classic.image)+'</p><p class="meta">《六十四卦经解》卦辞位于 PDF '+x.page+'，大象见 '+x.imagePage+' 附近。</p><details><summary>再从日常事物取一个象</summary><p>'+x.analogy+'</p><p class="meta">据《六爻梅花易卦例精解》PDF '+x.analogyPage+' 延伸练习，勿当成事实。</p></details></article><aside>'+ref+'<hr><strong>回到所问</strong><p>'+x.distinguish+'</p><div class="row">'+(role===0&&available.length?'<button class="primary" id="pair">查同盘例 · '+available.length+'</button>':'')+(more.length?'<button id="related">关联卦例 · '+more.length+'</button>':'')+'</div></aside>';
+  $('text').innerHTML='<article><div class="kicker">'+roles[role]+'　·　'+lenses[role]+'</div><h2>'+x.name+'　<small>'+x.structure+'</small></h2><p>'+x.meaning+'</p><blockquote>'+esc(x.classic.statement)+'</blockquote><p>大象　'+esc(x.classic.image)+'</p><p class="meta">《六十四卦经解》卦辞位于 PDF '+x.page+'，大象见 '+x.imagePage+' 附近。</p><details><summary>再从日常事物取一个象</summary><p>'+x.analogy+'</p><p class="meta">据《六爻梅花易卦例精解》PDF '+x.analogyPage+' 延伸练习，勿当成事实。</p></details></article><aside>'+ref+panel(x)+'<hr><strong>回到所问</strong><p>'+x.distinguish+'</p><div class="row">'+(role===0&&available.length?'<button class="primary" id="pair">查同盘例 · '+available.length+'</button>':'')+(more.length?'<button id="related">关联卦例 · '+more.length+'</button>':'')+'</div></aside>';
+  if ($('readMore')) $('readMore').onclick=e=>{showNotes(-1,e.currentTarget.dataset.note);$('goNotes').focus({preventScroll:true});};
   if ($('pair')) $('pair').onclick=()=>showExamples(h.name+'之'+hex[p.ids[2]-1].name);
   if ($('related')) $('related').onclick=()=>showExamples(x.name);
 }
@@ -195,7 +301,7 @@ $('choose').onclick=e=>{const b=e.target.closest('button');if(b){const pos=+b.da
 $('five').onclick=e=>{const b=e.target.closest('button');if(b){role=+b.dataset.role;for(const el of $('five').children)el.setAttribute('aria-pressed',String(el===b));explain();}};
 function showExamples(q){
   $('method').value='';$('search').value=q;
-  filterExamples();mode(false);
+  filterExamples();mode('cases');
 }
 function filterExamples(){
   const q=$('search').value.trim().normalize('NFKC'),m=$('method').value;
@@ -228,7 +334,7 @@ function lesson(){
     (e.sameChart.length?'<div class="row">同盘对读 '+e.sameChart.map(id=>'<button data-other="'+id+'">例 '+Number(id.slice(3))+' ↗</button>').join('')+'</div>':'');
   $('caseNote').value=drafts.get(chosen)||'';
   $('caseNote').oninput=ev=>drafts.set(chosen,ev.target.value);
-  if($('showCaseChart'))$('showCaseChart').onclick=()=>{loadChart(hex.find(x=>x.name===e.chart.base).number,e.chart.movingLine);mode(true);};
+  if($('showCaseChart'))$('showCaseChart').onclick=()=>{loadChart(hex.find(x=>x.name===e.chart.base).number,e.chart.movingLine);mode('chart');};
   for(const b of $('lesson').querySelectorAll('[data-other]'))b.onclick=()=>{chosen=+b.dataset.other.slice(3);showExamples(e.chart.base+'之'+e.chart.changed);};
 }
 $('matches').onclick=ev=>{const b=ev.target.closest('button');if(b){chosen=+b.dataset.id;lesson();}};
@@ -236,10 +342,11 @@ $('random').onclick=()=>{
   const options=group.filter(e=>e.status==='study'&&e.number!==chosen);
   if(options.length){chosen=options[Math.floor(Math.random()*options.length)].number;lesson();}
 };
-$('goChart').onclick=()=>mode(true);
-$('goCase').onclick=()=>mode(false);
+$('goChart').onclick=()=>mode('chart');
+$('goNotes').onclick=()=>mode('zhiji');
+$('goCase').onclick=()=>mode('cases');
 $('search').oninput=$('method').onchange=filterExamples;
-filterExamples();loadChart(current,moving);
+filterNotes();filterExamples();loadChart(current,moving);
 </script>
 </body>
 </html>

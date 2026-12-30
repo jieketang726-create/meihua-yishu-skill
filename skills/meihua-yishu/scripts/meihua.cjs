@@ -29,13 +29,15 @@ const HELP = `梅间 · 梅花易数 v${E.SKILL_VERSION}
   --changed 可反推动爻。可校验 --mutual、--opposite、--reversed、--body 上、--use 下。
   node scripts/meihua.cjs lookup 天时          查条目、条件和页码
   node scripts/meihua.cjs sources             列出原有 PDF 书目
-  node scripts/meihua.cjs study               列出九种资料及两本新增读本
+  node scripts/meihua.cjs study               列出基础资料、对读、知几选读范围
   node scripts/meihua.cjs guide 丰 初九       查卦辞、大象、经解、意象与爻意，省略爻名可读六爻
   node scripts/meihua.cjs examples 水地比之坎为水    查卦例，也可用例号、主题或 GL-111
   node scripts/meihua.cjs lookup JJ-55-1     经解第55卦初爻。GL-H55 查意象，GL:17左 查例书页
   node scripts/meihua.cjs xiang 兑 信音       查一卦一栏，可单用 xiang 射色 或 xiang 泽水困
   node scripts/meihua.cjs book LF:149         查李峰本读书笔记，支持篇名或主题
   node scripts/meihua.cjs learn               列出专题和分批阅读入口
+  node scripts/meihua.cjs learn zhiji        读知几。按批用 ZY1 至 ZY7、YF1 至 YF4
+  node scripts/meihua.cjs lookup ZY-25       查丰初九“旬”的两读。YF-08 查观心，YF:3610 按转写稿行号查
   node scripts/meihua.cjs learn wenxin        同盘换条件，练习问心与分段核对
   node scripts/meihua.cjs learn payment       读到账专题、方法、对照书例与练习
   node scripts/meihua.cjs learn 1             读第 1 批整理内容，按编号分批通读
@@ -213,6 +215,7 @@ function textChart({chart:c,reading:r,visual:v,table,notes},details) {
       for (const e of examples) out.push('参考书例 '+e.id+' · '+e.method);
     }
   }
+  out.push(...require('./zhiji.cjs').display(r.zhiji,details));
   out.push(...readers.display(r.learning,details));
   if (r.sourceStatus==='partial') out.push('部分资料缺失，只引用已核到的内容。');
   if (r.analysis.clarifier) out.push('仅在这个条件未知且会改变判断时问一句', r.analysis.clarifier);
@@ -278,6 +281,8 @@ function cli(argv,input) {
       '另有 2 种整理读本，按独立口径计数。用 guide 查《六十四卦经解》 '+result.readers.hexagrams+' 卦、'+result.readers.lines+' 条爻意。',
       '用 examples 查《六爻梅花易卦例精解》 '+result.readers.examples+' 则学习例、'+result.readers.pairs+' 例可核单动本变，另有 '+result.readers.analogies+' 个意象练习。例 69 残，70、71 缺页。',
       ...(result.readers.missing.length?['读本资料缺项　'+result.readers.missing.join('、')]:[]),
+      result.zhiji.missing.length?'知几选读缺失或校验不符。':
+        '知几选读另计 · 《周易》'+result.zhiji.zhouyi+' 条，《阴符经集释》'+result.zhiji.yinfu+' 条，'+result.zhiji.trigrams+' 卦德、'+result.zhiji.hexagrams+' 卦、'+result.zhiji.checks+' 条爻位辨读。用 learn zhiji 或 guide 丰 初九，未附现代译注全文。',
       ...result.books.map(b=>b.id+'  '+b.title+' · 原资料 '+b.records+' 条 · 随包关联 '+b.links+' 条 · '+
         (values.details?'涉及 '+b.locations+' 个位置 · ':'')+b.scope),
       ...(values.details?[

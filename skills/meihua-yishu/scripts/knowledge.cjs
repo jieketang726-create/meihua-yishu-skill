@@ -19,6 +19,7 @@ const { verse } = require('./classic.cjs');
 const readers = require('./readers.cjs');
 const {rideTarget}=require('./journey.cjs');
 const wenxin=require('./wenxin.cjs');
+const zhiji=require('./zhiji.cjs');
 const { inferTopic, domainTopic, describeDomain, eventOf } = require('./domains.cjs');
 function readData(name) {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname,'../references/data',name+'.json'),'utf8'))||{}; }
@@ -68,6 +69,7 @@ function lookup(term) {
   if (!q) throw new Error('请输入规则编号或关键词。');
   // A citation in another note is not an exact lookup of that note.
   const key=q.toUpperCase();
+  if (/^(?:ZY|YF)(?:$|:|-)/.test(key)) return zhiji.lookup(key);
   if (/^(?:JJ|GL)(?:$|:|-)/.test(key)) return readers.lookup(key);
   if (/^J\d+$/.test(key)) return require('./atlas.cjs').lookup(key);
   if (/^P\d+$/.test(key)) return require('./casebook.cjs').lookup(key);
@@ -76,7 +78,7 @@ function lookup(term) {
   const matches = exact ? [exact] : entries.filter(e => [e.id, e.title, e.section, e.source_id, e.summary,
     ...e.tags, ...e.conditions].some(k => k.toLowerCase().includes(q)));
   return matches.map(e => ({ ...e, eligible: active(e), citation: cite(e),
-    locators: locators.filter(l => l.supports.includes(e.id)) })).concat(exact?[]:study.lookup(q),exact?[]:readers.lookup(q));
+    locators: locators.filter(l => l.supports.includes(e.id)) })).concat(exact?[]:study.lookup(q),exact?[]:readers.lookup(q),exact?[]:zhiji.lookup(q));
 }
 const normalized = q => String(q || '').normalize('NFKC')
   .replace(/[鐵車搶買訂選補位座轉機錄取聯絡復業學問約審還發賣過開關險]/gu,
@@ -307,12 +309,15 @@ function evidence(chart, question = '', override, intent, options={}) {
     context?.goal==='identify' ? Number(!!analysis.clarifier) : 2-rounds;
   if (study?.missing.length) missing.push(...study.missing);
   if (response.mode!=='conclusion-only') missing.push(...readers.missing);
+  const includeNotes=!restricted && response.mode!=='conclusion-only';
+  if (includeNotes) missing.push(...zhiji.missing);
   const reading={ version,...method,wenxin:mind,study,imagery:view,context,domain,classic,ruling,event,weather:sky,
     scope:restricted?'structure':byShape?'imagery':method.topic==='general'?'general-analogy':'topic-analogy',
     sourceStatus:missing.length?'partial':'available', missing,
     guidance:byShape?view.focus:spec.subject+(method.weatherContext?' 天气是事件背景。':''),
     relations:related, images, references, analysis,detail,weatherSeason:season };
   const learning=response.mode==='conclusion-only'?null:readers.five(chart,reading,focused);
-  return {response,explanation:explain(chart,reading,options),learning,...reading};
+  return {response,explanation:explain(chart,reading,options),learning,
+    zhiji:includeNotes?zhiji.build(chart,reading,options):null,...reading};
 }
 module.exports = { sources, active, lookup, cite, route, relations, evidence };

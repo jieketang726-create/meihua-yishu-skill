@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const S=require('./study.cjs');
 const readers=require('./readers.cjs');
+const zhiji=require('./zhiji.cjs');
 let data;
 try { data=JSON.parse(fs.readFileSync(path.join(__dirname,'../references/data/practice.json'),'utf8')); }
 catch { data=null; }
@@ -33,10 +34,11 @@ function learn(key) {
   if (key===undefined) {
     const chapters=Array.from(lessons.values(),l=>({id:l.id,title:l.title,missing:checkLesson(l)}));
     const guides=new Set([...lessons.values()].flatMap(l=>l.basis).filter(id=>S.canGuide(S.entry(id)))).size;
-    return {mode:'index',supplement:readers.stats(),version:data?.version||null,chapters,guides,total,pages,pageSize:PAGE_SIZE,
+    return {mode:'index',zhiji:zhiji.stats(),supplement:readers.stats(),version:data?.version||null,chapters,guides,total,pages,pageSize:PAGE_SIZE,
       scope:'按主题读方法和对例，按批次读基础条目。查篇章、卦象或判断过程，另用 book、xiang 或 cases。未附原书全文。浏览目录不代表已读完。'};
   }
   const q=String(key).normalize('NFKC').trim().toLowerCase();
+  if (/^(?:知[几幾]|zhiji|(?:zy|yf)\d+)$/.test(q)) return zhiji.lesson(q);
   if (q==='wenxin'||q==='问心') {
     const entries=JSON.parse(fs.readFileSync(path.join(__dirname,'../references/data/wenxin.json'),'utf8'));
     return {mode:'wenxin',entries,scope:'梅间自拟的五组同盘练习。只换一项条件，不另起卦，先自行判断，再读两边的区别。'};
@@ -69,12 +71,14 @@ function learnText(r) {
   const show=xs=>xs.flatMap(x=>['',x.id+' '+x.title+' · '+x.layer+' · '+x.use,
     ...(x.given?['原例 '+x.given.base+(x.given.changed?' 变 '+x.given.changed:'')+' · '+x.basis]:[]),
     x.summary,x.limit,...(x.transfer?['可借鉴的用法　'+x.transfer]:[]),x.citation]);
+  if (r.mode==='zhiji'||r.mode==='zhiji-batch') return zhiji.lessonText(r);
   if (r.mode==='wenxin') return [r.scope,...r.entries.flatMap(e=>['',e.title,...e.options.map(v=>v.label+'　'+v.question+' '+v.note),e.tryIt])].join('\n');
   if (r.mode==='readers') return [r.series+' · 第 '+r.page+' / '+r.pages+' 批',
     r.series==='JJ'?r.entries.map(e=>readers.guideText(e)).join('\n\n'):readers.examplesText(r.entries,true),
     r.next?'下一批用 learn '+r.next:'本系列已到最后一批。'].join('\n');
   if (r.mode==='index') return ['梅间 · '+r.chapters.length+' 个专题 · '+r.guides+' 条解读提示 · '+r.total+' 项基础整理',
     '用 learn wenxin 读五组同盘换条件练习。',
+    r.zhiji.missing.length?'知几资料缺项。':'用 learn zhiji 读观理、察时、知几、观心、应变。另有 learn ZY1 至 ZY7 和 learn YF1 至 YF4。',
     '另有 learn JJ1 至 JJ16，每批 4 卦。learn GL1 至 GL15 按原例号每批至多 10 项，含残缺提示。',
     r.scope,'按主题用 learn 加代号。分批通读用 learn 1 至 learn '+r.pages+'，每批至多 '+r.pageSize+' 项。',
     ...r.chapters.map(x=>x.id+'  '+x.title+(x.missing.length?'（缺资料）':''))].join('\n');

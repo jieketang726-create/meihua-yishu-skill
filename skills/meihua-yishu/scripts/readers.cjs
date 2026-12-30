@@ -6,6 +6,7 @@ const {createHash} = require('node:crypto');
 const {resolveHex} = require('./existing.cjs');
 const E = require('./engine.cjs');
 const {verse} = require('./classic.cjs');
+const zhiji=require('./zhiji.cjs');
 const codes = {JJ:'《六十四卦经解》', GL:'《六爻梅花易卦例精解》'};
 const manifests = {
   readers: [64,15,'5389469c5f7788bc38f7fe25a185b5da24135ff58f9a9fb73ac32cdda308a349'],
@@ -124,6 +125,8 @@ function guide(key,line) {
     out.lines=combined;
     out.classic={statement:h.statement,image:h.image,tuan:h.tuan,source:h.source,url:h.url,licenseUrl:h.licenseUrl};
   } catch { out.missing.push('zhouyi'); }
+  if (zhiji.missing.length) out.missing.push(...zhiji.missing);
+  else out.zhiji=zhiji.guide(c.number,selected.map(l=>l.position));
   return out;
 }
 function guideText(c,details=false) {
@@ -133,6 +136,7 @@ function guideText(c,details=false) {
     c.citation,'爻意按初至上排列，查爻不另定动爻。',
     ...c.lines.flatMap(l=>[[l.name,l.classic?.text,l.cue,'经解 PDF '+l.page].filter(Boolean).join('　'),
       ...(details&&l.classic?['小象　'+l.classic.image]:[])]),
+    ...zhiji.guideText(c.zhiji),
     ...(c.examples.length?['同本卦书例　'+c.examples.map(e=>e.id+' '+e.title+'（'+e.method+'）').join('、')]:[]),
     ...(c.classic?['经文底本　'+c.classic.source+' '+c.classic.url+' '+c.classic.licenseUrl]:[]),
     ...(c.missing.length?['资料缺项　'+c.missing.join('、')]:[])].join('\n');

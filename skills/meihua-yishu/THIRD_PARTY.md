@@ -55,6 +55,12 @@ SPDX-License-Identifier: Unicode-3.0
 
 [经传表](references/data/zhouyi.json)摘自 [《周易（正文）》KR1a0001，TLS 底本，固定版本](https://github.com/kanripo/KR1a0001/tree/8284adbf9e3435d713180e24f05bf75f8b7d1d96)。古籍原文属公有领域。数字整理：© [Kanseki Repository](https://www.kanripo.org/)；© [TLS Project（Thesaurus Linguae Sericae）](https://hxwd.org/)。梅间摘录、去排版标记并分卦分爻，未收译文。该独立数据文件按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享，不适用项目 MITNC-1.0 的附加限制。再分发须保留署名、来源、许可及修改说明，改编按相同许可共享。详见[版本、异文与核对](references/classic.md)。
 
+## 4.1 知几选读
+
+[知几](references/zhiji.md)与[随包数据](references/data/zhiji.json)参阅《周易》（中华书局，2011 年 3 月）和《阴符经集释》（中国书店，2013 年 7 月）。据转写稿按章与行定位。古代经传、注语和注中引诗只列短引，去注号，题署按所据版本标识，未逐字校勘。术语标签与卦爻名用于检索。梅间另写语境说明、应用限制、卦德提示、逐爻问题与示例。未附整份转写、现代译注全文、扫描件或私人资料。
+
+项目许可仅适用于梅间的原创部分。原作与现代整理版本的权利各归其权利人。另一份经传表仍单独遵守上节的数字整理许可。
+
 ## 梅花易数各本与案例
 
 [九种文本清单](references/data/editions.json)和[核读说明](references/study.md)注明所用版本与定位单位。知识条目、类象提示与案例分析由项目重新组织和表述，卦名、动爻、原数等用于复核。未附现代注解全文、原书影像、整库识别文本或私人资料。原作与各版整理成果的权利仍属各自权利人。上述项目许可只适用于项目独立创作部分。

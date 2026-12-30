@@ -35,6 +35,10 @@ class Readers(unittest.TestCase):
         self.assertEqual(len(charts), 384)
         for chart in charts:
             items = cast.learning(chart)["items"]
+            z = cast.zhiji(chart)
+            self.assertEqual(z["moving"]["name"], cast.line_name(chart))
+            self.assertEqual(z["moving"]["position"], int(chart["动爻"]))
+            self.assertIn("？", z["moving"]["check"])
             self.assertEqual(len(items), 5)
             self.assertEqual([row["name"] for row in items], [chart[k] for k in ("本卦", "互卦", "变卦", "错卦", "综卦")])
             self.assertEqual(items[0]["moving"]["name"], cast.line_name(chart))
@@ -42,6 +46,7 @@ class Readers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, patch.object(cast, "DATA", Path(temp)):
             f = Path(temp)/"readers.tsv"
             self.assertEqual(cast.learning(charts[0])["items"], [])
+            self.assertEqual(cast.zhiji(charts[0])["missing"], ["zhiji"])
             f.write_text("顺序错误", encoding="utf8")
             self.assertEqual(cast.learning(charts[0])["missing"], ["readers"])
         raw = subprocess.check_output([sys.executable, "-B", "-X", "utf8", str(SKILL/"scripts/cast.py"),

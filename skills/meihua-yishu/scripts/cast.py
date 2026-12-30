@@ -13,7 +13,7 @@ import unicodedata
 
 DATA = Path(__file__).resolve().parents[1] / "references/data"
 BEIJING = timezone(timedelta(hours=8))
-VERSION = '4.0.0'
+VERSION = '4.1.0'
 
 
 def find_row(name, key, value, delimiter):
@@ -152,6 +152,27 @@ def existing(data, at=None):
                 movingName=line_name(row),input=normalized,clock=clock(at,use_current=False),chart=row)
 
 
+def zhiji(chart):
+    """The offline fallback has no question, so it returns only study material."""
+    try:
+        raw = (DATA / 'zhiji.json').read_text(encoding='utf8')
+        if hashlib.sha256(raw.encode()).hexdigest() != '2437c81617c8c133fe4b89377dd75da8fb9530875458843708643be40dc30bcb':
+            raise ValueError('选读版本不符')
+        edition = json.loads(raw)
+        pos, number = int(chart['动爻']), int(chart['本卦序'])
+        h = edition['hexagrams'][number - 1]
+        line = h['lines'][pos - 1]
+        if h['number'] != number or line['name'] != line_name(chart):
+            raise ValueError('知几爻序不符')
+        ids = {line.get('noteId', 'ZY-16'), 'YF-13'}
+        notes = [n for n in edition['notes'] if n['id'] in ids]
+        return dict(scope='study', focus=h['focus'], section=h['section'],
+                    moving=dict(line, position=pos), notes=notes, locator=edition['locator'],
+                    use='ZY 对应《周易》，YF 对应《阴符经集释》。只供辨读，不能改盘或另判成败。')
+    except (KeyError, IndexError, OSError, ValueError):
+        return dict(missing=['zhiji'])
+
+
 def learning(chart):
     """Only expose a checked row for each role. Do not recast or load a local library."""
     try:
@@ -237,6 +258,7 @@ if __name__=="__main__":
             print(view['caption'],view['text'],sep='\n')
         else:
             out['learning'] = learning(out['chart'])
+            out['zhiji'] = zhiji(out['chart'])
             print(json.dumps(out,ensure_ascii=False,indent=2))
     except (OSError, KeyError):
         sys.exit("随包数据缺失，需完整安装。")

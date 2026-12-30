@@ -1,10 +1,10 @@
 <p align="center">
   <img width="88" height="88" src="skills/meihua-yishu/assets/plum.svg" alt="梅间">
 </p>
-<h1 align="center">梅间 · 梅花易数 Skill 4.0.0「问心」</h1>
+<h1 align="center">梅间 · 梅花易数 Skill 4.1.0「知几」</h1>
 <p align="center">三数或一字起卦　·　五卦对读　·　因时因地　·　分项复盘</p>
 <p align="center">
-  <a href="#安装到-codex">安装 4.0.0</a>　·　
+  <a href="#安装到-codex">安装 4.1.0</a>　·　
   <a href="skills/meihua-yishu/SKILL.md">使用说明</a>　·　
   <a href="skills/meihua-yishu/references/preface.md">梅间序与项目声明</a>　·　
   <a href="skills/meihua-yishu/references/data/charts.csv">384 盘对照表</a>　·　
@@ -12,6 +12,20 @@
 </p>
 
 **已经起好卦，直接把截图和问题发给助手。** 梅间先核对图上的本卦、动爻和变卦，不用画面里的报数重新起卦。没有截图也可以打字，例如“巽为风九三动，变风水涣，只看一志愿拟录取”。还没起卦？仍然只需报三个正整数或一个汉字。
+
+## 4.1「知几」
+
+**如果还不知道结果，眼前哪一处变化能让你改判？**
+
+《节》初九和九二都写“不出”，一处说知通塞，一处说失时。入口还没开时，等一等并不耽搁。若已经开放，剩下的时间只够办一次，再等就可能错过。梅间会把这样的分辨放到当下所问，解释哪项条件在变化、谁能行动、什么仍无从知道。
+
+- [知几选读](skills/meihua-yishu/references/zhiji.md)含《周易》34 条和《阴符经集释》16 条，配 8 条卦德、64 卦对照、384 条自拟爻位辨读。按需查阅，有原文短引、语境、应用、边界与转写稿定位。未附现代译注全文。
+- 保留原有的三数或一字、动爻加时、体用、五卦和复盘。李峰本仍是梅花取法的主参考。《周易》帮助读象与变化，《阴符经集释》帮助检查观察和取舍。不能据选读另起一卦或保证预测准确。
+- 直接问 **“教我读丰初九。‘旬’一定是十天吗？”** 或 **“结合两本书讲讲什么是知几，怎样分辨有用的外应？”** 查书不需要报数。想试解读，可以给一张已有卦盘和一个现实问题。
+
+[下载 Skill](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.1.0/meihua-yishu.zip)　·　[下载中文离线读本](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.1.0/meijian-reader.html)　·　[查看 4.1.0 发布说明](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v4.1.0)
+
+用浏览器打开下载的 HTML 即可阅读。点选“知几选读”对照两书，也能从本卦动爻进入相关条目。用“问心练习”切换同一盘的两个条件，或在“卦例练习”中试断后揭开书载反馈。草稿只在本页保留，刷新即清空。
 
 ## 4.0「问心」
 
@@ -29,11 +43,7 @@
 
 可以直接试“雷火丰初九动。站台人多，车里还有几个空座，我排在队首，上车就能坐到吗？”接着问“沿原卦，只把排队位置换到队尾，哪一点要改？”用户明确要直断时不补问，仍会解释依据。
 
-### 安装包与离线读本
-
-[下载梅间 Skill](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.0.0/meihua-yishu.zip)　·　[下载离线读本](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.0.0/meijian-reader.html)
-
-读本下载后用浏览器直接打开。也可在仓库根目录执行 `python -B -X utf8 tools/pack.py --with-reader`，同时生成技能包、独立读本与校验文件。点选本卦和动爻即可切换五卦。展开“问心练习”切换同盘的两个条件，还能按题目、卦名或例号查卦例。先写下自己的判断，再揭开书载反馈。草稿仅在本页保留，刷新会清空。
+### 对读示例
 
 > $meihua-yishu 雷火丰初九动，换乘一次，两段都能一上车就有座吗？讲讲五卦各自的意思，哪一点可能改变判断？
 
@@ -140,6 +150,9 @@ node scripts/meihua.cjs existing 雷火丰 初九 --svg
 node scripts/meihua.cjs existing 雷火丰 初九 --intent identify --json --compact
 node scripts/meihua.cjs study --details
 node scripts/meihua.cjs learn
+node scripts/meihua.cjs learn zhiji
+node scripts/meihua.cjs lookup YF-08
+node scripts/meihua.cjs guide 丰 初九
 node scripts/meihua.cjs learn wenxin
 node scripts/meihua.cjs learn payment
 node scripts/meihua.cjs learn 1 --json
@@ -159,16 +172,16 @@ node scripts/meihua.cjs case LF-C03
 - [七组实用专题](skills/meihua-yishu/references/domains.md)：升学、考公、求职、感情、比赛、择校、择业。例如区分初试过线、进入复试、一志愿拟录取和调剂，不把“一志愿”当成“第一轮”。
 - [自愿复盘](skills/meihua-yishu/references/review.md)：继续使用 2.0 原有数据库，支持原盘输入与两条原判的只读比较。不会自动保存截图、卦记或私人反馈。
 
-[4.0.0 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v4.0.0)　·　[3.6.1 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.6.1)　·　[3.5.1 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.5.1)　·　[3.4 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.4.0)　·　[3.2 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.2.0)　·　[3.0 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.0.0)　·　[第二版发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v2.0.0)　·　[第一版存档](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v1.0.0)　·　[取象和断语示例](skills/meihua-yishu/references/judgment.md)
+[4.1.0 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v4.1.0)　·　[4.0.0 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v4.0.0)　·　[3.6.1 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.6.1)　·　[3.5.1 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.5.1)　·　[3.4 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.4.0)　·　[3.2 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.2.0)　·　[3.0 发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v3.0.0)　·　[第二版发布页](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v2.0.0)　·　[第一版存档](https://github.com/jieketang726-create/meihua-yishu-skill/releases/tag/v1.0.0)　·　[取象和断语示例](skills/meihua-yishu/references/judgment.md)
 
 ## 安装到 Codex
 
-下载 [4.0.0 技能包](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.0.0/meihua-yishu.zip)和 [SHA-256 校验文件](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.0.0/SHA256SUMS)。也可直接使用仓库里的整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `4.0.0`。
+下载 [4.1.0 技能包](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.1.0/meihua-yishu.zip)和 [SHA-256 校验文件](https://github.com/jieketang726-create/meihua-yishu-skill/releases/download/v4.1.0/SHA256SUMS)。也可直接使用仓库里的整个 `skills/meihua-yishu` 目录，或在仓库根目录执行 `python -B -X utf8 tools/pack.py` 生成 `dist/meihua-yishu.zip`。解压后把完整目录放入技能位置。升级前备份本地改动，无需迁移原复盘库。重新加载技能或打开新对话，在技能目录运行 `node scripts/meihua.cjs --version` 应显示 `4.1.0`。
 
-从 GitHub 安装 4.0.0 时，可在 Codex 中发送以下指令。
+从 GitHub 安装 4.1.0 时，可在 Codex 中发送以下指令。
 
 ```text
-请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v4.0.0/skills/meihua-yishu
+请用 $skill-installer 安装 https://github.com/jieketang726-create/meihua-yishu-skill/tree/v4.1.0/skills/meihua-yishu
 ```
 
 ## 对话示例
@@ -224,6 +237,7 @@ node scripts/meihua.cjs case LF-C03
 
 | 随包内容 | 用途 |
 |---|---|
+| [知几选读](skills/meihua-yishu/references/data/zhiji.json) | 周易与阴符经集释选读另计。卦、爻与旧有经传按盘对应，不能合计成更多古例或证据 |
 | [卦义与六爻](skills/meihua-yishu/references/data/readers.tsv) | 分卦整理卦义、现实分辨、意象练习、六条爻意及 PDF 位置 |
 | [新编例读](skills/meihua-yishu/references/data/examples.tsv) | 按原例号保留读法、反馈和限制。缺页不补，六爻合参不入梅花定断 |
 | [篇章读法](skills/meihua-yishu/references/data/lifeng-guides.tsv)与[通读笔记](skills/meihua-yishu/references/data/lifeng-reading.tsv) | 44 条读法和 91 组段落笔记。主本 323 条扫描记录均有段落索引，含卷首与附页。未逐字校勘 |
@@ -263,12 +277,14 @@ node skills/meihua-yishu/scripts/meihua.cjs existing 水地比 六二 --scene se
 node skills/meihua-yishu/scripts/meihua.cjs existing 水地比 六二 --weather stop --rain-state prolonged --place 甲区 --question 明天会停雨吗 --asked-at 2026-06-30T23:30+08:00
 node --test tests/*.test.cjs
 python -B -X utf8 -m unittest discover -s tests
-python -B -X utf8 tools/pack.py
+python -B -X utf8 tools/pack.py --with-reader
 ```
 
 持有对应版本原压缩包的维护者可在本地运行 `python -B -X utf8 tools/check_study.py <原压缩包路径>`，按原始记录核对版本和定位。加 `--report 新核对表.md` 可生成按页查阅的本地报告，不含原文。该工具只读取指定的两份 JSONL，日常运行和打包均不需要原资料。
 
-技能版本为 `4.0.0`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
+持有相同版本的《周易》《阴符经集释》两份转写稿，可用 `python -B -X utf8 tools/check_zhiji.py <两份文件所在目录>` 在本地复核短引和卦爻定位，脚本不复制原文。
+
+技能版本为 `4.1.0`，新增专题资料使用 `meijian-study-v2`，原 58 条摘要更新为 `meijian-references-v3`，原起卦算法保留 `meijian-sancai-hour-v1`。另设原盘校验 `meijian-existing-v1`、阶段判断 `meijian-balance-v2`。用 `node tools/charts.cjs` 重新生成五卦表。按[第三方资料声明](skills/meihua-yishu/THIRD_PARTY.md)准备相同版本的字形数据后，可用 `python -X utf8 tools/build_characters.py IDS.TXT kTotalStrokes.txt` 重建分画表。[经传重建说明](skills/meihua-yishu/references/classic.md)列出固定提交和校验方法。发行包和校验文件写入 `dist/`。
 
 测试验证计算一致性和资料选择，未验证现实预测准确率。涉及医疗、法律、投资和人身安全，请依据可靠的现实信息和专业意见。提交校勘建议时请附书名、版本、页码和分歧，勿上传整本出版物或含个人信息的卦记。
 

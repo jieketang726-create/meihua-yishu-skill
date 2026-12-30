@@ -18,7 +18,7 @@ function build() {
     return {...row,draw:h.lines,panels};
   });
   const practice=require('./learning.cjs').learn('wenxin').entries;
-  const model={version:E.SKILL_VERSION,hexagrams,examples:R.find(),practice};
+  const model={version:E.SKILL_VERSION,hexagrams,examples:R.find(),practice,zhiji:require('./zhiji.cjs').library()};
   const text=JSON.stringify(model).replace(/</g,'\\u003c');
   const template=fs.readFileSync(path.join(__dirname,'../assets/reader.tpl'),'utf8').replace(/\r\n/g,'\n');
   if (template.split('<!--MODEL-->').length!==2) throw Error('读本模板无效。');
